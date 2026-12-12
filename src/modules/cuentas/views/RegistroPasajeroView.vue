@@ -1,0 +1,472 @@
+<script setup lang="ts">
+import { nextTick, reactive, ref, watch } from 'vue'
+
+interface DatosRegistroPasajero {
+  nombres: string
+  apellidos: string
+  correo: string
+  contrasena: string
+  confirmacionContrasena: string
+}
+
+const props = withDefaults(
+  defineProps<{
+    enviando?: boolean
+    errorServidor?: string | null
+    mensajeExito?: string | null
+  }>(),
+  {
+    enviando: false,
+    errorServidor: null,
+    mensajeExito: null,
+  },
+)
+
+const emit = defineEmits<{
+  registrar: [datos: DatosRegistroPasajero]
+  iniciarSesion: []
+}>()
+
+const formulario = ref<HTMLFormElement | null>(null)
+const datos = reactive<DatosRegistroPasajero>({
+  nombres: '',
+  apellidos: '',
+  correo: '',
+  contrasena: '',
+  confirmacionContrasena: '',
+})
+
+const errores = reactive<Partial<Record<keyof DatosRegistroPasajero, string>>>({})
+const reglaContrasena = /^[A-Za-z0-9.-]{8,32}$/
+
+const camposObligatorios: Array<keyof DatosRegistroPasajero> = [
+  'nombres',
+  'apellidos',
+  'correo',
+  'contrasena',
+  'confirmacionContrasena',
+]
+
+const etiquetas: Record<keyof DatosRegistroPasajero, string> = {
+  nombres: 'Nombres',
+  apellidos: 'Apellidos',
+  correo: 'Correo electrónico',
+  contrasena: 'Contraseña',
+  confirmacionContrasena: 'Confirmar contraseña',
+}
+
+function limpiarError(campo: keyof DatosRegistroPasajero) {
+  delete errores[campo]
+}
+
+function limpiarErroresContrasena() {
+  limpiarError('contrasena')
+  limpiarError('confirmacionContrasena')
+}
+
+async function enfocarPrimerError() {
+  await nextTick()
+  formulario.value
+    ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+    ?.focus()
+}
+
+function validarFormulario(): boolean {
+  for (const campo of camposObligatorios) {
+    const esContrasena = campo === 'contrasena' || campo === 'confirmacionContrasena'
+    const estaVacio = esContrasena ? datos[campo].length === 0 : datos[campo].trim().length === 0
+
+    if (estaVacio) {
+      errores[campo] = `${etiquetas[campo]} es obligatorio.`
+    }
+  }
+
+  const correo = formulario.value?.elements.namedItem('correo') as HTMLInputElement | null
+  if (datos.correo.trim() && correo && !correo.validity.valid) {
+    errores.correo = 'Ingresa un correo electrónico válido.'
+  }
+
+  if (datos.contrasena && !reglaContrasena.test(datos.contrasena)) {
+    errores.contrasena = 'Usa entre 8 y 32 caracteres: letras, números, puntos o guiones.'
+  }
+
+  if (
+    datos.contrasena &&
+    datos.confirmacionContrasena &&
+    datos.contrasena !== datos.confirmacionContrasena
+  ) {
+    errores.confirmacionContrasena = 'Las contraseñas no coinciden.'
+  }
+
+  return Object.keys(errores).length === 0
+}
+
+function enviarRegistro() {
+  if (props.enviando) return
+
+  for (const campo of camposObligatorios) limpiarError(campo)
+
+  if (!validarFormulario()) {
+    void enfocarPrimerError()
+    return
+  }
+
+  emit('registrar', {
+    nombres: datos.nombres.trim(),
+    apellidos: datos.apellidos.trim(),
+    correo: datos.correo.trim(),
+    contrasena: datos.contrasena,
+    confirmacionContrasena: datos.confirmacionContrasena,
+  })
+}
+
+watch(
+  () => props.mensajeExito,
+  (mensaje) => {
+    if (!mensaje) return
+
+    datos.contrasena = ''
+    datos.confirmacionContrasena = ''
+    for (const campo of camposObligatorios) limpiarError(campo)
+  },
+)
+</script>
+
+<template>
+  <main class="registro-pasajero">
+    <section class="registro-card" aria-labelledby="registro-titulo">
+      <header class="registro-header">
+        <p class="registro-marca">BANDAIRLINES · CUENTAS</p>
+        <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
+        <p class="registro-descripcion">
+          Completa tus datos para crear tu cuenta y disfrutar de tus próximos viajes.
+        </p>
+      </header>
+
+      <p v-if="props.errorServidor" class="registro-mensaje registro-mensaje--error" role="alert">
+        {{ props.errorServidor }}
+      </p>
+      <p v-if="props.mensajeExito" class="registro-mensaje registro-mensaje--exito" role="status" aria-live="polite">
+        {{ props.mensajeExito }}
+      </p>
+
+      <form ref="formulario" class="registro-formulario" novalidate @submit.prevent="enviarRegistro">
+        <div class="registro-campo">
+          <label for="registro-nombres">Nombres</label>
+          <input
+            id="registro-nombres"
+            v-model="datos.nombres"
+            name="nombres"
+            type="text"
+            autocomplete="given-name"
+            required
+            :aria-invalid="Boolean(errores.nombres)"
+            :aria-describedby="errores.nombres ? 'error-nombres' : undefined"
+            @input="limpiarError('nombres')"
+          />
+          <span v-if="errores.nombres" id="error-nombres" class="registro-error">{{ errores.nombres }}</span>
+        </div>
+
+        <div class="registro-campo">
+          <label for="registro-apellidos">Apellidos</label>
+          <input
+            id="registro-apellidos"
+            v-model="datos.apellidos"
+            name="apellidos"
+            type="text"
+            autocomplete="family-name"
+            required
+            :aria-invalid="Boolean(errores.apellidos)"
+            :aria-describedby="errores.apellidos ? 'error-apellidos' : undefined"
+            @input="limpiarError('apellidos')"
+          />
+          <span v-if="errores.apellidos" id="error-apellidos" class="registro-error">{{ errores.apellidos }}</span>
+        </div>
+
+        <div class="registro-campo">
+          <label for="registro-correo">Correo electrónico</label>
+          <input
+            id="registro-correo"
+            v-model.trim="datos.correo"
+            name="correo"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            :aria-invalid="Boolean(errores.correo)"
+            :aria-describedby="errores.correo ? 'error-correo' : undefined"
+            @input="limpiarError('correo')"
+          />
+          <span v-if="errores.correo" id="error-correo" class="registro-error">{{ errores.correo }}</span>
+        </div>
+
+        <div class="registro-campo">
+          <label for="registro-contrasena">Contraseña</label>
+          <input
+            id="registro-contrasena"
+            v-model="datos.contrasena"
+            name="contrasena"
+            type="password"
+            autocomplete="new-password"
+            required
+            :aria-invalid="Boolean(errores.contrasena)"
+            :aria-describedby="errores.contrasena ? 'error-contrasena' : undefined"
+            @input="limpiarErroresContrasena"
+          />
+          <span v-if="errores.contrasena" id="error-contrasena" class="registro-error">{{ errores.contrasena }}</span>
+        </div>
+
+        <div class="registro-campo">
+          <label for="registro-confirmacion">Confirmar contraseña</label>
+          <input
+            id="registro-confirmacion"
+            v-model="datos.confirmacionContrasena"
+            name="confirmacionContrasena"
+            type="password"
+            autocomplete="new-password"
+            required
+            :aria-invalid="Boolean(errores.confirmacionContrasena)"
+            :aria-describedby="errores.confirmacionContrasena ? 'error-confirmacion' : undefined"
+            @input="limpiarErroresContrasena"
+          />
+          <span
+            v-if="errores.confirmacionContrasena"
+            id="error-confirmacion"
+            class="registro-error"
+          >{{ errores.confirmacionContrasena }}</span>
+        </div>
+        <p class="registro-ayuda">
+          Contraseña de 8 a 32 caracteres. Letras, números, puntos o guiones.
+        </p>
+
+        <button class="registro-boton" type="submit" :disabled="props.enviando">
+          {{ props.enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
+        </button>
+        <button class="registro-inicio" type="button" @click="emit('iniciarSesion')">
+          Ya tengo cuenta
+        </button>
+      </form>
+    </section>
+  </main>
+</template>
+
+<style scoped>
+.registro-pasajero,
+.registro-pasajero * {
+  box-sizing: border-box;
+}
+
+.registro-pasajero {
+  color-scheme: light;
+  min-height: calc(100svh - 6rem);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: #d9d9d9;
+  color: #102d52;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+.registro-card {
+  width: min(100%, 35rem);
+  min-height: 53.5rem;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border: 1px solid #f0f0f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 7%);
+  display: flex;
+  flex-direction: column;
+}
+
+.registro-header {
+  margin-bottom: 1.35rem;
+}
+
+.registro-marca {
+  margin: 0 0 0.65rem;
+  color: #075bd8;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.registro-titulo {
+  margin: 0;
+  color: #102d52;
+  font-size: clamp(1.65rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.registro-descripcion {
+  margin: 0.6rem 0 0;
+  color: #394d65;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.registro-formulario {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: space-between;
+  gap: 1rem;
+}
+
+.registro-campo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.registro-boton {
+  grid-column: 1 / -1;
+}
+
+.registro-campo label {
+  color: #183654;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.registro-campo input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  border-bottom: 1px solid #b6bdc7;
+  border-radius: 0;
+  outline: none;
+  background: #fff;
+  color: #233d5a;
+  font: inherit;
+  font-size: 0.84rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.registro-campo input:hover {
+  border-bottom-color: #6c8095;
+}
+
+.registro-campo input:focus-visible {
+  border-bottom-color: #075bd8;
+  box-shadow: 0 1px 0 #075bd8;
+}
+
+.registro-campo input[aria-invalid="true"] {
+  border-bottom-color: #bd3445;
+}
+
+.registro-error {
+  color: #a52636;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.registro-ayuda {
+  margin: -0.55rem 0 0;
+  color: #53677e;
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.registro-mensaje {
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.registro-mensaje--error {
+  border-color: #f0c5cb;
+  background: #fff2f3;
+  color: #8d1f2d;
+}
+
+.registro-mensaje--exito {
+  border-color: #b9dfca;
+  background: #effaf3;
+  color: #1c633b;
+}
+
+.registro-boton {
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0.65rem 1.15rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #075bd8;
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.registro-boton:hover:not(:disabled) {
+  background: #0349b5;
+}
+
+.registro-boton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.registro-boton:focus-visible {
+  outline: 3px solid rgb(7 91 216 / 28%);
+  outline-offset: 3px;
+}
+
+.registro-boton:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.registro-inicio {
+  justify-self: start;
+  padding: 0.1rem 0;
+  border: 0;
+  background: transparent;
+  color: #075bd8;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.registro-inicio:hover {
+  color: #0349b5;
+  text-decoration: underline;
+}
+
+.registro-inicio:focus-visible {
+  outline: 2px solid #075bd8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .registro-pasajero {
+    min-height: calc(100svh - 4rem);
+    padding: 1rem;
+  }
+
+  .registro-card {
+    min-height: 0;
+    padding: 1.5rem;
+  }
+
+  .registro-formulario {
+    flex: initial;
+    align-content: stretch;
+  }
+}
+</style>
