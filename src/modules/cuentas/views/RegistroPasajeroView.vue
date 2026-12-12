@@ -37,7 +37,7 @@ const datos = reactive<DatosRegistroPasajero>({
 })
 
 const errores = reactive<Partial<Record<keyof DatosRegistroPasajero, string>>>({})
-const reglaContrasena = /^[A-Za-z0-9.-]{8,32}$/
+const reglaContrasena = /^[\p{L}\p{N}.-]{8,32}$/u
 
 const camposObligatorios: Array<keyof DatosRegistroPasajero> = [
   'nombres',
@@ -82,6 +82,9 @@ function validarFormulario(): boolean {
   }
 
   const correo = formulario.value?.elements.namedItem('correo') as HTMLInputElement | null
+  if (datos.nombres.trim().length > 80) errores.nombres = 'Usa un máximo de 80 caracteres.'
+  if (datos.apellidos.trim().length > 80) errores.apellidos = 'Usa un máximo de 80 caracteres.'
+  if (datos.correo.trim().length > 150) errores.correo = 'Usa un máximo de 150 caracteres.'
   if (datos.correo.trim() && correo && !correo.validity.valid) {
     errores.correo = 'Ingresa un correo electrónico válido.'
   }
@@ -159,6 +162,7 @@ watch(
             name="nombres"
             type="text"
             autocomplete="given-name"
+            maxlength="80"
             required
             :aria-invalid="Boolean(errores.nombres)"
             :aria-describedby="errores.nombres ? 'error-nombres' : undefined"
@@ -175,6 +179,7 @@ watch(
             name="apellidos"
             type="text"
             autocomplete="family-name"
+            maxlength="80"
             required
             :aria-invalid="Boolean(errores.apellidos)"
             :aria-describedby="errores.apellidos ? 'error-apellidos' : undefined"
@@ -192,6 +197,7 @@ watch(
             type="email"
             autocomplete="email"
             inputmode="email"
+            maxlength="150"
             required
             :aria-invalid="Boolean(errores.correo)"
             :aria-describedby="errores.correo ? 'error-correo' : undefined"
@@ -208,6 +214,8 @@ watch(
             name="contrasena"
             type="password"
             autocomplete="new-password"
+            minlength="8"
+            maxlength="32"
             required
             :aria-invalid="Boolean(errores.contrasena)"
             :aria-describedby="errores.contrasena ? 'error-contrasena' : undefined"
@@ -224,6 +232,8 @@ watch(
             name="confirmacionContrasena"
             type="password"
             autocomplete="new-password"
+            minlength="8"
+            maxlength="32"
             required
             :aria-invalid="Boolean(errores.confirmacionContrasena)"
             :aria-describedby="errores.confirmacionContrasena ? 'error-confirmacion' : undefined"
