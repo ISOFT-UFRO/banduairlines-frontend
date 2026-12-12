@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import FooterReportes from '../components/FooterReportes.vue'
+import HeaderReportes from '../components/HeaderReportes.vue'
 import ModalEnviarReporte from '../components/ModalEnviarReporte.vue'
 import TablaHistorialReportes from '../components/TablaHistorialReportes.vue'
 import { enviarReporte, obtenerHistorialReportes } from '../services/reportesService'
@@ -48,6 +50,21 @@ function manejarRegresar() {
       tipo: 'info',
       texto: 'Acción "Regresar" ejecutada (en espera de integración con el enrutador global).',
     }
+  }
+}
+
+function manejarNavegacion(seccion: string) {
+  if (seccion === 'Reportes') return
+  notificacion.value = {
+    tipo: 'info',
+    texto: `Navegación a "${seccion}" pendiente de integración con el enrutador global.`,
+  }
+}
+
+function manejarPerfil() {
+  notificacion.value = {
+    tipo: 'info',
+    texto: 'Menú de perfil Administrador pendiente de integración con el módulo de cuentas.',
   }
 }
 
@@ -101,82 +118,99 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="historial-reportes">
-    <div class="historial-reportes__contenido">
-      <div class="historial-reportes__barra-superior">
-        <button
-          type="button"
-          class="boton-regresar"
-          @click="manejarRegresar"
-        >
-          <span aria-hidden="true">&lt;</span>
-          <span>Regresar</span>
-        </button>
-      </div>
-
-      <div
-        v-if="notificacion"
-        class="alerta-reportes"
-        :class="`alerta-reportes--${notificacion.tipo}`"
-        role="status"
-        aria-live="polite"
-      >
-        <span>{{ notificacion.texto }}</span>
-        <button
-          type="button"
-          class="alerta-reportes__cerrar"
-          aria-label="Cerrar notificación"
-          @click="notificacion = null"
-        >
-          ×
-        </button>
-      </div>
-
-      <div
-        v-if="errorCarga"
-        class="alerta-reportes alerta-reportes--error"
-        role="alert"
-      >
-        <span>{{ errorCarga }}</span>
-        <button
-          type="button"
-          class="alerta-reportes__reintentar"
-          @click="cargarReportes"
-        >
-          Reintentar
-        </button>
-      </div>
-
-      <TablaHistorialReportes
-        v-else
-        :reportes="reportes"
-        :cargando="cargando"
-        :codigo-enviando="codigoEnviando"
-        @ver="manejarVer"
-        @enviar="abrirModalEnvio"
-      />
-    </div>
-
-    <ModalEnviarReporte
-      :abierto="modalEnvioAbierto"
-      :reporte="reporteSeleccionado"
-      :enviando="codigoEnviando !== null"
-      @cerrar="cerrarModalEnvio"
-      @confirmar="confirmarEnvio"
+  <div class="pagina-reportes">
+    <HeaderReportes
+      activo="Reportes"
+      @navegar="manejarNavegacion"
+      @perfil="manejarPerfil"
     />
-  </main>
+
+    <main class="historial-reportes">
+      <div class="historial-reportes__contenido">
+        <div class="historial-reportes__barra-superior">
+          <button
+            type="button"
+            class="boton-regresar"
+            @click="manejarRegresar"
+          >
+            <span aria-hidden="true">&lt;</span>
+            <span>Regresar</span>
+          </button>
+        </div>
+
+        <div
+          v-if="notificacion"
+          class="alerta-reportes"
+          :class="`alerta-reportes--${notificacion.tipo}`"
+          role="status"
+          aria-live="polite"
+        >
+          <span>{{ notificacion.texto }}</span>
+          <button
+            type="button"
+            class="alerta-reportes__cerrar"
+            aria-label="Cerrar notificación"
+            @click="notificacion = null"
+          >
+            ×
+          </button>
+        </div>
+
+        <div
+          v-if="errorCarga"
+          class="alerta-reportes alerta-reportes--error"
+          role="alert"
+        >
+          <span>{{ errorCarga }}</span>
+          <button
+            type="button"
+            class="alerta-reportes__reintentar"
+            @click="cargarReportes"
+          >
+            Reintentar
+          </button>
+        </div>
+
+        <TablaHistorialReportes
+          v-else
+          :reportes="reportes"
+          :cargando="cargando"
+          :codigo-enviando="codigoEnviando"
+          @ver="manejarVer"
+          @enviar="abrirModalEnvio"
+        />
+      </div>
+
+      <ModalEnviarReporte
+        :abierto="modalEnvioAbierto"
+        :reporte="reporteSeleccionado"
+        :enviando="codigoEnviando !== null"
+        @cerrar="cerrarModalEnvio"
+        @confirmar="confirmarEnvio"
+      />
+    </main>
+
+    <FooterReportes />
+  </div>
 </template>
 
 <style scoped>
-.historial-reportes {
+.pagina-reportes {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  min-height: 100%;
-  padding: 1.75rem 2rem 2.5rem;
-  box-sizing: border-box;
+  min-height: 100svh;
   background: #ffffff;
   color: #1c1c1c;
   text-align: left;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+.historial-reportes {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 1.5rem 2rem 2.5rem;
+  box-sizing: border-box;
 }
 
 .historial-reportes__contenido {
@@ -186,7 +220,7 @@ onMounted(() => {
 }
 
 .historial-reportes__barra-superior {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
 }
 
 .boton-regresar {
@@ -269,7 +303,7 @@ onMounted(() => {
 
 @media (max-width: 640px) {
   .historial-reportes {
-    padding: 1.25rem 1rem 2rem;
+    padding: 1.15rem 1rem 2rem;
   }
 }
 </style>
