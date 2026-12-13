@@ -47,9 +47,9 @@ import logoUfro from '../assets/logo-ufro.png'
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  max-width: 1040px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 1.1rem 2rem;
+  padding: 1.1rem 2.5rem;
   box-sizing: border-box;
 }
 
