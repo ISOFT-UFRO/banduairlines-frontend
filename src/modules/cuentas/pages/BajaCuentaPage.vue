@@ -9,6 +9,7 @@ const enviando = ref(false)
 const completada = ref(false)
 const errorServidor = ref('')
 const errorContrasena = ref('')
+const emit = defineEmits<{ sesionTerminada: [] }>()
 
 async function confirmar(datos: { contrasenaActual: string }) {
   if (enviando.value || completada.value) return
@@ -23,6 +24,7 @@ async function confirmar(datos: { contrasenaActual: string }) {
     await solicitarBajaCuenta(datos)
     limpiarSesionLocal()
     completada.value = true
+    emit('sesionTerminada')
   } catch (error) {
     if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
       errorContrasena.value = 'La contraseña actual no coincide.'
