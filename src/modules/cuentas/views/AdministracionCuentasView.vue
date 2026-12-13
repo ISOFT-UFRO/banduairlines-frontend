@@ -109,7 +109,7 @@ watch(() => props.mensajeExito, (mensaje) => {
             </div>
             <div class="admin-campo">
               <label for="admin-contrasena">Contraseña inicial</label>
-              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[A-Za-z0-9.-]{8,32}" required :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" />
+              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[\p{L}\p{N}.-]{8,32}" required :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" />
               <small id="ayuda-admin-contrasena" class="admin-ayuda-campo">Entre 8 y 32 caracteres: letras, números, punto o guion.</small>
               <small v-if="erroresFormulario.contrasenaInicial" id="error-admin-contrasena" class="admin-error">{{ erroresFormulario.contrasenaInicial }}</small>
             </div>

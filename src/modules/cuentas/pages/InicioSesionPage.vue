@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { listarAdministradores } from '../services/administracionCuentasService'
 import InicioSesionView from '../views/InicioSesionView.vue'
 import { ErrorApi } from '../services/httpClient'
 import { iniciarSesion, obtenerSesion, type SolicitudInicioSesion, type UsuarioSesion } from '../services/inicioSesionService'
@@ -15,6 +16,32 @@ const sesionExistente = obtenerSesion()
 const autenticado = ref(Boolean(sesionExistente))
 const usuarioActual = ref<UsuarioSesion | null>(sesionExistente?.usuario ?? null)
 
+const puedeAdministrar = ref(false)
+const verificandoPermiso = ref(false)
+const mensajePermiso = ref('')
+
+async function comprobarPermisoAdministracion(usuario: UsuarioSesion | null) {
+  puedeAdministrar.value = false
+  mensajePermiso.value = ''
+  if (usuario?.rol !== 'ADMINISTRADOR') return
+
+  verificandoPermiso.value = true
+  try {
+    await listarAdministradores(0, 1)
+    puedeAdministrar.value = true
+  } catch (error) {
+    if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
+      mensajePermiso.value = 'La gestión de administradores está disponible solo para el primer administrador.'
+    } else {
+      mensajePermiso.value = 'No se pudo comprobar el acceso a la gestión de administradores.'
+    }
+  } finally {
+    verificandoPermiso.value = false
+  }
+}
+
+if (sesionExistente) void comprobarPermisoAdministracion(sesionExistente.usuario)
+
 async function acceder(datos: SolicitudInicioSesion) {
   if (enviando.value || autenticado.value) return
   enviando.value = true
@@ -23,6 +50,7 @@ async function acceder(datos: SolicitudInicioSesion) {
     const usuario = await iniciarSesion(datos)
     usuarioActual.value = usuario
     autenticado.value = true
+    void comprobarPermisoAdministracion(usuario)
     emit('sesionIniciada', usuario)
   } catch (error) {
     const mensajes: Record<number, string> = {
@@ -56,8 +84,10 @@ function navegar(ruta: string) {
   />
   <nav v-if="autenticado" class="acciones-cuenta" aria-label="Opciones de cuenta">
     <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
-    <button v-if="usuarioActual?.rol === 'ADMINISTRADOR'" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
+    <button v-if="puedeAdministrar" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
   </nav>
+  <p v-if="autenticado && verificandoPermiso" role="status">Verificando el acceso a la gestión de administradores…</p>
+<p v-else-if="autenticado && mensajePermiso" role="status">{{ mensajePermiso }}</p>
 </template>
 
 <style scoped>
