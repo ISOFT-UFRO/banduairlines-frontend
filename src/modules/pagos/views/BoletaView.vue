@@ -79,3 +79,56 @@ function descargarBoleta(): void {
   </main>
 </template>
 
+<style scoped>
+.boleta-page {
+  min-height: 100vh;
+  padding: 24px 16px 40px;
+  background-color: #e5e7eb;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.boleta-actions {
+  max-width: 960px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-descargar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #00449e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-descargar:hover {
+  background-color: #00357a;
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .boleta-page {
+    padding: 0;
+    background-color: #ffffff;
+  }
+}
+</style>
