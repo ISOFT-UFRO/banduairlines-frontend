@@ -14,10 +14,22 @@ const mensajeExito = ref<string | null>(null)
 
 const camposFormulario: Record<string, CampoRegistroPasajero | undefined> = {
   nombres: 'nombres',
+  nombre: 'nombres',
+  firstname: 'nombres',
   apellidos: 'apellidos',
+  apellido: 'apellidos',
+  lastname: 'apellidos',
+  surname: 'apellidos',
   correo: 'correo',
+  correoelectronico: 'correo',
+  email: 'correo',
+  emailaddress: 'correo',
   contrasena: 'contrasena',
-  confirmacionContrasena: 'confirmacionContrasena',
+  password: 'contrasena',
+  confirmacioncontrasena: 'confirmacionContrasena',
+  confirmarcontrasena: 'confirmacionContrasena',
+  confirmpassword: 'confirmacionContrasena',
+  passwordconfirmation: 'confirmacionContrasena',
 }
 
 async function registrar(datos: SolicitudRegistroPasajero) {
@@ -44,19 +56,29 @@ async function registrar(datos: SolicitudRegistroPasajero) {
     }
 
     const detalles = error.details ?? []
-    errorServidor.value = mapearErroresServidor(detalles) ? null : error.message
+    const mensajesSinCampo = mapearErroresServidor(detalles)
+    if (mensajesSinCampo.length) {
+      errorServidor.value = [...new Set(mensajesSinCampo)].join(' ')
+    } else if (!detalles.length || !Object.keys(erroresCamposServidor.value).length) {
+      errorServidor.value = error.message
+    }
   } finally {
     enviando.value = false
   }
 }
 
-function mapearErroresServidor(detalles: DetalleErrorApi[]): boolean {
-  let hayCampoSinMapear = false
+function mapearErroresServidor(detalles: DetalleErrorApi[]): string[] {
+  const mensajesSinCampo: string[] = []
 
   for (const detalle of detalles) {
-    const campo = camposFormulario[detalle.campo]
+    const campoNormalizado = detalle.campo
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+    const campo = camposFormulario[campoNormalizado]
     if (!campo) {
-      hayCampoSinMapear = true
+      if (detalle.mensaje.trim()) mensajesSinCampo.push(detalle.mensaje.trim())
       continue
     }
 
@@ -66,7 +88,7 @@ function mapearErroresServidor(detalles: DetalleErrorApi[]): boolean {
       : detalle.mensaje
   }
 
-  return detalles.length > 0 && !hayCampoSinMapear
+  return mensajesSinCampo
 }
 
 function limpiarErrorCampo(campo: CampoRegistroPasajero) {
