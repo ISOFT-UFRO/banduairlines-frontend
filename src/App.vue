@@ -12,6 +12,7 @@ let temporizadorSesion: ReturnType<typeof setTimeout> | undefined
 const rutaResolucion = computed(() =>
   rutaActual.value === '/' ? '/cuentas/inicio-sesion' : rutaActual.value,
 )
+const rutasProtegidas = new Set(['/cuentas/baja', '/cuentas/administradores'])
 const vistaActual = computed(() =>
   rutasCuentas.find(({ path }) => path === rutaResolucion.value)?.component ?? null,
 )
@@ -24,6 +25,7 @@ function navegar(ruta: string) {
 
 function sincronizarRuta() {
   rutaActual.value = window.location.pathname
+  sincronizarSesion()
 }
 
 function sincronizarSesion() {
@@ -36,7 +38,7 @@ function sincronizarSesion() {
   temporizadorSesion = undefined
   if (sesion) {
     temporizadorSesion = setTimeout(sincronizarSesion, Math.min(Math.max(0, sesion.expiraEn - Date.now()) + 1, 2_147_483_647))
-  } else if (estabaActiva && rutaResolucion.value !== '/cuentas/inicio-sesion') {
+  } else if (rutasProtegidas.has(rutaResolucion.value)) {
     navegar('/cuentas/inicio-sesion')
   }
 }
