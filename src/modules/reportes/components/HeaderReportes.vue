@@ -71,20 +71,6 @@ const elementosMenu = [
               />
             </svg>
           </span>
-          <svg
-            viewBox="0 0 12 12"
-            class="header-reportes__avatar-flecha"
-            aria-hidden="true"
-          >
-            <path
-              d="M2.5 4.25 6 7.75l3.5-3.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
         </button>
       </div>
     </div>
@@ -113,6 +99,9 @@ const elementosMenu = [
 
 <style scoped>
 .header-reportes {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   width: 100%;
   background: #ffffff;
   border-bottom: 1px solid #eef0f4;
@@ -123,9 +112,9 @@ const elementosMenu = [
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0.75rem 2rem 0.4rem;
+  padding: 0.75rem 2.5rem 0.4rem;
   box-sizing: border-box;
 }
 
@@ -175,8 +164,8 @@ const elementosMenu = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
   background: #00378a;
   color: #ffffff;
@@ -187,19 +176,10 @@ const elementosMenu = [
   height: 20px;
 }
 
-.header-reportes__avatar-flecha {
-  position: absolute;
-  left: -4px;
-  bottom: 2px;
-  width: 13px;
-  height: 13px;
-  color: #6b7280;
-}
-
 .header-reportes__nav {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0.35rem 2rem 0;
+  padding: 0.35rem 2.5rem 0;
   box-sizing: border-box;
   overflow-x: auto;
 }
