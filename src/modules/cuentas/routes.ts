@@ -3,6 +3,7 @@ import RegistroPasajeroPage from './pages/RegistroPasajeroPage.vue'
 import BajaCuentaPage from './pages/BajaCuentaPage.vue'
 import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
 import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
+import { rutaProgramaFrecuente } from './fidelizacionRoutes'
 import CambioCorreoPage from './pages/CambioCorreoPage.vue'
 
 const routes = [
@@ -26,6 +27,7 @@ const routes = [
     name: 'cuentas-administradores',
     component: AdministracionCuentasPage,
   },
+  rutaProgramaFrecuente,
   {
     path: '/cuentas/cambio-correo',
     name: 'cuentas-cambio-correo',

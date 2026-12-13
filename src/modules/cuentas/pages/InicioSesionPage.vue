@@ -91,6 +91,7 @@ function navegar(ruta: string) {
     <button type="button" @click="navegar('/cuentas/cambio-correo')">Actualizar correo</button>
     <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
     <button v-if="puedeAdministrar" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
+    <button v-if="usuarioActual?.rol === 'PASAJERO'" type="button" @click="navegar('/cuentas/fidelizacion')">Viajero frecuente</button>
   </nav>
   <p v-if="autenticado && verificandoPermiso" role="status">Verificando el acceso a la gestión de administradores…</p>
   <p v-else-if="autenticado && mensajePermiso" role="status">{{ mensajePermiso }}</p>
