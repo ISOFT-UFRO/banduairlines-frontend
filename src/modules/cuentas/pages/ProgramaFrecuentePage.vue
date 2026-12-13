@@ -9,6 +9,14 @@ const props = defineProps<{ solicitar?: SolicitudFidelizacion }>()
 const solicitar = props.solicitar ?? inject(solicitudFidelizacionKey)
 const api = solicitar ? crearServicioFidelizacion(solicitar) : null
 const id = useId()
+const nombre = ref('')
+const existePerfil = Object.keys(import.meta.glob('./PerfilPasajeroPage.vue')).length > 0
+const categorias: NivelFidelizacion[] = ['BASICO', 'PLATA', 'ORO']
+function abrirPerfil() {
+  if (!existePerfil || location.protocol === 'file:') return
+  window.history.pushState({}, '', '/cuentas/perfil')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
 const resumen = shallowRef<ResumenFidelizacion | null>(null)
 const cargando = ref(false)
 const errorResumen = ref('')
@@ -55,15 +63,29 @@ async function cerrarHistorial() {
   botonHistorial.value?.focus()
 }
 
-onMounted(cargarResumen)
+onMounted(() => {
+  void cargarResumen()
+  if (solicitar) {
+    void solicitar<{ nombres: string; apellidos: string }>('/api/v1/cuentas/actual', {
+      method: 'GET', cache: 'no-store', redirect: 'error',
+    }).then(usuario => { nombre.value = [usuario.nombres, usuario.apellidos].filter(Boolean).join(' ') })
+      .catch(() => { nombre.value = '' })
+  }
+})
 </script>
 
 <template>
+  <div class="rf7">
+  <header class="marca"><strong>✈ BANDUAIRLINES</strong><span>Mi cuenta</span></header>
   <main class="viajero">
-    <header>
-      <strong>CUENTAS</strong>
-      <h1>Programa de viajero frecuente</h1>
-      <p>Consulta tu saldo, el avance de nivel y tus movimientos.</p>
+    <header class="cuenta">
+      <h1>Mi cuenta</h1>
+      <p v-if="nombre">{{ nombre }}</p>
+      <p v-if="resumen" class="nivel">Nivel actual: {{ nivel[resumen.nivelActual] }}</p>
+      <nav class="pestanas" aria-label="Secciones de mi cuenta">
+        <button v-if="existePerfil" type="button" @click="abrirPerfil">Datos personales</button>
+        <button type="button" class="primario" aria-current="page">Nivel y beneficios</button>
+      </nav>
     </header>
     <p v-if="!api" role="status">Inicia sesión como pasajero para ver tu programa.</p>
     <p v-else-if="cargando" role="status">Cargando resumen…</p>
@@ -72,23 +94,37 @@ onMounted(cargarResumen)
       <button type="button" @click="cargarResumen">Reintentar resumen</button>
     </section>
     <template v-else-if="resumen">
-      <section :aria-labelledby="id + '-saldo'" class="tarjeta">
-        <h2 :id="id + '-saldo'">Tu saldo</h2>
+      <section :aria-labelledby="id + '-saldo'" class="resumen">
+        <h2 :id="id + '-saldo'" class="sr">Nivel y beneficios</h2>
         <dl class="metricas">
-          <div><dt>Puntos disponibles</dt><dd>{{ formatear.format(resumen.puntosDisponibles) }}</dd></div>
+          <div><dt>Saldo de puntos</dt><dd>{{ formatear.format(resumen.puntosDisponibles) }}</dd></div>
           <div><dt>Millas acumuladas</dt><dd>{{ formatear.format(resumen.millasAcumuladas) }}</dd></div>
-          <div><dt>Nivel actual</dt><dd>{{ nivel[resumen.nivelActual] }}</dd></div>
-          <div><dt>Multiplicador</dt><dd>×{{ formatear.format(resumen.multiplicadorPuntos) }}</dd></div>
+          <div v-if="resumen.progreso.nivelSiguiente">
+            <dt>Próximo nivel: {{ nivel[resumen.progreso.nivelSiguiente] }}</dt>
+            <dd>{{ formatear.format(resumen.progreso.millasFaltantes) }} millas restantes</dd>
+          </div>
+          <div v-else><dt>Tu nivel</dt><dd>Nivel máximo</dd></div>
         </dl>
+        <p>Las millas determinan tu nivel. Tus puntos se utilizan para canjear recompensas.</p>
         <template v-if="resumen.progreso.nivelSiguiente">
-          <label :for="id + '-progreso'">Progreso hacia {{ nivel[resumen.progreso.nivelSiguiente] }}: {{ resumen.progreso.porcentaje }}%</label>
+          <label :for="id + '-progreso'">
+            {{ formatear.format(resumen.millasAcumuladas) }}<template v-if="resumen.progreso.millasNivelSiguiente !== null"> de {{ formatear.format(resumen.progreso.millasNivelSiguiente) }}</template> millas para {{ nivel[resumen.progreso.nivelSiguiente] }} · {{ resumen.progreso.porcentaje }}%
+          </label>
           <progress :id="id + '-progreso'" :value="resumen.progreso.porcentaje" max="100" />
-          <p>Te faltan {{ formatear.format(resumen.progreso.millasFaltantes) }} millas<span v-if="resumen.progreso.millasNivelSiguiente !== null"> de las {{ formatear.format(resumen.progreso.millasNivelSiguiente) }} requeridas</span>.</p>
         </template>
-        <p v-else>Alcanzaste el nivel máximo.</p>
+        <div class="metricas niveles" aria-label="Niveles del programa">
+          <article v-for="categoria in categorias" :key="categoria" :class="{ actual: categoria === resumen.nivelActual }">
+            <p v-if="categoria === resumen.nivelActual" class="nivel">Tu nivel actual</p>
+            <p v-else-if="categoria === resumen.progreso.nivelSiguiente">Te faltan {{ formatear.format(resumen.progreso.millasFaltantes) }} millas</p>
+            <p v-else>Nivel del programa</p>
+            <h3>{{ nivel[categoria] }}</h3>
+            <p v-if="categoria === resumen.nivelActual" class="multiplicador">×{{ formatear.format(resumen.multiplicadorPuntos) }} puntos</p>
+            <p v-if="categoria === resumen.progreso.nivelSiguiente && resumen.progreso.millasNivelSiguiente !== null">Desde {{ formatear.format(resumen.progreso.millasNivelSiguiente) }} millas</p>
+          </article>
+        </div>
       </section>
       <section :aria-labelledby="id + '-beneficios'" class="tarjeta">
-        <h2 :id="id + '-beneficios'">Beneficios disponibles</h2>
+        <h2 :id="id + '-beneficios'">Beneficios de tu nivel</h2>
         <p v-if="!resumen.beneficiosDisponibles.length">No tienes beneficios disponibles en este momento.</p>
         <ul v-else class="beneficios">
           <li v-for="beneficio in resumen.beneficiosDisponibles" :key="beneficio.idBeneficio">
@@ -126,24 +162,41 @@ onMounted(cargarResumen)
       </section>
     </template>
   </main>
+  </div>
 </template>
 
 <style scoped>
-.viajero { --azul: #005be7; display: grid; gap: 18px; align-content: start; box-sizing: border-box; max-width: 900px; margin: auto; padding: clamp(20px, 5vw, 48px); color: #151515; text-align: left; font: 16px/1.45 Inter, 'Segoe UI', sans-serif; letter-spacing: normal; }
-.tarjeta { display: grid; gap: 14px; border: 1px solid #d5dee9; border-radius: 16px; padding: clamp(16px, 4vw, 28px); background: #fff; }
+.rf7 { --azul: #005be7; --oscuro: #06234b; min-height: 100vh; color: var(--oscuro); background: #d9d9d9; text-align: left; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; letter-spacing: normal; }
+.marca { display: flex; justify-content: space-between; align-items: center; padding: 16px clamp(20px, 4vw, 72px); background: white; color: #002854; }
+.marca span { border: 1px solid #8ba9d4; border-radius: 20px; padding: 5px 18px; }
+.viajero { display: grid; gap: 16px; align-content: start; box-sizing: border-box; width: min(100%, 1450px); margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; }
+.pestanas, .cabecera, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pestanas { margin-top: 20px; }
+.pestanas button { min-width: min(100%, 174px); }
+.cabecera { justify-content: space-between; }
+.cuenta > p { margin-top: 4px; }
+.tarjeta { display: grid; gap: 14px; border-radius: 14px; padding: clamp(16px, 2vw, 30px); background: #fff; }
+.resumen { display: grid; gap: 12px; }
 h1, h2, h3, p, dl, dd { margin: 0; }
-h1, h2, h3 { color: #00245b; }
-header strong { color: var(--azul); font-size: .78rem; }
-.metricas, .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
-.metricas div, .beneficios li { border-radius: 10px; padding: 12px; background: #eef5ff; overflow-wrap: anywhere; }
-dt { color: #002e74; } dd { color: #00245b; font-size: 1.42rem; font-weight: 700; }
-progress { width: 100%; height: 14px; accent-color: var(--azul); }
+h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.17; }
+h2 { font-size: 22px; } h3 { font-size: 1.38rem; }
+.metricas, .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+.metricas > div, .niveles > article { border-radius: 12px; padding: 14px 18px; background: white; overflow-wrap: anywhere; border: 2px solid transparent; }
+.niveles > article { display: grid; gap: 6px; align-content: start; min-height: 100px; }
+.niveles > article.actual { border-color: var(--azul); }
+.niveles p, .nivel, .resumen > label, .resumen > p { font-size: .88rem; }
+.nivel { color: #0057bb; font-weight: 600; }
+.niveles .multiplicador { font-size: 1.05rem; font-weight: 700; }
+dt { color: #143b66; font-size: .9rem; } dd { font-size: clamp(18px, 2vw, 28px); font-weight: 700; }
+progress { width: 100%; height: 13px; accent-color: var(--azul); }
 .beneficios { list-style: none; margin: 0; padding: 0; }
+.beneficios li { border-radius: 8px; padding: 12px; background: #f2f6fd; }
 .beneficios h3 { font-size: 1rem; }
-.cabecera, .paginacion { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
-.paginacion { justify-content: flex-start; padding-top: 10px; }
-button { justify-self: start; min-height: 44px; padding: 8px 12px; border: 1px solid var(--azul); border-radius: 8px; background: white; color: #00378a; font: inherit; cursor: pointer; }
+.paginacion { padding-top: 10px; }
+button { justify-self: start; min-height: 40px; padding: 7px 14px; border: 1px solid #80a6d8; border-radius: 8px; background: white; color: #00428e; font: inherit; font-size: .94rem; cursor: pointer; }
+button.primario { color: white; background: var(--azul); border-color: var(--azul); }
 button:disabled { opacity: .65; cursor: default; }
 :focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
-[role='alert'] { color: #a11b29; }
+[role='alert'] { color: #9d1d2f; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
