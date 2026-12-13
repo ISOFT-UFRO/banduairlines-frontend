@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type {
   Administrador,
   AdministradoresPaginados,
@@ -26,6 +26,7 @@ const emit = defineEmits<{
   recargar: [pagina: number]
   verDetalle: [id: number]
   crear: [datos: SolicitudCrearAdministrador]
+  editarCampo: [campo: string]
   desactivar: [id: number]
 }>()
 
@@ -35,6 +36,7 @@ const formulario = reactive<SolicitudCrearAdministrador>({
   correo: '',
   contrasenaInicial: '',
 })
+const formularioElemento = ref<HTMLFormElement | null>(null)
 const idEnConfirmacion = ref<number | null>(null)
 const administradores = computed(() => props.paginado?.contenido ?? [])
 const totalPaginas = computed(() => props.paginado?.totalPaginas ?? 0)
@@ -45,6 +47,30 @@ function limpiarFormulario() {
   formulario.correo = ''
   formulario.contrasenaInicial = ''
 }
+
+function alternarConfirmacion(id: number) {
+  const expandir = idEnConfirmacion.value !== id
+  idEnConfirmacion.value = expandir ? id : null
+  void nextTick(() => {
+    const idDestino = expandir ? `confirmar-admin-${id}` : `desactivar-admin-${id}`
+    document.getElementById(idDestino)?.focus()
+  })
+}
+
+function enfocarErrorFormulario() {
+  void nextTick(() => {
+    formularioElemento.value
+      ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+      ?.focus()
+  })
+}
+
+watch(
+  () => JSON.stringify(props.erroresFormulario),
+  (errores) => {
+    if (errores && errores !== '{}') enfocarErrorFormulario()
+  },
+)
 
 function enviarFormulario() {
   if (props.creando) return
@@ -91,25 +117,25 @@ watch(() => props.mensajeExito, (mensaje) => {
         <section class="admin-seccion" aria-labelledby="titulo-alta">
           <h2 id="titulo-alta">Crear cuenta de administrador</h2>
           <p class="admin-ayuda">La contraseña inicial debe tener entre 8 y 32 caracteres y usar letras, números, punto o guion.</p>
-          <form class="admin-formulario" @submit.prevent="enviarFormulario">
+          <form ref="formularioElemento" class="admin-formulario" @submit.prevent="enviarFormulario">
             <div class="admin-campo">
               <label for="admin-nombres">Nombres</label>
-              <input id="admin-nombres" v-model.trim="formulario.nombres" name="nombres" type="text" autocomplete="given-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.nombres)" :aria-describedby="erroresFormulario.nombres ? 'error-admin-nombres' : undefined" />
+              <input id="admin-nombres" v-model.trim="formulario.nombres" name="nombres" type="text" autocomplete="given-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.nombres)" :aria-describedby="erroresFormulario.nombres ? 'error-admin-nombres' : undefined" @input="emit('editarCampo', 'nombres')" />
               <small v-if="erroresFormulario.nombres" id="error-admin-nombres" class="admin-error">{{ erroresFormulario.nombres }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-apellidos">Apellidos</label>
-              <input id="admin-apellidos" v-model.trim="formulario.apellidos" name="apellidos" type="text" autocomplete="family-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.apellidos)" :aria-describedby="erroresFormulario.apellidos ? 'error-admin-apellidos' : undefined" />
+              <input id="admin-apellidos" v-model.trim="formulario.apellidos" name="apellidos" type="text" autocomplete="family-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.apellidos)" :aria-describedby="erroresFormulario.apellidos ? 'error-admin-apellidos' : undefined" @input="emit('editarCampo', 'apellidos')" />
               <small v-if="erroresFormulario.apellidos" id="error-admin-apellidos" class="admin-error">{{ erroresFormulario.apellidos }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-correo">Correo electrónico</label>
-              <input id="admin-correo" v-model.trim="formulario.correo" name="correo" type="email" autocomplete="email" maxlength="150" required :aria-invalid="Boolean(erroresFormulario.correo)" :aria-describedby="erroresFormulario.correo ? 'error-admin-correo' : undefined" />
+              <input id="admin-correo" v-model.trim="formulario.correo" name="correo" type="email" autocomplete="email" maxlength="150" required :aria-invalid="Boolean(erroresFormulario.correo)" :aria-describedby="erroresFormulario.correo ? 'error-admin-correo' : undefined" @input="emit('editarCampo', 'correo')" />
               <small v-if="erroresFormulario.correo" id="error-admin-correo" class="admin-error">{{ erroresFormulario.correo }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-contrasena">Contraseña inicial</label>
-              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[\p{L}\p{N}.-]{8,32}" required :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" />
+              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[\p{L}\p{N}.-]{8,32}" required :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" @input="emit('editarCampo', 'contrasenaInicial')" />
               <small id="ayuda-admin-contrasena" class="admin-ayuda-campo">Entre 8 y 32 caracteres: letras, números, punto o guion.</small>
               <small v-if="erroresFormulario.contrasenaInicial" id="error-admin-contrasena" class="admin-error">{{ erroresFormulario.contrasenaInicial }}</small>
             </div>
@@ -141,20 +167,30 @@ watch(() => props.mensajeExito, (mensaje) => {
                   <td>{{ administrador.correo }}</td>
                   <td>{{ administrador.rol }}</td>
                   <td class="admin-acciones">
-                    <button type="button" class="admin-enlace" :disabled="cargandoDetalle" @click="emit('verDetalle', administrador.idUsuario)">Ver detalle</button>
+                    <button type="button" class="admin-enlace" :disabled="cargandoDetalle" :aria-label="'Ver detalle de ' + administrador.nombres + ' ' + administrador.apellidos" @click="emit('verDetalle', administrador.idUsuario)">Ver detalle</button>
                     <button
                       v-if="administrador.idUsuario !== idUsuarioActual"
                       type="button"
                       class="admin-enlace admin-enlace--peligro"
+                      :id="'desactivar-admin-' + administrador.idUsuario"
+                      :aria-expanded="idEnConfirmacion === administrador.idUsuario"
+                      :aria-controls="'confirmacion-admin-' + administrador.idUsuario"
+                      :aria-label="'Desactivar cuenta de ' + administrador.nombres + ' ' + administrador.apellidos"
                       :disabled="desactivandoId !== null"
-                      @click="idEnConfirmacion = idEnConfirmacion === administrador.idUsuario ? null : administrador.idUsuario"
+                      @click="alternarConfirmacion(administrador.idUsuario)"
                     >
                       {{ desactivandoId === administrador.idUsuario ? 'Desactivando…' : 'Desactivar' }}
                     </button>
-                    <div v-if="idEnConfirmacion === administrador.idUsuario" class="admin-confirmacion">
+                    <div
+                      v-show="idEnConfirmacion === administrador.idUsuario"
+                      :id="'confirmacion-admin-' + administrador.idUsuario"
+                      class="admin-confirmacion"
+                      role="group"
+                      :aria-label="'Confirmar desactivación de ' + administrador.nombres + ' ' + administrador.apellidos"
+                    >
                       <p>La cuenta se desactivará y sus datos se anonimizarán. No se borrarán físicamente los registros asociados.</p>
-                      <button type="button" class="admin-boton admin-boton--peligro" :disabled="desactivandoId !== null" @click="emit('desactivar', administrador.idUsuario); idEnConfirmacion = null">Confirmar desactivación</button>
-                      <button type="button" class="admin-enlace" @click="idEnConfirmacion = null">Cancelar</button>
+                      <button type="button" class="admin-boton admin-boton--peligro" :id="'confirmar-admin-' + administrador.idUsuario" :disabled="desactivandoId !== null" @click="emit('desactivar', administrador.idUsuario); idEnConfirmacion = null">Confirmar desactivación</button>
+                      <button type="button" class="admin-enlace" @click="alternarConfirmacion(administrador.idUsuario)">Cancelar</button>
                     </div>
                   </td>
                 </tr>

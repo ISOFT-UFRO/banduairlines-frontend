@@ -101,8 +101,8 @@ function enviar(evento: SubmitEvent) {
         <p class="aviso">Usa solo el último enlace. Es de un solo uso y vence en 10 minutos por
           defecto. Revisa también la carpeta de correo no deseado.</p>
         <p v-if="error" role="alert">{{ error }}</p>
-        <button v-if="estado === 'enviado'" :disabled="ocupado" @click="emit('solicitar', correo)">
-          {{ ocupado ? 'Reenviando…' : 'Reenviar enlace' }}
+        <button v-if="estado === 'enviado' || estado === 'reenviado'" :disabled="ocupado" @click="emit('solicitar', correo)">
+          {{ ocupado ? 'Reenviando…' : (estado === 'reenviado' ? 'Reenviar otro enlace' : 'Reenviar enlace') }}
         </button>
         <button class="enlace" :disabled="ocupado" @click="emit('reiniciar')">Usar otro correo</button>
       </template>

@@ -30,6 +30,11 @@ function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
 }
 
+function limpiarErrorCampo(campo: string) {
+  delete erroresFormulario[campo]
+  errorGeneral.value = ''
+}
+
 function manejarError(error: unknown) {
   if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
     accesoDenegado.value = true
@@ -43,10 +48,31 @@ function manejarError(error: unknown) {
     return
   }
   if (error instanceof ErrorApi && error.details?.length) {
+    const camposFormulario = new Map<string, string>([
+      ['nombres', 'nombres'],
+      ['apellidos', 'apellidos'],
+      ['correo', 'correo'],
+      ['email', 'correo'],
+      ['contrasena', 'contrasenaInicial'],
+      ['contrasenainicial', 'contrasenaInicial'],
+      ['password', 'contrasenaInicial'],
+    ])
+    const mensajesSinCampo: string[] = []
+
     for (const detalleError of error.details) {
-      const campo = detalleError.campo.toLowerCase()
-      const campoFormulario = ['nombres', 'apellidos', 'correo', 'contrasenainicial'].find((nombre) => nombre.toLowerCase() === campo)
+      const campo = detalleError.campo
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z]/g, '')
+      const campoFormulario = camposFormulario.get(campo)
       if (campoFormulario) erroresFormulario[campoFormulario] = detalleError.mensaje
+      else if (detalleError.mensaje.trim()) mensajesSinCampo.push(detalleError.mensaje.trim())
+    }
+
+    if (mensajesSinCampo.length) {
+      errorGeneral.value = [...new Set(mensajesSinCampo)].join(' ')
+      return
     }
     if (Object.keys(erroresFormulario).length) return
   }
@@ -67,7 +93,15 @@ async function cargar(paginaSolicitada: number) {
   errorGeneral.value = ''
   accesoDenegado.value = false
   try {
-    paginado.value = await listarAdministradores(paginaSolicitada, 20)
+    const respuesta = await listarAdministradores(paginaSolicitada, 20)
+    const ultimaPaginaValida = Math.max(0, respuesta.totalPaginas - 1)
+
+    if (paginaSolicitada > ultimaPaginaValida) {
+      pagina.value = ultimaPaginaValida
+      paginado.value = await listarAdministradores(ultimaPaginaValida, 20)
+    } else {
+      paginado.value = respuesta
+    }
   } catch (error) {
     paginado.value = null
     manejarError(error)
@@ -143,6 +177,8 @@ onMounted(() => void cargar(0))
     @recargar="cargar"
     @ver-detalle="verDetalle"
     @crear="crear"
+    @editar-campo="limpiarErrorCampo"
     @desactivar="desactivar"
   />
 </template>
+

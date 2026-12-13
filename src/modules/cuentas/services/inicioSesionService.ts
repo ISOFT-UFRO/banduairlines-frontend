@@ -61,3 +61,20 @@ export async function iniciarSesion(datos: SolicitudInicioSesion): Promise<Usuar
 export function limpiarSesionLocal() {
   sesion = null
 }
+
+export async function cerrarSesion() {
+  const actual = sesion
+  if (!actual) return
+
+  try {
+    await solicitarApi<void>('/api/v1/auth/cierre-sesion', {
+      method: 'POST',
+      body: JSON.stringify({ credencialRenovacion: actual.credencialRenovacion }),
+      tokenJwt: actual.credencialAcceso,
+      cache: 'no-store',
+      redirect: 'error',
+    })
+  } finally {
+    sesion = null
+  }
+}
