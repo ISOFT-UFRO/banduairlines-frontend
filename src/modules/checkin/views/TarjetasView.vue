@@ -179,7 +179,7 @@ watch(codigo, cargarTarjetas, { immediate: true })
   gap: 14px;
 }
 
-.lista > :deep(.tarjeta) {
+.lista > * {
   scroll-margin-top: 16px;
 }
 
