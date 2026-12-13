@@ -4,6 +4,7 @@ import ListaMovimientosPuntos from '../views/ListaMovimientosPuntos.vue'
 import { crearServicioFidelizacion, mensajeFidelizacion, solicitudFidelizacionKey,
   type NivelFidelizacion, type PaginaMovimientos, type ResumenFidelizacion,
   type SolicitudFidelizacion } from '../services/fidelizacionResumenService'
+import { limpiarSesionLocal } from '../services/inicioSesionService'
 
 const props = defineProps<{ solicitar?: SolicitudFidelizacion }>()
 const solicitar = props.solicitar ?? inject(solicitudFidelizacionKey)
@@ -20,6 +21,7 @@ function abrirPerfil() {
 const resumen = shallowRef<ResumenFidelizacion | null>(null)
 const cargando = ref(false)
 const errorResumen = ref('')
+const sesionVencida = ref(false)
 const historialVisible = ref(false)
 const historial = shallowRef<PaginaMovimientos | null>(null)
 const tituloHistorial = ref<HTMLHeadingElement | null>(null)
@@ -31,12 +33,30 @@ const nivel: Record<NivelFidelizacion, string> = { BASICO: 'Básico', PLATA: 'Pl
 const formatear = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 20 })
 const recientes = computed(() => resumen.value?.movimientosRecientes.slice(0, 5) ?? [])
 
+function manejarSesionVencida(error: unknown): boolean {
+  const dato = error as { status?: number; code?: string; message?: string } | null | undefined
+  const vencida = dato?.status === 401 || dato?.code === 'NO_AUTENTICADO' ||
+    dato?.message === 'Se requiere una sesión vigente.'
+  if (vencida) {
+    limpiarSesionLocal()
+    sesionVencida.value = true
+  }
+  return vencida
+}
+
+function volverAlInicioSesion() {
+  window.history.pushState({}, '', '/cuentas/inicio-sesion')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 async function cargarResumen() {
   if (!api || cargando.value) return
   cargando.value = true
   errorResumen.value = ''
   try { resumen.value = await api.resumen() }
-  catch (error) { errorResumen.value = mensajeFidelizacion(error, 'No se pudo cargar tu resumen.') }
+  catch (error) {
+    if (!manejarSesionVencida(error)) errorResumen.value = mensajeFidelizacion(error, 'No se pudo cargar tu resumen.')
+  }
   finally { cargando.value = false }
 }
 
@@ -46,7 +66,9 @@ async function cargarHistorial(pagina: number) {
   errorHistorial.value = ''
   paginaFallida.value = pagina
   try { historial.value = await api.movimientos(pagina) }
-  catch (error) { errorHistorial.value = mensajeFidelizacion(error, 'No se pudo cargar esa página del historial.') }
+  catch (error) {
+    if (!manejarSesionVencida(error)) errorHistorial.value = mensajeFidelizacion(error, 'No se pudo cargar esa página del historial.')
+  }
   finally { cargandoHistorial.value = false }
 }
 
@@ -69,7 +91,10 @@ onMounted(() => {
     void solicitar<{ nombres: string; apellidos: string }>('/api/v1/cuentas/actual', {
       method: 'GET', cache: 'no-store', redirect: 'error',
     }).then(usuario => { nombre.value = [usuario.nombres, usuario.apellidos].filter(Boolean).join(' ') })
-      .catch(() => { nombre.value = '' })
+      .catch(error => {
+        nombre.value = ''
+        manejarSesionVencida(error)
+      })
   }
 })
 </script>
@@ -89,6 +114,10 @@ onMounted(() => {
     </header>
     <p v-if="!api" role="status">Inicia sesión como pasajero para ver tu programa.</p>
     <p v-else-if="cargando" role="status">Cargando resumen…</p>
+    <section v-else-if="sesionVencida" class="tarjeta">
+      <p role="alert">Tu sesión venció. Inicia sesión de nuevo para continuar.</p>
+      <button type="button" @click="volverAlInicioSesion">Volver al inicio de sesión</button>
+    </section>
     <section v-else-if="errorResumen" class="tarjeta">
       <p role="alert">{{ errorResumen }}</p>
       <button type="button" @click="cargarResumen">Reintentar resumen</button>
