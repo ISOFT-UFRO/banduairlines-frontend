@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
 import {
   crearAdministrador,
   desactivarAdministrador,
@@ -24,7 +24,13 @@ const errorGeneral = ref('')
 const accesoDenegado = ref(false)
 const mensajeExito = ref('')
 const erroresFormulario = reactive<Record<string, string>>({})
-const idUsuarioActual = obtenerSesion()?.usuario.idUsuario ?? null
+const sesionActual = obtenerSesion()
+const sesionVigente = Boolean(sesionActual)
+const idUsuarioActual = sesionActual?.usuario.idUsuario ?? null
+
+function redirigirInicioSesion() {
+  window.location.replace('/cuentas/inicio-sesion')
+}
 
 function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
@@ -36,6 +42,12 @@ function limpiarErrorCampo(campo: string) {
 }
 
 function manejarError(error: unknown) {
+  if (!obtenerSesion() || (error instanceof ErrorApi && error.status === 401)) {
+    limpiarSesionLocal()
+    redirigirInicioSesion()
+    return
+  }
+
   if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
     accesoDenegado.value = true
     paginado.value = null
@@ -76,9 +88,7 @@ function manejarError(error: unknown) {
     }
     if (Object.keys(erroresFormulario).length) return
   }
-  if (error instanceof ErrorApi && error.status === 401) {
-    errorGeneral.value = 'Tu sesión expiró o no es válida. Inicia sesión de nuevo y vuelve a intentar.'
-  } else if (error instanceof ErrorApi && error.status === 400) {
+  if (error instanceof ErrorApi && error.status === 400) {
     errorGeneral.value = 'El servidor rechazó los datos. Revisa los campos e inténtalo de nuevo.'
   } else if (error instanceof ErrorApi && error.status === 0) {
     errorGeneral.value = 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
@@ -157,11 +167,15 @@ async function desactivar(id: number) {
   }
 }
 
-onMounted(() => void cargar(0))
+onMounted(() => {
+  if (!sesionVigente) redirigirInicioSesion()
+  else void cargar(0)
+})
 </script>
 
 <template>
   <AdministracionCuentasView
+    v-if="sesionVigente"
     :cargando="cargando"
     :paginado="paginado"
     :pagina="pagina"

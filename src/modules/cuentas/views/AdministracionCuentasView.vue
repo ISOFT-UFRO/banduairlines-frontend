@@ -120,22 +120,22 @@ watch(() => props.mensajeExito, (mensaje) => {
           <form ref="formularioElemento" class="admin-formulario" @submit.prevent="enviarFormulario">
             <div class="admin-campo">
               <label for="admin-nombres">Nombres</label>
-              <input id="admin-nombres" v-model.trim="formulario.nombres" name="nombres" type="text" autocomplete="given-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.nombres)" :aria-describedby="erroresFormulario.nombres ? 'error-admin-nombres' : undefined" @input="emit('editarCampo', 'nombres')" />
+              <input id="admin-nombres" v-model.trim="formulario.nombres" name="nombres" type="text" autocomplete="given-name" maxlength="80" required :disabled="creando" :aria-invalid="Boolean(erroresFormulario.nombres)" :aria-describedby="erroresFormulario.nombres ? 'error-admin-nombres' : undefined" @input="emit('editarCampo', 'nombres')" />
               <small v-if="erroresFormulario.nombres" id="error-admin-nombres" class="admin-error">{{ erroresFormulario.nombres }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-apellidos">Apellidos</label>
-              <input id="admin-apellidos" v-model.trim="formulario.apellidos" name="apellidos" type="text" autocomplete="family-name" maxlength="80" required :aria-invalid="Boolean(erroresFormulario.apellidos)" :aria-describedby="erroresFormulario.apellidos ? 'error-admin-apellidos' : undefined" @input="emit('editarCampo', 'apellidos')" />
+              <input id="admin-apellidos" v-model.trim="formulario.apellidos" name="apellidos" type="text" autocomplete="family-name" maxlength="80" required :disabled="creando" :aria-invalid="Boolean(erroresFormulario.apellidos)" :aria-describedby="erroresFormulario.apellidos ? 'error-admin-apellidos' : undefined" @input="emit('editarCampo', 'apellidos')" />
               <small v-if="erroresFormulario.apellidos" id="error-admin-apellidos" class="admin-error">{{ erroresFormulario.apellidos }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-correo">Correo electrónico</label>
-              <input id="admin-correo" v-model.trim="formulario.correo" name="correo" type="email" autocomplete="email" maxlength="150" required :aria-invalid="Boolean(erroresFormulario.correo)" :aria-describedby="erroresFormulario.correo ? 'error-admin-correo' : undefined" @input="emit('editarCampo', 'correo')" />
+              <input id="admin-correo" v-model.trim="formulario.correo" name="correo" type="email" autocomplete="email" maxlength="150" required :disabled="creando" :aria-invalid="Boolean(erroresFormulario.correo)" :aria-describedby="erroresFormulario.correo ? 'error-admin-correo' : undefined" @input="emit('editarCampo', 'correo')" />
               <small v-if="erroresFormulario.correo" id="error-admin-correo" class="admin-error">{{ erroresFormulario.correo }}</small>
             </div>
             <div class="admin-campo">
               <label for="admin-contrasena">Contraseña inicial</label>
-              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[\p{L}\p{N}.-]{8,32}" required :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" @input="emit('editarCampo', 'contrasenaInicial')" />
+              <input id="admin-contrasena" v-model="formulario.contrasenaInicial" name="contrasenaInicial" type="password" autocomplete="new-password" minlength="8" maxlength="32" pattern="[\p{L}\p{N}.-]{8,32}" required :disabled="creando" :aria-invalid="Boolean(erroresFormulario.contrasenaInicial)" :aria-describedby="erroresFormulario.contrasenaInicial ? 'error-admin-contrasena' : 'ayuda-admin-contrasena'" @input="emit('editarCampo', 'contrasenaInicial')" />
               <small id="ayuda-admin-contrasena" class="admin-ayuda-campo">Entre 8 y 32 caracteres: letras, números, punto o guion.</small>
               <small v-if="erroresFormulario.contrasenaInicial" id="error-admin-contrasena" class="admin-error">{{ erroresFormulario.contrasenaInicial }}</small>
             </div>
@@ -224,8 +224,8 @@ watch(() => props.mensajeExito, (mensaje) => {
 </template>
 
 <style scoped>
-.administracion-cuentas { min-height: calc(100vh - 4rem); padding: 2rem; background: #d9d9d9; color: #233d5a; }
-.admin-panel { width: min(100%, 72rem); margin: 0 auto; padding: 2rem; border-radius: 1rem; background: #fff; box-shadow: 0 0.5rem 1.5rem rgb(24 45 75 / 12%); }
+.administracion-cuentas { box-sizing: border-box; width: 100%; min-width: 0; min-height: calc(100vh - 4rem); padding: 2rem; background: #d9d9d9; color: #233d5a; }
+.admin-panel { box-sizing: border-box; width: 100%; max-width: 72rem; min-width: 0; margin: 0 auto; padding: 2rem; border-radius: 1rem; background: #fff; box-shadow: 0 0.5rem 1.5rem rgb(24 45 75 / 12%); }
 .admin-encabezado, .admin-seccion-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .admin-etiqueta { margin: 0 0 .6rem; color: #005be7; font-size: .8rem; font-weight: 700; }
 h1, h2, p { margin-top: 0; }

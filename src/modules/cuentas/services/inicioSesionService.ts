@@ -29,6 +29,16 @@ export function obtenerSesion() {
   return sesion && Date.now() < sesion.expiraEn ? sesion : null
 }
 
+export function actualizarCorreoSesion(correo: string) {
+  const actual = obtenerSesion()
+  if (!actual || !correo.trim()) return
+
+  sesion = {
+    ...actual,
+    usuario: { ...actual.usuario, correo: correo.trim() },
+  }
+}
+
 export function solicitarConSesion<T>(ruta: string, opciones: RequestInit = {}) {
   const actual = obtenerSesion()
   if (!actual) throw new Error('Se requiere una sesión vigente.')

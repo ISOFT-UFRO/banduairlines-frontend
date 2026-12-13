@@ -155,7 +155,7 @@ watch(
 <template>
   <div class="registro-pasajero-contenedor">
     <header class="registro-navegacion">
-      <a class="registro-logo" href="/" aria-label="BanduAirlines, inicio">
+      <a class="registro-logo" href="/cuentas/inicio-sesion" aria-label="BanduAirlines, volver al inicio de sesión">
         <svg class="registro-logo-icono" viewBox="0 0 72 48" aria-hidden="true">
           <path d="M3 39C18 29 29 13 52 4c6-2 11-2 17-1-4 14-13 26-26 34-12 8-26 8-40 2Z" fill="currentColor" />
           <path d="M12 35C26 27 41 17 61 6M19 38c12-5 23-12 35-23M28 40c9-4 16-9 23-16" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4" />
@@ -197,6 +197,7 @@ watch(
             placeholder=""
             maxlength="80"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.nombres || props.erroresServidor?.nombres)"
             :aria-describedby="errores.nombres || props.erroresServidor?.nombres ? 'error-nombres' : undefined"
             @input="limpiarCampo('nombres')"
@@ -219,6 +220,7 @@ watch(
             placeholder=""
             maxlength="80"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.apellidos || props.erroresServidor?.apellidos)"
             :aria-describedby="errores.apellidos || props.erroresServidor?.apellidos ? 'error-apellidos' : undefined"
             @input="limpiarCampo('apellidos')"
@@ -242,6 +244,7 @@ watch(
             placeholder=""
             maxlength="150"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo)"
             :aria-describedby="errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo ? 'error-correo' : undefined"
             @input="limpiarCampo('correo'); emit('limpiarErrorCorreo')"
@@ -265,6 +268,7 @@ watch(
             minlength="8"
             maxlength="32"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.contrasena || props.erroresServidor?.contrasena)"
             :aria-describedby="errores.contrasena || props.erroresServidor?.contrasena ? 'error-contrasena' : undefined"
             @input="limpiarErroresContrasena"
@@ -288,6 +292,7 @@ watch(
             minlength="8"
             maxlength="32"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena)"
             :aria-describedby="errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena ? 'error-confirmacion' : undefined"
             @input="limpiarErroresContrasena"
