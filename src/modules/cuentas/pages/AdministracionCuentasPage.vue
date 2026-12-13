@@ -93,7 +93,15 @@ async function cargar(paginaSolicitada: number) {
   errorGeneral.value = ''
   accesoDenegado.value = false
   try {
-    paginado.value = await listarAdministradores(paginaSolicitada, 20)
+    const respuesta = await listarAdministradores(paginaSolicitada, 20)
+    const ultimaPaginaValida = Math.max(0, respuesta.totalPaginas - 1)
+
+    if (paginaSolicitada > ultimaPaginaValida) {
+      pagina.value = ultimaPaginaValida
+      paginado.value = await listarAdministradores(ultimaPaginaValida, 20)
+    } else {
+      paginado.value = respuesta
+    }
   } catch (error) {
     paginado.value = null
     manejarError(error)
@@ -173,3 +181,4 @@ onMounted(() => void cargar(0))
     @desactivar="desactivar"
   />
 </template>
+
