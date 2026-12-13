@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-
 export interface TramoItinerario {
   origen: string;
   destino: string;
@@ -46,11 +44,6 @@ const props = defineProps<{
 const formatearNumero = (valor: number): string => {
   return valor.toLocaleString('es-CL');
 };
-
-const barrasTimbre = computed<number[]>(() => [
-  3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 3, 2, 1, 4, 1, 2,
-  3, 1, 2, 1, 3, 2, 4, 1, 2, 1, 3, 2, 1, 3, 1, 2, 4, 2, 1, 3, 1, 2, 3, 2, 1, 4, 1, 2,
-]);
 </script>
 <template>
   <article class="boleta-sheet" aria-label="Boleta Electrónica BanduAirlines">
@@ -278,18 +271,6 @@ const barrasTimbre = computed<number[]>(() => [
         <span class="badge-aprobado">{{ props.boleta.estadoPago }}</span>
       </div>
     </section>
-
-    <footer class="timbre-footer">
-      <div class="timbre-barcode" aria-hidden="true">
-        <div v-for="n in 6" :key="n" class="timbre-bar"></div>
-      </div>
-      <p class="timbre-text">Timbre Electrónico SII</p>
-      <p class="timbre-text">Res. 80 de 2014 · Verifique documento: www.sii.cl</p>
-      <p class="timbre-subtext">
-        BanduAirlines Ventas Web · Folio {{ props.boleta.numeroBoleta }} · PNR
-        {{ props.boleta.codigoReserva }}
-      </p>
-    </footer>
   </article>
 </template>
 
