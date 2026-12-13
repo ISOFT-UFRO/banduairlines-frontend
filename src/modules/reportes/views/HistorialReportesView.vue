@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import FooterReportes from '../components/FooterReportes.vue'
 import HeaderReportes from '../components/HeaderReportes.vue'
 import ModalEnviarReporte from '../components/ModalEnviarReporte.vue'
 import TablaHistorialReportes from '../components/TablaHistorialReportes.vue'
-import { enviarReporte, obtenerHistorialReportes } from '../services/reportesService'
+import {
+  ErrorReporte,
+  enviarReporte,
+  obtenerHistorialReportes,
+  verificarReporteDisponible,
+} from '../services/reportesService'
 import type { ReporteResumen } from '../types/reportes'
 
 type TipoMensaje = 'exito' | 'info' | 'error'
@@ -12,6 +17,7 @@ type TipoMensaje = 'exito' | 'info' | 'error'
 interface Notificacion {
   tipo: TipoMensaje
   texto: string
+  reintentable?: boolean
 }
 
 const emit = defineEmits<{
@@ -23,10 +29,13 @@ const reportes = ref<ReporteResumen[]>([])
 const cargando = ref(false)
 const errorCarga = ref<string | null>(null)
 const notificacion = ref<Notificacion | null>(null)
+const alertaRef = ref<HTMLElement | null>(null)
 
 const modalEnvioAbierto = ref(false)
 const reporteSeleccionado = ref<ReporteResumen | null>(null)
 const codigoEnviando = ref<number | null>(null)
+const codigoCargandoVer = ref<number | null>(null)
+const reporteParaReintentar = ref<ReporteResumen | null>(null)
 
 async function cargarReportes() {
   cargando.value = true
@@ -68,12 +77,54 @@ function manejarPerfil() {
   }
 }
 
-function manejarVer(reporte: ReporteResumen) {
-  emit('verReporte', reporte)
-  notificacion.value = {
-    tipo: 'info',
-    texto: `Abriendo detalle del reporte #${reporte.codigo} (${reporte.fecha}).`,
+async function mostrarNotificacion(nueva: Notificacion) {
+  notificacion.value = nueva
+  await nextTick()
+  alertaRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+async function manejarVer(reporte: ReporteResumen) {
+  codigoCargandoVer.value = reporte.codigo
+  reporteParaReintentar.value = null
+
+  try {
+    const disponible = await verificarReporteDisponible(reporte.codigo)
+    emit('verReporte', disponible)
+    await mostrarNotificacion({
+      tipo: 'info',
+      texto: `Abriendo detalle del reporte #${disponible.codigo} (${disponible.fecha}).`,
+    })
+  } catch (error) {
+    if (error instanceof ErrorReporte) {
+      if (error.tipo === 'carga') {
+        reporteParaReintentar.value = reporte
+      }
+      await mostrarNotificacion({
+        tipo: 'error',
+        texto: error.message,
+        reintentable: error.tipo === 'carga',
+      })
+    } else {
+      reporteParaReintentar.value = reporte
+      await mostrarNotificacion({
+        tipo: 'error',
+        texto: `No se pudo cargar el reporte #${reporte.codigo} correctamente. Intenta nuevamente.`,
+        reintentable: true,
+      })
+    }
+  } finally {
+    codigoCargandoVer.value = null
   }
+}
+
+function cerrarNotificacion() {
+  notificacion.value = null
+  reporteParaReintentar.value = null
+}
+
+function reintentarVerReporte() {
+  if (!reporteParaReintentar.value) return
+  void manejarVer(reporteParaReintentar.value)
 }
 
 function abrirModalEnvio(reporte: ReporteResumen) {
@@ -140,20 +191,31 @@ onMounted(() => {
 
         <div
           v-if="notificacion"
+          ref="alertaRef"
           class="alerta-reportes"
           :class="`alerta-reportes--${notificacion.tipo}`"
-          role="status"
+          :role="notificacion.tipo === 'error' ? 'alert' : 'status'"
           aria-live="polite"
         >
           <span>{{ notificacion.texto }}</span>
-          <button
-            type="button"
-            class="alerta-reportes__cerrar"
-            aria-label="Cerrar notificación"
-            @click="notificacion = null"
-          >
-            ×
-          </button>
+          <div class="alerta-reportes__acciones">
+            <button
+              v-if="notificacion.reintentable && reporteParaReintentar"
+              type="button"
+              class="alerta-reportes__reintentar"
+              @click="reintentarVerReporte"
+            >
+              Reintentar
+            </button>
+            <button
+              type="button"
+              class="alerta-reportes__cerrar"
+              aria-label="Cerrar notificación"
+              @click="cerrarNotificacion"
+            >
+              ×
+            </button>
+          </div>
         </div>
 
         <div
@@ -176,6 +238,7 @@ onMounted(() => {
           :reportes="reportes"
           :cargando="cargando"
           :codigo-enviando="codigoEnviando"
+          :codigo-cargando-ver="codigoCargandoVer"
           @ver="manejarVer"
           @enviar="abrirModalEnvio"
         />
@@ -277,6 +340,13 @@ onMounted(() => {
   background: #fef2f2;
   border-color: #fecaca;
   color: #991b1b;
+}
+
+.alerta-reportes__acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .alerta-reportes__cerrar {
