@@ -104,3 +104,121 @@ onUnmounted(() => {
   </main>
 </template>
 
+<style scoped>
+.return-screen {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.return-content {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.spinner-wrapper {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.spinner-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: girarSpinner 1.35s linear infinite;
+}
+
+.spinner-track {
+  stroke: #e2e5e9;
+}
+
+.spinner-arc {
+  stroke: #00449e;
+  stroke-dasharray: 155 277;
+  stroke-dashoffset: 0;
+}
+
+.brand-wing-icon {
+  width: 54px;
+  height: 38px;
+  z-index: 1;
+}
+
+.return-title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.return-subtitle {
+  margin: 0 0 24px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.security-caption {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #00449e;
+}
+
+.notice-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  background-color: #fef7d6;
+  border: 1px solid #e5c158;
+  border-radius: 8px;
+  color: #786011;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@keyframes girarSpinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .return-title {
+    font-size: 26px;
+  }
+
+  .return-subtitle {
+    font-size: 15px;
+  }
+
+  .notice-banner {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+}
+</style>
