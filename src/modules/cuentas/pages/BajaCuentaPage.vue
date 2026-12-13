@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, usuarioActual } from '../services/inicioSesionService'
+import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
 import { solicitarBajaCuenta } from '../services/bajaCuentaService'
 import BajaCuentaView from '../views/BajaCuentaView.vue'
 
@@ -10,10 +11,11 @@ const completada = ref(false)
 const errorServidor = ref('')
 const errorContrasena = ref('')
 const emit = defineEmits<{ sesionTerminada: [] }>()
+usarRetornoPorSesion()
 
 async function confirmar(datos: { contrasenaActual: string }) {
   if (enviando.value || completada.value) return
-  if (!obtenerSesion()) {
+  if (!usuarioActual.value) {
     errorServidor.value = 'Tu sesión expiró. Inicia sesión de nuevo antes de solicitar la baja.'
     return
   }
