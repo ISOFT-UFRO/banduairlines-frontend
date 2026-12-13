@@ -40,3 +40,10 @@ test('distingue sesión, autorización y movimientos no disponibles', async () =
   assert.match(mensajeFidelizacion({ status: 401 }, 'Error'), /sesión venció/)
   assert.match(mensajeFidelizacion({ status: 403 }, 'Error'), /solo para pasajeros/)
 })
+
+test('reconoce la sesión vencida antes de enviar una solicitud', () => {
+  assert.match(
+    mensajeFidelizacion(new Error('Se requiere una sesión vigente.'), 'Error'),
+    /sesión venció/,
+  )
+})
