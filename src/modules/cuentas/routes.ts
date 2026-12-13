@@ -1,5 +1,6 @@
 import InicioSesionPage from './pages/InicioSesionPage.vue'
 import RegistroPasajeroPage from './pages/RegistroPasajeroPage.vue'
+import CatalogoBeneficiosPage from './pages/CatalogoBeneficiosPage.vue'
 
 const routes = [
   {
@@ -11,6 +12,11 @@ const routes = [
     path: '/cuentas/registro',
     name: 'cuentas-registro',
     component: RegistroPasajeroPage,
+  },
+  {
+    path: '/cuentas/beneficios',
+    name: 'cuentas-beneficios',
+    component: CatalogoBeneficiosPage,
   },
 ]
 
