@@ -58,3 +58,86 @@ const tituloError = computed<string>(() => {
     </div>
   </main>
 </template>
+
+<style scoped>
+.error-screen {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.error-content {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.error-icon-wrapper {
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.error-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.error-title {
+  margin: 0 0 24px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 210px;
+  height: 44px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #00449e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.retry-button:hover {
+  background-color: #00357a;
+}
+
+.retry-button:active {
+  background-color: #002961;
+}
+
+@media (max-width: 480px) {
+  .error-title {
+    font-size: 26px;
+  }
+
+  .retry-button {
+    width: 100%;
+    max-width: 240px;
+  }
+}
+</style>
