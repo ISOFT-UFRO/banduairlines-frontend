@@ -37,3 +37,15 @@ export async function buscarReserva(peticion: BuscarReservaRequest): Promise<Res
   }
   return (await respuesta.json()) as ReservaCheckin
 }
+
+export async function listarReservasUsuario(idUsuario: number): Promise<ReservaCheckin[]> {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas/${idUsuario}`)
+
+  if (respuesta.status === 404) {
+    return []
+  }
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al listar las reservas`)
+  }
+  return (await respuesta.json()) as ReservaCheckin[]
+}
