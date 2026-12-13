@@ -13,18 +13,20 @@ const props = withDefaults(
   defineProps<{
     enviando?: boolean
     errorServidor?: string | null
+    errorCorreoServidor?: string | null
     mensajeExito?: string | null
   }>(),
   {
     enviando: false,
     errorServidor: null,
+    errorCorreoServidor: null,
     mensajeExito: null,
   },
 )
 
 const emit = defineEmits<{
   registrar: [datos: DatosRegistroPasajero]
-  iniciarSesion: []
+  limpiarErrorCorreo: []
 }>()
 
 const formulario = ref<HTMLFormElement | null>(null)
@@ -199,11 +201,15 @@ watch(
             inputmode="email"
             maxlength="150"
             required
-            :aria-invalid="Boolean(errores.correo)"
-            :aria-describedby="errores.correo ? 'error-correo' : undefined"
-            @input="limpiarError('correo')"
+            :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor)"
+            :aria-describedby="errores.correo || props.errorCorreoServidor ? 'error-correo' : undefined"
+            @input="limpiarError('correo'); emit('limpiarErrorCorreo')"
           />
-          <span v-if="errores.correo" id="error-correo" class="registro-error">{{ errores.correo }}</span>
+          <span
+            v-if="errores.correo || props.errorCorreoServidor"
+            id="error-correo"
+            class="registro-error"
+          >{{ errores.correo ?? props.errorCorreoServidor }}</span>
         </div>
 
         <div class="registro-campo">
@@ -252,9 +258,9 @@ watch(
         <button class="registro-boton" type="submit" :disabled="props.enviando">
           {{ props.enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
         </button>
-        <button class="registro-inicio" type="button" @click="emit('iniciarSesion')">
+        <a class="registro-inicio" href="/cuentas/inicio-sesion">
           Ya tengo cuenta
-        </button>
+        </a>
       </form>
     </section>
   </main>
@@ -441,6 +447,7 @@ watch(
 }
 
 .registro-inicio {
+  display: inline-block;
   justify-self: start;
   padding: 0.1rem 0;
   border: 0;
@@ -450,7 +457,7 @@ watch(
   font-size: 0.75rem;
   font-weight: 500;
   text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .registro-inicio:hover {
