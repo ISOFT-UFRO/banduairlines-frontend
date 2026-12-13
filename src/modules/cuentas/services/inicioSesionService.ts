@@ -56,3 +56,8 @@ export async function iniciarSesion(datos: SolicitudInicioSesion): Promise<Usuar
   sesion = { ...respuesta, expiraEn: Date.now() + respuesta.segundosExpiracion * 1000 }
   return respuesta.usuario
 }
+
+
+export function limpiarSesionLocal() {
+  sesion = null
+}

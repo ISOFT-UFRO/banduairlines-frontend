@@ -2,17 +2,18 @@
 import { ref } from 'vue'
 import InicioSesionView from '../views/InicioSesionView.vue'
 import { ErrorApi } from '../services/httpClient'
-import { iniciarSesion, type SolicitudInicioSesion, type UsuarioSesion } from '../services/inicioSesionService'
+import { iniciarSesion, obtenerSesion, type SolicitudInicioSesion, type UsuarioSesion } from '../services/inicioSesionService'
 
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]
   crearCuenta: []
   recuperarContrasena: []
 }>()
-
 const enviando = ref(false)
 const errorServidor = ref('')
-const autenticado = ref(false)
+const sesionExistente = obtenerSesion()
+const autenticado = ref(Boolean(sesionExistente))
+const usuarioActual = ref<UsuarioSesion | null>(sesionExistente?.usuario ?? null)
 
 async function acceder(datos: SolicitudInicioSesion) {
   if (enviando.value || autenticado.value) return
@@ -20,6 +21,7 @@ async function acceder(datos: SolicitudInicioSesion) {
   errorServidor.value = ''
   try {
     const usuario = await iniciarSesion(datos)
+    usuarioActual.value = usuario
     autenticado.value = true
     emit('sesionIniciada', usuario)
   } catch (error) {
@@ -35,6 +37,11 @@ async function acceder(datos: SolicitudInicioSesion) {
     enviando.value = false
   }
 }
+
+function navegar(ruta: string) {
+  window.history.pushState({}, '', ruta)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
 </script>
 
 <template>
@@ -47,4 +54,15 @@ async function acceder(datos: SolicitudInicioSesion) {
     @crear-cuenta="emit('crearCuenta')"
     @recuperar-contrasena="emit('recuperarContrasena')"
   />
+  <nav v-if="autenticado" class="acciones-cuenta" aria-label="Opciones de cuenta">
+    <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
+    <button v-if="usuarioActual?.rol === 'ADMINISTRADOR'" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
+  </nav>
 </template>
+
+<style scoped>
+.acciones-cuenta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 16px; background: #d9d9d9; }
+button { min-height: 44px; padding: 8px 16px; border: 1px solid #005be7; border-radius: 10px; background: white; color: #005be7; font: 16px Inter, 'Segoe UI', sans-serif; cursor: pointer; }
+button:hover { background: #005be7; color: white; }
+:focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
+</style>

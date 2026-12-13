@@ -202,7 +202,7 @@ watch(
             name="nombres"
             type="text"
             autocomplete="given-name"
-            placeholder="Diego"
+            placeholder=""
             maxlength="80"
             required
             :aria-invalid="Boolean(errores.nombres || props.erroresServidor?.nombres)"
@@ -224,7 +224,7 @@ watch(
             name="apellidos"
             type="text"
             autocomplete="family-name"
-            placeholder="Torres"
+            placeholder=""
             maxlength="80"
             required
             :aria-invalid="Boolean(errores.apellidos || props.erroresServidor?.apellidos)"
@@ -247,7 +247,7 @@ watch(
             type="email"
             autocomplete="email"
             inputmode="email"
-            placeholder="diego.torres@example.com"
+            placeholder=""
             maxlength="150"
             required
             :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo)"
@@ -269,7 +269,7 @@ watch(
             name="contrasena"
             type="password"
             autocomplete="new-password"
-            placeholder="•••••••••••"
+            placeholder=""
             minlength="8"
             maxlength="32"
             required
@@ -292,7 +292,7 @@ watch(
             name="confirmacionContrasena"
             type="password"
             autocomplete="new-password"
-            placeholder="•••••••••••"
+            placeholder=""
             minlength="8"
             maxlength="32"
             required
