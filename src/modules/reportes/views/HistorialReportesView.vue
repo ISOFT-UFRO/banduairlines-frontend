@@ -209,13 +209,13 @@ onMounted(() => {
 .historial-reportes {
   flex: 1 0 auto;
   width: 100%;
-  padding: 1.5rem 2rem 2.5rem;
+  padding: 1.5rem 2.5rem 2.5rem;
   box-sizing: border-box;
 }
 
 .historial-reportes__contenido {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
 }
 
