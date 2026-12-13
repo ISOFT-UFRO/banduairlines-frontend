@@ -40,7 +40,7 @@ function enviar() {
         <p class="aviso">Ingresa tu contraseña actual para confirmar. La cuenta no se desactivará hasta que el servidor confirme la solicitud.</p>
         <form novalidate :aria-busy="enviando" @submit.prevent="enviar">
           <label for="contrasena-actual">Contraseña actual</label>
-          <input id="contrasena-actual" v-model="contrasenaActual" type="password" name="contrasenaActual" autocomplete="current-password" required maxlength="128" :aria-invalid="Boolean(errorLocal || errorContrasena)" aria-describedby="error-contrasena" @input="errorLocal = ''">
+          <input id="contrasena-actual" v-model="contrasenaActual" type="password" name="contrasenaActual" autocomplete="current-password" required maxlength="128" :aria-invalid="Boolean(errorLocal || errorContrasena)" :aria-describedby="errorLocal || errorContrasena ? 'error-contrasena' : undefined" @input="errorLocal = ''">
           <p id="error-contrasena" v-if="errorLocal || errorContrasena" role="alert">{{ errorLocal || errorContrasena }}</p>
           <p v-if="errorServidor" role="alert">{{ errorServidor }}</p>
           <div class="acciones">
@@ -54,7 +54,7 @@ function enviar() {
 </template>
 
 <style scoped>
-.inicio { --azul: #005be7; display: grid; justify-items: center; align-items: start; min-height: 100dvh; padding: clamp(32px, 9vh, 94px) 16px; background: #d9d9d9; color: #151515; font: 16px/1.35 Inter, 'Segoe UI', sans-serif; }
+.inicio { --azul: #005be7; display: grid; justify-items: center; align-items: start; min-height: 100dvh; padding: clamp(32px, 9vh, 94px) 16px; background: #d9d9d9; color: #151515; text-align: left; font: 16px/1.35 Inter, 'Segoe UI', sans-serif; }
 .inicio, section, input, button { box-sizing: border-box; }
 section, form { display: flex; flex-direction: column; gap: 18px; }
 section { width: min(560px, 100%); background: white; border-radius: 16px; padding: clamp(22px, 6vw, 48px); }
