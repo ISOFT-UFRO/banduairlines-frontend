@@ -7,6 +7,8 @@ const rutaActual = ref(window.location.pathname)
 const sesionActiva = ref(Boolean(obtenerSesion()))
 const cerrandoSesion = ref(false)
 const errorCierreSesion = ref('')
+const versionSesion = ref(0)
+let temporizadorSesion: ReturnType<typeof setTimeout> | undefined
 const rutaResolucion = computed(() =>
   rutaActual.value === '/' ? '/cuentas/inicio-sesion' : rutaActual.value,
 )
@@ -25,8 +27,18 @@ function sincronizarRuta() {
 }
 
 function sincronizarSesion() {
-  sesionActiva.value = Boolean(obtenerSesion())
+  const sesion = obtenerSesion()
+  const estabaActiva = sesionActiva.value
+  sesionActiva.value = Boolean(sesion)
+  if (estabaActiva !== sesionActiva.value) versionSesion.value++
   if (sesionActiva.value) errorCierreSesion.value = ''
+  if (temporizadorSesion) clearTimeout(temporizadorSesion)
+  temporizadorSesion = undefined
+  if (sesion) {
+    temporizadorSesion = setTimeout(sincronizarSesion, Math.min(Math.max(0, sesion.expiraEn - Date.now()) + 1, 2_147_483_647))
+  } else if (estabaActiva && rutaResolucion.value !== '/cuentas/inicio-sesion') {
+    navegar('/cuentas/inicio-sesion')
+  }
 }
 
 async function cerrarSesionActual() {
@@ -44,8 +56,16 @@ async function cerrarSesionActual() {
   }
 }
 
-onMounted(() => window.addEventListener('popstate', sincronizarRuta))
-onUnmounted(() => window.removeEventListener('popstate', sincronizarRuta))
+onMounted(() => {
+  window.addEventListener('popstate', sincronizarRuta)
+  window.addEventListener('focus', sincronizarSesion)
+  sincronizarSesion()
+})
+onUnmounted(() => {
+  window.removeEventListener('popstate', sincronizarRuta)
+  window.removeEventListener('focus', sincronizarSesion)
+  if (temporizadorSesion) clearTimeout(temporizadorSesion)
+})
 </script>
 
 <template>
@@ -58,6 +78,7 @@ onUnmounted(() => window.removeEventListener('popstate', sincronizarRuta))
   <component
     v-if="vistaActual"
     :is="vistaActual"
+    :key="`${rutaResolucion}:${versionSesion}`"
     @crear-cuenta="navegar('/cuentas/registro')"
     @sesion-iniciada="sincronizarSesion"
     @sesion-terminada="sincronizarSesion"
