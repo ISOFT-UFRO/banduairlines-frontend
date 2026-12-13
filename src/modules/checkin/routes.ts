@@ -11,6 +11,11 @@ const routes: RouteRecordRaw[] = [
     name: 'checkin-reservas',
     component: () => import('./views/MisReservasView.vue'),
   },
+  {
+    path: '/checkin/reservas/:codigo/tarjetas',
+    name: 'checkin-tarjetas',
+    component: () => import('./views/TarjetasView.vue'),
+  },
 ]
 
 export default routes

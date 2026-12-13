@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import ReservaCard from '../components/ReservaCard.vue'
 import SinReservas from '../components/SinReservas.vue'
 import { obtenerReserva } from '../services/reservaGuardada'
 import { listarReservasUsuario, type ReservaCheckin } from '../services/reservasService'
 
 const route = useRoute()
+const router = useRouter()
 
 const reservas = ref<ReservaCheckin[]>([])
 const cargando = ref(false)
@@ -39,6 +40,14 @@ async function cargarReservas(id: number | null) {
 }
 
 watch(idUsuario, cargarReservas, { immediate: true })
+
+function verTarjetas(reserva: ReservaCheckin) {
+  router.push({
+    name: 'checkin-tarjetas',
+    params: { codigo: reserva.codigo_pnr },
+    query: idUsuario.value ? { usuario: idUsuario.value } : {},
+  })
+}
 </script>
 
 <template>
@@ -53,7 +62,12 @@ watch(idUsuario, cargarReservas, { immediate: true })
       <div v-else-if="error" class="mensaje mensaje-error" role="alert">{{ error }}</div>
       <SinReservas v-else-if="reservas.length === 0" />
       <div v-else class="lista">
-        <ReservaCard v-for="reserva in reservas" :key="reserva.codigo_pnr" :reserva="reserva" />
+        <ReservaCard
+          v-for="reserva in reservas"
+          :key="reserva.codigo_pnr"
+          :reserva="reserva"
+          @ver-tarjetas="verTarjetas"
+        />
       </div>
     </div>
   </main>
