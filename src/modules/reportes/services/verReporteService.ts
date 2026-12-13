@@ -29,11 +29,10 @@ const DETALLE_REPORTE_BASE: ReporteDetalle = {
     full: 33,
   },
   rendimientoRutas: [
-    { ranking: 1, ruta: 'SCL - CJC (Santiago - Calama)', cantidad: 134, participacion: 30.9 },
-    { ranking: 2, ruta: 'SCL - PMC (Santiago - Puerto Montt)', cantidad: 112, participacion: 25.9 },
-    { ranking: 3, ruta: 'SCL - ZCO (Santiago - Temuco)', cantidad: 89, participacion: 20.6 },
-    { ranking: 4, ruta: 'SCL - ANF (Santiago - Antofagasta)', cantidad: 61, participacion: 14.1 },
-    { ranking: 5, ruta: 'SCL - CCP (Santiago - Concepción)', cantidad: 37, participacion: 8.5 },
+    { ranking: 1, ruta: 'Temuco (ZCO) - Santiago (SCL)', cantidad: 92, participacion: 61.3 },
+    { ranking: 2, ruta: 'Valparaíso (VAP) - Santiago (SCL)', cantidad: 89, participacion: 58.7 },
+    { ranking: 3, ruta: 'Concepción (CCP) - Santiago (SCL)', cantidad: 77, participacion: 54.5 },
+    { ranking: 4, ruta: 'La Serena (LSC) - Santiago (SCL)', cantidad: 85, participacion: 62.0 },
   ],
 }
 
