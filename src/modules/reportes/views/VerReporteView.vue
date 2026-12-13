@@ -225,10 +225,10 @@ onMounted(() => {
                 <table class="tabla-rutas">
                   <thead>
                     <tr class="tabla-rutas__encabezado">
-                      <th scope="col" class="tabla-rutas__th">Ranking</th>
-                      <th scope="col" class="tabla-rutas__th">Ruta (Origen - Destino)</th>
-                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--num">Cantidad</th>
-                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--num">Participación</th>
+                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--ranking">Ranking</th>
+                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--ruta">Ruta (Origen - Destino)</th>
+                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--cantidad">Cantidad</th>
+                      <th scope="col" class="tabla-rutas__th tabla-rutas__th--participacion">Participación</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -240,7 +240,9 @@ onMounted(() => {
                       <td class="tabla-rutas__td">{{ item.ranking }}</td>
                       <td class="tabla-rutas__td">{{ item.ruta }}</td>
                       <td class="tabla-rutas__td tabla-rutas__td--num">{{ item.cantidad }}</td>
-                      <td class="tabla-rutas__td tabla-rutas__td--num">{{ item.participacion }}%</td>
+                      <td class="tabla-rutas__td tabla-rutas__td--num">
+                        {{ item.participacion.toFixed(1) }}%
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -518,9 +520,23 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.tabla-rutas__th--num,
+.tabla-rutas__th--ranking {
+  width: 24%;
+}
+
+.tabla-rutas__th--ruta {
+  width: 30%;
+}
+
+.tabla-rutas__th--cantidad {
+  width: 28%;
+}
+
+.tabla-rutas__th--participacion {
+  width: 18%;
+}
+
 .tabla-rutas__td--num {
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
