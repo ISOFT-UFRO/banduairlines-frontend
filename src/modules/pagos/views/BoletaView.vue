@@ -51,3 +51,31 @@ function descargarBoleta(): void {
   window.print();
 }
 </script>
+
+<template>
+  <main class="boleta-page">
+    <div class="boleta-actions no-print">
+      <button type="button" class="btn-descargar" @click="descargarBoleta">
+        <svg
+          class="btn-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 4V16M12 16L7 11M12 16L17 11M5 20H19"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Descargar comprobante</span>
+      </button>
+    </div>
+
+    <BoletaElectronica :boleta="datosBoleta" />
+  </main>
+</template>
+
