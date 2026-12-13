@@ -30,6 +30,10 @@ function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
 }
 
+function limpiarErrorCampo(campo: string) {
+  delete erroresFormulario[campo]
+}
+
 function manejarError(error: unknown) {
   if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
     accesoDenegado.value = true
@@ -43,12 +47,19 @@ function manejarError(error: unknown) {
     return
   }
   if (error instanceof ErrorApi && error.details?.length) {
+    let hayDetalleSinMapear = false
     for (const detalleError of error.details) {
       const campo = detalleError.campo.toLowerCase()
       const campoFormulario = ['nombres', 'apellidos', 'correo', 'contrasenainicial'].find((nombre) => nombre.toLowerCase() === campo)
       if (campoFormulario) erroresFormulario[campoFormulario] = detalleError.mensaje
+      else hayDetalleSinMapear = true
     }
-    if (Object.keys(erroresFormulario).length) return
+    if (Object.keys(erroresFormulario).length) {
+      if (hayDetalleSinMapear) {
+        errorGeneral.value = 'El servidor devolvió otros errores. Revisa los campos marcados e inténtalo de nuevo.'
+      }
+      return
+    }
   }
   if (error instanceof ErrorApi && error.status === 401) {
     errorGeneral.value = 'Tu sesión expiró o no es válida. Inicia sesión de nuevo y vuelve a intentar.'
@@ -143,6 +154,7 @@ onMounted(() => void cargar(0))
     @recargar="cargar"
     @ver-detalle="verDetalle"
     @crear="crear"
+    @editar-campo="limpiarErrorCampo"
     @desactivar="desactivar"
   />
 </template>
