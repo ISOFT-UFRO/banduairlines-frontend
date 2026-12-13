@@ -143,6 +143,13 @@ watch(
     for (const campo of camposObligatorios) limpiarError(campo)
   },
 )
+
+watch(
+  () => JSON.stringify(props.erroresServidor ?? {}),
+  (errores) => {
+    if (errores && errores !== '{}') void enfocarPrimerError()
+  },
+)
 </script>
 
 <template>
@@ -156,24 +163,9 @@ watch(
         <span>BANDAIRLINES</span>
       </a>
 
-      <nav class="registro-navegacion-enlaces" aria-label="Navegación principal">
-        <span class="registro-nav-link registro-nav-link--activo">Comprar<br />Vuelos</span>
-        <span class="registro-nav-link">Check-in<br />Online</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Estado de<br />Vuelo</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Gestionar Mi<br />Reserva</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Servicios<br />Adicionales</span>
+      <nav class="registro-navegacion-enlaces" aria-label="Navegación de cuenta">
+        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar sesión</a>
       </nav>
-
-      <div class="registro-navegacion-acciones">
-        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar Sesión /<br />Registrarse</a>
-        <span class="registro-nav-viajes">Mis<br />Viajes</span>
-        <span class="registro-nav-perfil" aria-label="Perfil">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.2" />
-            <path d="M5.8 19c.6-3.1 2.8-4.8 6.2-4.8s5.6 1.7 6.2 4.8" />
-          </svg>
-        </span>
-      </div>
     </header>
 
   <main class="registro-pasajero">
@@ -310,11 +302,11 @@ watch(
           Contraseña: de 8 a 32 caracteres. Letras, números, puntos o guiones.
         </p>
 
-        <button class="registro-boton" type="submit" :disabled="props.enviando">
+        <button v-if="!props.mensajeExito" class="registro-boton" type="submit" :disabled="props.enviando">
           {{ props.enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
         </button>
         <a class="registro-inicio" href="/cuentas/inicio-sesion">
-          Ya tengo cuenta
+          {{ props.mensajeExito ? 'Iniciar sesión' : 'Ya tengo cuenta' }}
         </a>
       </form>
     </section>
@@ -450,7 +442,7 @@ watch(
   min-height: calc(100svh - 6rem);
   width: 100%;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: clamp(1.5rem, 4vw, 3rem);
   background: #d9d9d9;
   color: #102d52;
@@ -460,7 +452,7 @@ watch(
 
 .registro-card {
   width: min(100%, 35rem);
-  min-height: 53.5rem;
+  min-height: 0;
   padding: clamp(1.75rem, 4vw, 3rem);
   border: 1px solid #f0f0f0;
   border-radius: 0.75rem;
@@ -503,7 +495,7 @@ watch(
   flex: 1;
   display: grid;
   grid-template-columns: 1fr;
-  align-content: space-between;
+  align-content: start;
   gap: 1rem;
 }
 
@@ -520,7 +512,7 @@ watch(
 
 .registro-campo label {
   color: #183654;
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -535,7 +527,7 @@ watch(
   background: #fff;
   color: #233d5a;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 1rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
@@ -566,7 +558,7 @@ watch(
 .registro-ayuda {
   margin: -0.55rem 0 0;
   color: #53677e;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -600,7 +592,7 @@ watch(
   background: #075bd8;
   color: #fff;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 120ms ease, transform 120ms ease;
@@ -632,7 +624,7 @@ watch(
   background: transparent;
   color: #075bd8;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
   text-decoration: none;
