@@ -146,6 +146,36 @@ watch(
 </script>
 
 <template>
+  <div class="registro-pasajero-contenedor">
+    <header class="registro-navegacion">
+      <a class="registro-logo" href="/" aria-label="BanduAirlines, inicio">
+        <svg class="registro-logo-icono" viewBox="0 0 72 48" aria-hidden="true">
+          <path d="M3 39C18 29 29 13 52 4c6-2 11-2 17-1-4 14-13 26-26 34-12 8-26 8-40 2Z" fill="currentColor" />
+          <path d="M12 35C26 27 41 17 61 6M19 38c12-5 23-12 35-23M28 40c9-4 16-9 23-16" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4" />
+        </svg>
+        <span>BANDAIRLINES</span>
+      </a>
+
+      <nav class="registro-navegacion-enlaces" aria-label="Navegación principal">
+        <span class="registro-nav-link registro-nav-link--activo">Comprar<br />Vuelos</span>
+        <span class="registro-nav-link">Check-in<br />Online</span>
+        <span class="registro-nav-link registro-nav-link--opcional">Estado de<br />Vuelo</span>
+        <span class="registro-nav-link registro-nav-link--opcional">Gestionar Mi<br />Reserva</span>
+        <span class="registro-nav-link registro-nav-link--opcional">Servicios<br />Adicionales</span>
+      </nav>
+
+      <div class="registro-navegacion-acciones">
+        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar Sesión /<br />Registrarse</a>
+        <span class="registro-nav-viajes">Mis<br />Viajes</span>
+        <span class="registro-nav-perfil" aria-label="Perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.2" />
+            <path d="M5.8 19c.6-3.1 2.8-4.8 6.2-4.8s5.6 1.7 6.2 4.8" />
+          </svg>
+        </span>
+      </div>
+    </header>
+
   <main class="registro-pasajero">
     <section class="registro-card" aria-labelledby="registro-titulo">
       <header class="registro-header">
@@ -289,9 +319,127 @@ watch(
       </form>
     </section>
   </main>
+  </div>
 </template>
 
 <style scoped>
+.registro-pasajero-contenedor,
+.registro-pasajero-contenedor * {
+  box-sizing: border-box;
+}
+
+.registro-navegacion {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0 clamp(1rem, 3vw, 3rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.8vw, 2rem);
+  background: #fff;
+  color: #132b70;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.registro-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  color: #142873;
+  text-decoration: none;
+}
+
+.registro-logo-icono {
+  width: 4.1rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+}
+
+.registro-logo span {
+  color: #142873;
+  font-size: 1.18rem;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.registro-navegacion-enlaces {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(0.8rem, 2.1vw, 2.4rem);
+  margin-left: auto;
+}
+
+.registro-nav-link {
+  color: #191919;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+.registro-nav-link--activo {
+  color: #183c9a;
+  font-weight: 700;
+}
+
+.registro-navegacion-acciones {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.registro-nav-login {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #153b91;
+  border-radius: 999px;
+  color: #143a8f;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.registro-nav-login:hover {
+  background: #f1f5ff;
+}
+
+.registro-nav-viajes {
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: #123d91;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.registro-nav-perfil {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #123d91;
+}
+
+.registro-nav-perfil svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .registro-pasajero,
 .registro-pasajero * {
   box-sizing: border-box;
@@ -498,6 +646,51 @@ watch(
 .registro-inicio:focus-visible {
   outline: 2px solid #075bd8;
   outline-offset: 3px;
+}
+
+@media (max-width: 1200px) {
+  .registro-nav-link--opcional {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .registro-navegacion {
+    min-height: 4rem;
+    gap: 0.65rem;
+    padding: 0 0.85rem;
+  }
+
+  .registro-logo-icono {
+    width: 2.8rem;
+    height: 2rem;
+  }
+
+  .registro-logo span {
+    font-size: 0.84rem;
+  }
+
+  .registro-navegacion-enlaces {
+    gap: 0.7rem;
+  }
+
+  .registro-nav-link {
+    font-size: 0.68rem;
+  }
+
+  .registro-nav-login {
+    padding: 0.42rem 0.55rem;
+    font-size: 0.62rem;
+  }
+
+  .registro-nav-viajes {
+    display: none;
+  }
+
+  .registro-nav-perfil {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
 }
 
 @media (max-width: 600px) {
