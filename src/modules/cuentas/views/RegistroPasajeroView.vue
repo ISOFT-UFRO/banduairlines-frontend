@@ -14,12 +14,14 @@ const props = withDefaults(
     enviando?: boolean
     errorServidor?: string | null
     errorCorreoServidor?: string | null
+    erroresServidor?: Partial<Record<keyof DatosRegistroPasajero, string>>
     mensajeExito?: string | null
   }>(),
   {
     enviando: false,
     errorServidor: null,
     errorCorreoServidor: null,
+    erroresServidor: () => ({}),
     mensajeExito: null,
   },
 )
@@ -27,6 +29,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   registrar: [datos: DatosRegistroPasajero]
   limpiarErrorCorreo: []
+  limpiarErrorServidor: [campo: keyof DatosRegistroPasajero]
 }>()
 
 const formulario = ref<HTMLFormElement | null>(null)
@@ -61,9 +64,14 @@ function limpiarError(campo: keyof DatosRegistroPasajero) {
   delete errores[campo]
 }
 
+function limpiarCampo(campo: keyof DatosRegistroPasajero) {
+  limpiarError(campo)
+  emit('limpiarErrorServidor', campo)
+}
+
 function limpiarErroresContrasena() {
-  limpiarError('contrasena')
-  limpiarError('confirmacionContrasena')
+  limpiarCampo('contrasena')
+  limpiarCampo('confirmacionContrasena')
 }
 
 async function enfocarPrimerError() {
@@ -144,7 +152,7 @@ watch(
         <p class="registro-marca">BANDAIRLINES · CUENTAS</p>
         <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
         <p class="registro-descripcion">
-          Completa tus datos para crear tu cuenta y disfrutar de tus próximos viajes.
+          Comienza en nivel Básico y disfruta de tus próximos viajes.
         </p>
       </header>
 
@@ -164,13 +172,18 @@ watch(
             name="nombres"
             type="text"
             autocomplete="given-name"
+            placeholder="Diego"
             maxlength="80"
             required
-            :aria-invalid="Boolean(errores.nombres)"
-            :aria-describedby="errores.nombres ? 'error-nombres' : undefined"
-            @input="limpiarError('nombres')"
+            :aria-invalid="Boolean(errores.nombres || props.erroresServidor?.nombres)"
+            :aria-describedby="errores.nombres || props.erroresServidor?.nombres ? 'error-nombres' : undefined"
+            @input="limpiarCampo('nombres')"
           />
-          <span v-if="errores.nombres" id="error-nombres" class="registro-error">{{ errores.nombres }}</span>
+          <span
+            v-if="errores.nombres || props.erroresServidor?.nombres"
+            id="error-nombres"
+            class="registro-error"
+          >{{ errores.nombres ?? props.erroresServidor?.nombres }}</span>
         </div>
 
         <div class="registro-campo">
@@ -181,13 +194,18 @@ watch(
             name="apellidos"
             type="text"
             autocomplete="family-name"
+            placeholder="Torres"
             maxlength="80"
             required
-            :aria-invalid="Boolean(errores.apellidos)"
-            :aria-describedby="errores.apellidos ? 'error-apellidos' : undefined"
-            @input="limpiarError('apellidos')"
+            :aria-invalid="Boolean(errores.apellidos || props.erroresServidor?.apellidos)"
+            :aria-describedby="errores.apellidos || props.erroresServidor?.apellidos ? 'error-apellidos' : undefined"
+            @input="limpiarCampo('apellidos')"
           />
-          <span v-if="errores.apellidos" id="error-apellidos" class="registro-error">{{ errores.apellidos }}</span>
+          <span
+            v-if="errores.apellidos || props.erroresServidor?.apellidos"
+            id="error-apellidos"
+            class="registro-error"
+          >{{ errores.apellidos ?? props.erroresServidor?.apellidos }}</span>
         </div>
 
         <div class="registro-campo">
@@ -199,17 +217,18 @@ watch(
             type="email"
             autocomplete="email"
             inputmode="email"
+            placeholder="diego.torres@example.com"
             maxlength="150"
             required
-            :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor)"
-            :aria-describedby="errores.correo || props.errorCorreoServidor ? 'error-correo' : undefined"
-            @input="limpiarError('correo'); emit('limpiarErrorCorreo')"
+            :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo)"
+            :aria-describedby="errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo ? 'error-correo' : undefined"
+            @input="limpiarCampo('correo'); emit('limpiarErrorCorreo')"
           />
           <span
-            v-if="errores.correo || props.errorCorreoServidor"
+            v-if="errores.correo || props.erroresServidor?.correo || props.errorCorreoServidor"
             id="error-correo"
             class="registro-error"
-          >{{ errores.correo ?? props.errorCorreoServidor }}</span>
+          >{{ errores.correo ?? props.erroresServidor?.correo ?? props.errorCorreoServidor }}</span>
         </div>
 
         <div class="registro-campo">
@@ -220,14 +239,19 @@ watch(
             name="contrasena"
             type="password"
             autocomplete="new-password"
+            placeholder="•••••••••••"
             minlength="8"
             maxlength="32"
             required
-            :aria-invalid="Boolean(errores.contrasena)"
-            :aria-describedby="errores.contrasena ? 'error-contrasena' : undefined"
+            :aria-invalid="Boolean(errores.contrasena || props.erroresServidor?.contrasena)"
+            :aria-describedby="errores.contrasena || props.erroresServidor?.contrasena ? 'error-contrasena' : undefined"
             @input="limpiarErroresContrasena"
           />
-          <span v-if="errores.contrasena" id="error-contrasena" class="registro-error">{{ errores.contrasena }}</span>
+          <span
+            v-if="errores.contrasena || props.erroresServidor?.contrasena"
+            id="error-contrasena"
+            class="registro-error"
+          >{{ errores.contrasena ?? props.erroresServidor?.contrasena }}</span>
         </div>
 
         <div class="registro-campo">
@@ -238,21 +262,22 @@ watch(
             name="confirmacionContrasena"
             type="password"
             autocomplete="new-password"
+            placeholder="•••••••••••"
             minlength="8"
             maxlength="32"
             required
-            :aria-invalid="Boolean(errores.confirmacionContrasena)"
-            :aria-describedby="errores.confirmacionContrasena ? 'error-confirmacion' : undefined"
+            :aria-invalid="Boolean(errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena)"
+            :aria-describedby="errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena ? 'error-confirmacion' : undefined"
             @input="limpiarErroresContrasena"
           />
           <span
-            v-if="errores.confirmacionContrasena"
+            v-if="errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena"
             id="error-confirmacion"
             class="registro-error"
-          >{{ errores.confirmacionContrasena }}</span>
+          >{{ errores.confirmacionContrasena ?? props.erroresServidor?.confirmacionContrasena }}</span>
         </div>
         <p class="registro-ayuda">
-          Contraseña de 8 a 32 caracteres. Letras, números, puntos o guiones.
+          Contraseña: de 8 a 32 caracteres. Letras, números, puntos o guiones.
         </p>
 
         <button class="registro-boton" type="submit" :disabled="props.enviando">
@@ -364,6 +389,11 @@ watch(
   font: inherit;
   font-size: 0.84rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.registro-campo input::placeholder {
+  color: #233d5a;
+  opacity: 1;
 }
 
 .registro-campo input:hover {
