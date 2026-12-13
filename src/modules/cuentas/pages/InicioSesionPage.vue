@@ -8,7 +8,6 @@ import { iniciarSesion, obtenerSesion, type SolicitudInicioSesion, type UsuarioS
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]
   crearCuenta: []
-  recuperarContrasena: []
 }>()
 const enviando = ref(false)
 const errorServidor = ref('')
@@ -80,14 +79,14 @@ function navegar(ruta: string) {
     @acceder="acceder"
     @editar="errorServidor = ''"
     @crear-cuenta="emit('crearCuenta')"
-    @recuperar-contrasena="emit('recuperarContrasena')"
+    @recuperar-contrasena="navegar('/cuentas/recuperar-contrasena')"
   />
   <nav v-if="autenticado" class="acciones-cuenta" aria-label="Opciones de cuenta">
     <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
     <button v-if="puedeAdministrar" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
   </nav>
   <p v-if="autenticado && verificandoPermiso" role="status">Verificando el acceso a la gestión de administradores…</p>
-<p v-else-if="autenticado && mensajePermiso" role="status">{{ mensajePermiso }}</p>
+  <p v-else-if="autenticado && mensajePermiso" role="status">{{ mensajePermiso }}</p>
 </template>
 
 <style scoped>
