@@ -49,7 +49,7 @@ onUnmounted(() => window.removeEventListener('popstate', sincronizarRuta))
 </script>
 
 <template>
-  <header v-if="sesionActiva && rutaResolucion !== '/cuentas/inicio-sesion'" class="barra-sesion">
+  <header v-if="sesionActiva" class="barra-sesion">
     <button type="button" :disabled="cerrandoSesion" @click="cerrarSesionActual">
       {{ cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión' }}
     </button>
