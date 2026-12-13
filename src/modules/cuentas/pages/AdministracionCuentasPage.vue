@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { obtenerSesion } from '../services/inicioSesionService'
+import { usuarioActual } from '../services/inicioSesionService'
+import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
 import {
   crearAdministrador,
   desactivarAdministrador,
@@ -24,7 +25,8 @@ const errorGeneral = ref('')
 const accesoDenegado = ref(false)
 const mensajeExito = ref('')
 const erroresFormulario = reactive<Record<string, string>>({})
-const idUsuarioActual = obtenerSesion()?.usuario.idUsuario ?? null
+const idUsuarioActual = usuarioActual.value?.idUsuario ?? null
+usarRetornoPorSesion()
 
 function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
