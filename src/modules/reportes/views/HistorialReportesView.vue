@@ -91,8 +91,8 @@ async function manejarVer(reporte: ReporteResumen) {
     const disponible = await verificarReporteDisponible(reporte.codigo)
     emit('verReporte', disponible)
     await mostrarNotificacion({
-      tipo: 'info',
-      texto: `Abriendo detalle del reporte #${disponible.codigo} (${disponible.fecha}).`,
+      tipo: 'exito',
+      texto: `Reporte #${disponible.codigo} (${disponible.fecha}) cargado correctamente.`,
     })
   } catch (error) {
     if (error instanceof ErrorReporte) {
