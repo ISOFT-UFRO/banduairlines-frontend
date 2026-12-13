@@ -4,6 +4,7 @@ import BajaCuentaPage from './pages/BajaCuentaPage.vue'
 import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
 import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
 import { rutaProgramaFrecuente } from './fidelizacionRoutes'
+import CambioCorreoPage from './pages/CambioCorreoPage.vue'
 
 const routes = [
   {
@@ -27,6 +28,11 @@ const routes = [
     component: AdministracionCuentasPage,
   },
   rutaProgramaFrecuente,
+  {
+    path: '/cuentas/cambio-correo',
+    name: 'cuentas-cambio-correo',
+    component: CambioCorreoPage,
+  },
   {
     path: '/cuentas/recuperar-contrasena',
     name: 'cuentas-recuperar-contrasena',

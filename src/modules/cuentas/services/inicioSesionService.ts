@@ -29,6 +29,16 @@ export function obtenerSesion() {
   return sesion && Date.now() < sesion.expiraEn ? sesion : null
 }
 
+export function actualizarCorreoSesion(correo: string) {
+  const actual = obtenerSesion()
+  if (!actual || !correo.trim()) return
+
+  sesion = {
+    ...actual,
+    usuario: { ...actual.usuario, correo: correo.trim() },
+  }
+}
+
 export function solicitarConSesion<T>(ruta: string, opciones: RequestInit = {}) {
   const actual = obtenerSesion()
   if (!actual) throw new Error('Se requiere una sesión vigente.')
@@ -60,4 +70,21 @@ export async function iniciarSesion(datos: SolicitudInicioSesion): Promise<Usuar
 
 export function limpiarSesionLocal() {
   sesion = null
+}
+
+export async function cerrarSesion() {
+  const actual = sesion
+  if (!actual) return
+
+  try {
+    await solicitarApi<void>('/api/v1/auth/cierre-sesion', {
+      method: 'POST',
+      body: JSON.stringify({ credencialRenovacion: actual.credencialRenovacion }),
+      tokenJwt: actual.credencialAcceso,
+      cache: 'no-store',
+      redirect: 'error',
+    })
+  } finally {
+    sesion = null
+  }
 }

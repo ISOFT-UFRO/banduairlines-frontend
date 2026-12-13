@@ -9,6 +9,7 @@ const enviando = ref(false)
 const completada = ref(false)
 const errorServidor = ref('')
 const errorContrasena = ref('')
+const emit = defineEmits<{ sesionTerminada: [] }>()
 
 async function confirmar(datos: { contrasenaActual: string }) {
   if (enviando.value || completada.value) return
@@ -23,13 +24,35 @@ async function confirmar(datos: { contrasenaActual: string }) {
     await solicitarBajaCuenta(datos)
     limpiarSesionLocal()
     completada.value = true
+    emit('sesionTerminada')
   } catch (error) {
     if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
       errorContrasena.value = 'La contraseña actual no coincide.'
     } else if (error instanceof ErrorApi && error.details?.length) {
-      const errorCampo = error.details.find((detalle) => ['contrasenaactual', 'contrasena'].includes(detalle.campo.toLowerCase()))
-      if (errorCampo) errorContrasena.value = errorCampo.mensaje
-      else errorServidor.value = error.message
+      const mensajesContrasena: string[] = []
+      const mensajesGenerales: string[] = []
+
+      for (const detalle of error.details) {
+        const campo = detalle.campo
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+        if (['contrasenaactual', 'contrasena', 'currentpassword', 'password'].includes(campo)) {
+          mensajesContrasena.push(detalle.mensaje)
+        } else if (detalle.mensaje.trim()) {
+          mensajesGenerales.push(detalle.mensaje.trim())
+        }
+      }
+
+      if (mensajesContrasena.length) {
+        errorContrasena.value = [...new Set(mensajesContrasena)].join(' ')
+      }
+      if (mensajesGenerales.length) {
+        errorServidor.value = [...new Set(mensajesGenerales)].join(' ')
+      } else if (!mensajesContrasena.length) {
+        errorServidor.value = error.message
+      }
     } else if (error instanceof ErrorApi && error.status === 401) {
       errorServidor.value = 'Tu sesión ya no está vigente. Inicia sesión de nuevo antes de solicitar la baja.'
     } else if (error instanceof ErrorApi && error.status === 403) {
@@ -42,12 +65,17 @@ async function confirmar(datos: { contrasenaActual: string }) {
   }
 }
 
+function navegarLogin() {
+  window.history.pushState({}, '', '/cuentas/inicio-sesion')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 function cancelar() {
-  window.history.back()
+  navegarLogin()
 }
 
 function volverLogin() {
-  window.location.assign('/cuentas/inicio-sesion')
+  navegarLogin()
 }
 </script>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
 import {
   crearAdministrador,
   desactivarAdministrador,
@@ -24,13 +24,30 @@ const errorGeneral = ref('')
 const accesoDenegado = ref(false)
 const mensajeExito = ref('')
 const erroresFormulario = reactive<Record<string, string>>({})
-const idUsuarioActual = obtenerSesion()?.usuario.idUsuario ?? null
+const sesionActual = obtenerSesion()
+const sesionVigente = Boolean(sesionActual)
+const idUsuarioActual = sesionActual?.usuario.idUsuario ?? null
+
+function redirigirInicioSesion() {
+  window.location.replace('/cuentas/inicio-sesion')
+}
 
 function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
 }
 
+function limpiarErrorCampo(campo: string) {
+  delete erroresFormulario[campo]
+  errorGeneral.value = ''
+}
+
 function manejarError(error: unknown) {
+  if (!obtenerSesion() || (error instanceof ErrorApi && error.status === 401)) {
+    limpiarSesionLocal()
+    redirigirInicioSesion()
+    return
+  }
+
   if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
     accesoDenegado.value = true
     paginado.value = null
@@ -43,16 +60,35 @@ function manejarError(error: unknown) {
     return
   }
   if (error instanceof ErrorApi && error.details?.length) {
+    const camposFormulario = new Map<string, string>([
+      ['nombres', 'nombres'],
+      ['apellidos', 'apellidos'],
+      ['correo', 'correo'],
+      ['email', 'correo'],
+      ['contrasena', 'contrasenaInicial'],
+      ['contrasenainicial', 'contrasenaInicial'],
+      ['password', 'contrasenaInicial'],
+    ])
+    const mensajesSinCampo: string[] = []
+
     for (const detalleError of error.details) {
-      const campo = detalleError.campo.toLowerCase()
-      const campoFormulario = ['nombres', 'apellidos', 'correo', 'contrasenainicial'].find((nombre) => nombre.toLowerCase() === campo)
+      const campo = detalleError.campo
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z]/g, '')
+      const campoFormulario = camposFormulario.get(campo)
       if (campoFormulario) erroresFormulario[campoFormulario] = detalleError.mensaje
+      else if (detalleError.mensaje.trim()) mensajesSinCampo.push(detalleError.mensaje.trim())
+    }
+
+    if (mensajesSinCampo.length) {
+      errorGeneral.value = [...new Set(mensajesSinCampo)].join(' ')
+      return
     }
     if (Object.keys(erroresFormulario).length) return
   }
-  if (error instanceof ErrorApi && error.status === 401) {
-    errorGeneral.value = 'Tu sesión expiró o no es válida. Inicia sesión de nuevo y vuelve a intentar.'
-  } else if (error instanceof ErrorApi && error.status === 400) {
+  if (error instanceof ErrorApi && error.status === 400) {
     errorGeneral.value = 'El servidor rechazó los datos. Revisa los campos e inténtalo de nuevo.'
   } else if (error instanceof ErrorApi && error.status === 0) {
     errorGeneral.value = 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
@@ -67,7 +103,15 @@ async function cargar(paginaSolicitada: number) {
   errorGeneral.value = ''
   accesoDenegado.value = false
   try {
-    paginado.value = await listarAdministradores(paginaSolicitada, 20)
+    const respuesta = await listarAdministradores(paginaSolicitada, 20)
+    const ultimaPaginaValida = Math.max(0, respuesta.totalPaginas - 1)
+
+    if (paginaSolicitada > ultimaPaginaValida) {
+      pagina.value = ultimaPaginaValida
+      paginado.value = await listarAdministradores(ultimaPaginaValida, 20)
+    } else {
+      paginado.value = respuesta
+    }
   } catch (error) {
     paginado.value = null
     manejarError(error)
@@ -123,11 +167,15 @@ async function desactivar(id: number) {
   }
 }
 
-onMounted(() => void cargar(0))
+onMounted(() => {
+  if (!sesionVigente) redirigirInicioSesion()
+  else void cargar(0)
+})
 </script>
 
 <template>
   <AdministracionCuentasView
+    v-if="sesionVigente"
     :cargando="cargando"
     :paginado="paginado"
     :pagina="pagina"
@@ -143,6 +191,8 @@ onMounted(() => void cargar(0))
     @recargar="cargar"
     @ver-detalle="verDetalle"
     @crear="crear"
+    @editar-campo="limpiarErrorCampo"
     @desactivar="desactivar"
   />
 </template>
+
