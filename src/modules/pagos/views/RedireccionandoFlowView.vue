@@ -103,3 +103,120 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.flow-redirect-screen {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.flow-redirect-content {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.flow-spinner-wrapper {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.flow-spinner-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: girarFlowSpinner 1.35s linear infinite;
+}
+
+.flow-spinner-track {
+  stroke: #e2e5e9;
+}
+
+.flow-spinner-arc {
+  stroke: #586923;
+  stroke-dasharray: 155 277;
+  stroke-dashoffset: 0;
+}
+
+.flow-brand-logo {
+  width: 76px;
+  height: 30px;
+  z-index: 1;
+}
+
+.flow-redirect-title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.flow-redirect-subtitle {
+  margin: 0 0 24px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.flow-security-caption {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #586923;
+}
+
+.flow-notice-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  background-color: #fef7d6;
+  border: 1px solid #e5c158;
+  border-radius: 8px;
+  color: #786011;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@keyframes girarFlowSpinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .flow-redirect-title {
+    font-size: 26px;
+  }
+
+  .flow-redirect-subtitle {
+    font-size: 15px;
+  }
+
+  .flow-notice-banner {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+}
+</style>
