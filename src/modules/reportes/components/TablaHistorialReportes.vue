@@ -6,10 +6,12 @@ withDefaults(
     reportes: ReporteResumen[]
     cargando?: boolean
     codigoEnviando?: number | null
+    codigoCargandoVer?: number | null
   }>(),
   {
     cargando: false,
     codigoEnviando: null,
+    codigoCargandoVer: null,
   },
 )
 
@@ -61,10 +63,11 @@ const emit = defineEmits<{
                 <button
                   type="button"
                   class="boton-reporte boton-reporte--primario"
+                  :disabled="codigoCargandoVer === reporte.codigo"
                   :aria-label="`Ver reporte ${reporte.codigo}`"
                   @click="emit('ver', reporte)"
                 >
-                  Ver
+                  {{ codigoCargandoVer === reporte.codigo ? 'Abriendo...' : 'Ver' }}
                 </button>
                 <button
                   type="button"
