@@ -42,12 +42,17 @@ async function confirmar(datos: { contrasenaActual: string }) {
   }
 }
 
+function navegarLogin() {
+  window.history.pushState({}, '', '/cuentas/inicio-sesion')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 function cancelar() {
-  window.history.back()
+  navegarLogin()
 }
 
 function volverLogin() {
-  window.location.assign('/cuentas/inicio-sesion')
+  navegarLogin()
 }
 </script>
 
