@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { listarAdministradores } from '../services/administracionCuentasService'
 import InicioSesionView from '../views/InicioSesionView.vue'
 import { ErrorApi } from '../services/httpClient'
-import { iniciarSesion, obtenerSesion, type SolicitudInicioSesion, type UsuarioSesion } from '../services/inicioSesionService'
+import {
+  iniciarSesion, cerrarSesion, usuarioActual, avisoSesion, cerrandoSesion, renovandoSesion,
+  type SolicitudInicioSesion, type UsuarioSesion,
+} from '../services/inicioSesionService'
 
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]
@@ -11,45 +14,55 @@ const emit = defineEmits<{
 }>()
 const enviando = ref(false)
 const errorServidor = ref('')
-const sesionExistente = obtenerSesion()
-const autenticado = ref(Boolean(sesionExistente))
-const usuarioActual = ref<UsuarioSesion | null>(sesionExistente?.usuario ?? null)
-
+const mostrarAviso = ref(true)
+watch(avisoSesion, aviso => { mostrarAviso.value = Boolean(aviso) })
 const puedeAdministrar = ref(false)
 const verificandoPermiso = ref(false)
 const mensajePermiso = ref('')
 
-async function comprobarPermisoAdministracion(usuario: UsuarioSesion | null) {
+async function comprobarPermisoAdministracion(usuario: UsuarioSesion | undefined) {
   puedeAdministrar.value = false
   mensajePermiso.value = ''
+  verificandoPermiso.value = false
   if (usuario?.rol !== 'ADMINISTRADOR') return
 
   verificandoPermiso.value = true
   try {
     await listarAdministradores(0, 1)
-    puedeAdministrar.value = true
+    if (usuarioActual.value?.idUsuario === usuario.idUsuario) puedeAdministrar.value = true
   } catch (error) {
+    if (usuarioActual.value?.idUsuario !== usuario.idUsuario) return
     if (error instanceof ErrorApi && error.status === 403 && error.code === 'ACCESO_DENEGADO') {
       mensajePermiso.value = 'La gestión de administradores está disponible solo para el primer administrador.'
     } else {
       mensajePermiso.value = 'No se pudo comprobar el acceso a la gestión de administradores.'
     }
   } finally {
-    verificandoPermiso.value = false
+    if (usuarioActual.value?.idUsuario === usuario.idUsuario) verificandoPermiso.value = false
   }
 }
 
-if (sesionExistente) void comprobarPermisoAdministracion(sesionExistente.usuario)
+watch(
+  [() => usuarioActual.value?.idUsuario, () => usuarioActual.value?.rol],
+  () => comprobarPermisoAdministracion(usuarioActual.value),
+  { immediate: true },
+)
+
+async function salir() {
+  try {
+    await cerrarSesion()
+  } catch {
+    // El servicio distingue un cierre local de uno confirmado por el servidor.
+    errorServidor.value = ''
+  }
+}
 
 async function acceder(datos: SolicitudInicioSesion) {
-  if (enviando.value || autenticado.value) return
+  if (enviando.value || usuarioActual.value) return
   enviando.value = true
   errorServidor.value = ''
   try {
     const usuario = await iniciarSesion(datos)
-    usuarioActual.value = usuario
-    autenticado.value = true
-    void comprobarPermisoAdministracion(usuario)
     emit('sesionIniciada', usuario)
   } catch (error) {
     const mensajes: Record<number, string> = {
@@ -74,24 +87,50 @@ function navegar(ruta: string) {
 <template>
   <InicioSesionView
     :enviando="enviando"
-    :autenticado="autenticado"
+    :autenticado="!!usuarioActual"
     :error-servidor="errorServidor"
     @acceder="acceder"
-    @editar="errorServidor = ''"
+    @editar="errorServidor = ''; mostrarAviso = false"
     @crear-cuenta="emit('crearCuenta')"
     @recuperar-contrasena="navegar('/cuentas/recuperar-contrasena')"
-  />
-  <nav v-if="autenticado" class="acciones-cuenta" aria-label="Opciones de cuenta">
-    <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
-    <button v-if="puedeAdministrar" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
-  </nav>
-  <p v-if="autenticado && verificandoPermiso" role="status">Verificando el acceso a la gestión de administradores…</p>
-  <p v-else-if="autenticado && mensajePermiso" role="status">{{ mensajePermiso }}</p>
+  >
+    <template #titulo>{{ usuarioActual ? 'Hola, ' + usuarioActual.nombres : 'Bienvenido de nuevo' }}</template>
+    <template #aviso>
+      <p v-if="avisoSesion && mostrarAviso && !enviando && !errorServidor" role="status">{{ avisoSesion }}</p>
+    </template>
+    <template #sesion>
+      <p role="status" aria-live="polite">
+        {{ cerrandoSesion ? 'Cerrando sesión…' : renovandoSesion ? 'Renovando sesión…' : 'Tu cuenta está lista para tu próximo viaje.' }}
+      </p>
+      <p v-if="verificandoPermiso" role="status">Verificando permisos de administración…</p>
+      <p v-else-if="mensajePermiso" role="status">{{ mensajePermiso }}</p>
+      <nav class="acciones-cuenta" aria-label="Opciones de cuenta">
+        <button v-if="puedeAdministrar" type="button" :disabled="cerrandoSesion"
+          @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
+        <button class="salir" type="button" :disabled="cerrandoSesion" @click="salir">
+          {{ cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+        </button>
+        <button type="button" :disabled="cerrandoSesion" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
+      </nav>
+    </template>
+  </InicioSesionView>
 </template>
 
 <style scoped>
-.acciones-cuenta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 16px; background: #d9d9d9; }
-button { min-height: 44px; padding: 8px 16px; border: 1px solid #005be7; border-radius: 10px; background: white; color: #005be7; font: 16px Inter, 'Segoe UI', sans-serif; cursor: pointer; }
-button:hover { background: #005be7; color: white; }
+.acciones-cuenta { display: grid; gap: 20px; }
+p { margin: 0; color: #151515; }
+button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #005be7;
+  border-radius: 10px;
+  background: white;
+  color: #005be7;
+  font: 18px Inter, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+button.salir { background: #005be7; color: white; }
+button:hover:enabled { background: #00378a; color: white; }
+button:disabled { cursor: wait; opacity: .7; }
 :focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
 </style>
