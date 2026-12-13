@@ -89,6 +89,7 @@ function navegar(ruta: string) {
   />
   <nav v-if="autenticado" class="acciones-cuenta" aria-label="Opciones de cuenta">
     <button type="button" @click="navegar('/cuentas/cambio-correo')">Actualizar correo</button>
+    <button type="button" @click="navegar('/cuentas/perfil')">Mi perfil</button>
     <button type="button" @click="navegar('/cuentas/baja')">Dar de baja mi cuenta</button>
     <button v-if="puedeAdministrar" type="button" @click="navegar('/cuentas/administradores')">Administrar cuentas de administrador</button>
     <button v-if="usuarioActual?.rol === 'PASAJERO'" type="button" @click="navegar('/cuentas/fidelizacion')">Viajero frecuente</button>

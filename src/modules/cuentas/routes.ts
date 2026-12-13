@@ -1,4 +1,5 @@
 import InicioSesionPage from './pages/InicioSesionPage.vue'
+import { rutaPerfilPasajero } from './perfilRoutes'
 import RegistroPasajeroPage from './pages/RegistroPasajeroPage.vue'
 import BajaCuentaPage from './pages/BajaCuentaPage.vue'
 import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
@@ -17,6 +18,7 @@ const routes = [
     name: 'cuentas-registro',
     component: RegistroPasajeroPage,
   },
+  rutaPerfilPasajero,
   {
     path: '/cuentas/baja',
     name: 'cuentas-baja',
