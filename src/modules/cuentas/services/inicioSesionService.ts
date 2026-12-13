@@ -29,14 +29,19 @@ export function obtenerSesion() {
   return sesion && Date.now() < sesion.expiraEn ? sesion : null
 }
 
-export function actualizarCorreoSesion(correo: string) {
+export function actualizarDatosSesion(cambios: Partial<Pick<UsuarioSesion, 'nombres' | 'apellidos' | 'correo'>>) {
   const actual = obtenerSesion()
-  if (!actual || !correo.trim()) return
+  if (!actual) return
 
   sesion = {
     ...actual,
-    usuario: { ...actual.usuario, correo: correo.trim() },
+    usuario: { ...actual.usuario, ...cambios },
   }
+}
+
+export function actualizarCorreoSesion(correo: string) {
+  if (!correo.trim()) return
+  actualizarDatosSesion({ correo: correo.trim() })
 }
 
 export function solicitarConSesion<T>(ruta: string, opciones: RequestInit = {}) {
