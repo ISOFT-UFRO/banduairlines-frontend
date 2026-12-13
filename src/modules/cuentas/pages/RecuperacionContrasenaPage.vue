@@ -47,7 +47,7 @@ async function ejecutar(accion: (signal: AbortSignal) => Promise<void>) {
 }
 
 function enviar(destino: string) {
-  const reenvio = estado.value === 'enviado' || estado.value === 'reenviado'
+  const reenvio = estado.value === 'enviado' || estado.value === 'reenviado' || estado.value === 'reenviado'
   return ejecutar(async signal => {
     await solicitarRecuperacion(destino, signal)
     if (signal.aborted) return
