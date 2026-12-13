@@ -160,7 +160,7 @@ watch(
           <path d="M3 39C18 29 29 13 52 4c6-2 11-2 17-1-4 14-13 26-26 34-12 8-26 8-40 2Z" fill="currentColor" />
           <path d="M12 35C26 27 41 17 61 6M19 38c12-5 23-12 35-23M28 40c9-4 16-9 23-16" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4" />
         </svg>
-        <span>BANDAIRLINES</span>
+        <span>BANDUAIRLINES</span>
       </a>
 
       <nav class="registro-navegacion-enlaces" aria-label="Navegación de cuenta">
@@ -171,7 +171,7 @@ watch(
   <main class="registro-pasajero">
     <section class="registro-card" aria-labelledby="registro-titulo">
       <header class="registro-header">
-        <p class="registro-marca">BANDAIRLINES · CUENTAS</p>
+        <p class="registro-marca">BANDUAIRLINES · CUENTAS</p>
         <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
         <p class="registro-descripcion">
           Comienza en nivel Básico y disfruta de tus próximos viajes.
