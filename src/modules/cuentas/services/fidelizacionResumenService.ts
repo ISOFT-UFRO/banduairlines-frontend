@@ -67,8 +67,12 @@ export function crearServicioFidelizacion(solicitar: SolicitudFidelizacion) {
 }
 
 export function mensajeFidelizacion(error: unknown, respaldo: string): string {
-  const dato = error as { status?: number; code?: string } | null | undefined
-  if (dato?.status === 401 || dato?.code === 'NO_AUTENTICADO') return 'Tu sesión venció. Vuelve a iniciar sesión.'
+  const dato = error as { status?: number; code?: string; message?: string } | null | undefined
+  if (
+    dato?.status === 401 ||
+    dato?.code === 'NO_AUTENTICADO' ||
+    dato?.message === 'Se requiere una sesión vigente.'
+  ) return 'Tu sesión venció. Vuelve a iniciar sesión.'
   if (dato?.status === 403 || dato?.code === 'ACCESO_DENEGADO') return 'El programa está disponible solo para pasajeros.'
   if (dato?.status === 404) return 'No se encontró tu cuenta de pasajero.'
   if (dato?.code === 'MOVIMIENTOS_NO_DISPONIBLES') return 'Los movimientos no están disponibles por ahora.'
