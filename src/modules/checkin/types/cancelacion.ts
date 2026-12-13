@@ -1,0 +1,52 @@
+
+export type MotivoCancelacion =
+  | 'CAMBIO_DE_PLANES'
+  | 'SALUD'
+  | 'CAMBIO_DE_ITINERARIO'
+  | 'OTRA_OPCION_DE_VIAJE'
+  | 'OTRO'
+
+export interface SolicitudCancelacion {
+  pnr: string
+  correoEnvio: string
+  motivo: MotivoCancelacion | null
+}
+
+export interface CuponReembolso {
+  codigo: string
+  idPasajero: string
+  nombrePasajero: string
+  porcentajeDescuento: number
+  emitidoEn: string
+  validoHasta: string
+}
+
+export interface ResultadoCancelacion {
+  pnr: string
+  estado: 'CANCELADA'
+  canceladaEn: string
+  correoEnvio: string
+  cupones: CuponReembolso[]
+}
+
+export type CodigoErrorCancelacion =
+  | 'RESERVA_NO_ENCONTRADA'
+  | 'RESERVA_NO_CANCELABLE'
+  | 'FUERA_DE_PLAZO'
+  | 'EMISION_CUPONES'
+  | 'DESCONOCIDO'
+
+
+export type PasoCancelacion =
+  | 'cargando'
+  | 'error-carga'
+  | 'revision' 
+  | 'exitosa' 
+  | 'fuera-de-plazo' 
+  | 'error-emision' 
+
+export interface IntentoFallido {
+  intentoEn: string
+  cuponesSolicitados: number
+  motivo: string
+}
