@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import BusquedaVuelos from './modules/busqueda/views/BusquedaVuelos.vue'
 </script>
 
 <template>
-  <HelloWorld />
+  <BusquedaVuelos />
 </template>
