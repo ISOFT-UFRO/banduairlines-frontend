@@ -1,1 +1,5 @@
-
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="44" viewBox="0 0 110 44" role="img">
+  <rect width="110" height="44" rx="22" fill="#064694"/>
+  <path d="M18 14l1.7 5.3L25 21l-5.3 1.7L18 28l-1.7-5.3L11 21l5.3-1.7z" fill="#fff"/>
+  <text x="64" y="26" fill="#fff" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">Mis Viajes</text>
+</svg>
