@@ -27,7 +27,12 @@ const emit = defineEmits<{
           BANDUAIRLINES
         </span>
 
-        <h1>Catálogo de beneficios</h1>
+        <h1
+  id="catalogo-beneficios-titulo"
+  tabindex="-1"
+>
+  Catálogo de beneficios
+</h1>
 
         <p class="subtitulo">
           Consulta las recompensas disponibles
