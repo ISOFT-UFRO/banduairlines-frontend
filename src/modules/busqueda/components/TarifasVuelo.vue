@@ -2,10 +2,10 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { consultarTarifas } from '../services/tarifas'
 import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { ClaseCabina, SeleccionTarifa, TarifaItinerario } from '../types/tarifas'
+import type { SeleccionTarifa, TarifaItinerario } from '../types/tarifas'
 import { precioClp } from '../utils/formato'
 import { resumenPasajeros, totalPasajeros } from '../utils/pasajeros'
-import { beneficiosPack, clasesDisponibles, tarifasDeClase } from '../utils/tarifas'
+import { beneficiosPack, cabinasDisponibles, clasesDeTarifa, claveCabina, tarifasDeCabina } from '../utils/tarifas'
 
 const props = defineProps<{
   vueloIds: number[]
@@ -20,11 +20,11 @@ const emit = defineEmits<{
 const tarifas = ref<TarifaItinerario[]>([])
 const cargando = ref(true)
 const error = ref('')
-const clase = ref<ClaseCabina>('ECONOMY')
+const cabina = ref('ECONOMY')
 let consulta: AbortController | undefined
 
-const clases = computed(() => clasesDisponibles(tarifas.value))
-const tarifasVisibles = computed(() => tarifasDeClase(tarifas.value, clase.value))
+const cabinas = computed(() => cabinasDisponibles(tarifas.value))
+const tarifasVisibles = computed(() => tarifasDeCabina(tarifas.value, cabina.value))
 const cantidadPasajeros = computed(() => totalPasajeros(props.pasajeros))
 const idGrupo = 'tarifas-' + props.vueloIds.join('-')
 
@@ -38,8 +38,8 @@ async function cargar() {
     const respuesta = await consultarTarifas(props.vueloIds, props.pasajeros, actual.signal)
     if (actual.signal.aborted) return
     tarifas.value = respuesta.tarifas
-    const primera = clases.value[0]
-    if (primera && !clases.value.some(opcion => opcion.clase === clase.value)) clase.value = primera.clase
+    const primera = cabinas.value[0]
+    if (primera && !cabinas.value.some(opcion => opcion.clave === cabina.value)) cabina.value = primera.clave
   } catch (causa) {
     if (actual.signal.aborted) return
     error.value = causa instanceof Error && !(causa instanceof TypeError)
@@ -52,13 +52,13 @@ async function cargar() {
 
 function esSeleccionada(tarifa: TarifaItinerario) {
   const actual = props.seleccionada
-  return !!actual && actual.claseCabina === clase.value
+  return !!actual && claveCabina(actual.tarifa) === claveCabina(tarifa)
     && actual.tarifa.pack.id === tarifa.pack.id
     && actual.vueloIds.join('-') === props.vueloIds.join('-')
 }
 
 function seleccionar(tarifa: TarifaItinerario) {
-  emit('seleccionar', { vueloIds: [...props.vueloIds], claseCabina: clase.value, tarifa })
+  emit('seleccionar', { vueloIds: [...props.vueloIds], clasesCabina: clasesDeTarifa(tarifa), tarifa })
 }
 
 const claveConsulta = computed(() => props.vueloIds.join('-') + '|' + props.pasajeros.cantidadAdultos
@@ -79,22 +79,23 @@ onUnmounted(() => consulta?.abort())
       <button class="boton-enlace" type="button" @click="cargar">Reintentar</button>
     </p>
 
-    <p v-else-if="!clases.length" class="tarifas__estado">
+    <p v-else-if="!cabinas.length" class="tarifas__estado">
       No quedan tarifas disponibles para {{ resumenPasajeros(pasajeros) }}.
     </p>
 
     <template v-else>
-      <div v-if="clases.length > 1" class="tarifas__cabinas" role="group" aria-label="Clase de cabina">
+      <div v-if="cabinas.length > 1" class="tarifas__cabinas" role="group" aria-label="Clase de cabina">
         <button
-          v-for="opcion in clases"
-          :key="opcion.clase"
+          v-for="opcion in cabinas"
+          :key="opcion.clave"
           type="button"
-          :aria-pressed="clase === opcion.clase"
-          @click="clase = opcion.clase"
+          :aria-pressed="cabina === opcion.clave"
+          @click="cabina = opcion.clave"
         >
           {{ opcion.etiqueta }}
         </button>
       </div>
+      <p v-else-if="cabina !== 'ECONOMY'" class="tarifas__cabina">Cabina {{ cabinas[0]?.etiqueta }}</p>
 
       <ul class="tarifas__columnas">
         <li
@@ -154,7 +155,16 @@ onUnmounted(() => consulta?.abort())
   color: #9d1830;
 }
 
+.tarifas__cabina {
+  margin: 0;
+  padding: 14px 20px 0;
+  color: #0a2540;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .tarifas__cabinas {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
   padding: 14px 20px 0;

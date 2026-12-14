@@ -44,6 +44,7 @@ export interface TarifasBusqueda {
 /** Combinación elegida por el usuario para continuar con la compra. */
 export interface SeleccionTarifa {
   vueloIds: number[]
-  claseCabina: ClaseCabina
+  /** Clase de cada tramo, en el mismo orden que vueloIds. */
+  clasesCabina: ClaseCabina[]
   tarifa: TarifaItinerario
 }

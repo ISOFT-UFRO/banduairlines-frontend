@@ -6,16 +6,36 @@ export interface Beneficio {
   texto: string
 }
 
-/** Clase de cabina de la tarifa, o null si los tramos combinan clases distintas. */
-export function claseDeTarifa(tarifa: TarifaItinerario): ClaseCabina | null {
-  const clases = new Set(tarifa.tramos.map(tramo => tramo.claseCabina))
-  return clases.size === 1 ? tarifa.tramos[0]!.claseCabina : null
+export interface OpcionCabina {
+  clave: string
+  etiqueta: string
 }
 
-/** Clases de cabina con tarifas para todo el itinerario, en orden Economy → Business. */
-export function clasesDisponibles(tarifas: TarifaItinerario[]) {
-  const presentes = new Set(tarifas.map(claseDeTarifa))
-  return CLASES_CABINA.filter(({ clase }) => presentes.has(clase))
+/** Clase de cada tramo de la tarifa. */
+export function clasesDeTarifa(tarifa: TarifaItinerario): ClaseCabina[] {
+  return tarifa.tramos.map(tramo => tramo.claseCabina)
+}
+
+/** Identifica la cabina: una clase si todos los tramos coinciden, o su combinación. */
+export function claveCabina(tarifa: TarifaItinerario) {
+  const clases = clasesDeTarifa(tarifa)
+  return new Set(clases).size === 1 ? clases[0]! : clases.join('+')
+}
+
+function etiquetaCabina(clave: string) {
+  return clave.split('+')
+    .map(clase => CLASES_CABINA.find(opcion => opcion.clase === clase)?.etiqueta ?? clase)
+    .join(' + ')
+}
+
+/**
+ * Cabinas con tarifas para todo el itinerario, en orden Economy → Business.
+ * Si ninguna clase cubre todos los tramos, devuelve las combinaciones de clases.
+ */
+export function cabinasDisponibles(tarifas: TarifaItinerario[]): OpcionCabina[] {
+  const claves = [...new Set(tarifas.map(claveCabina))]
+  const unicas = CLASES_CABINA.map(({ clase }) => clase as string).filter(clase => claves.includes(clase))
+  return (unicas.length ? unicas : claves).map(clave => ({ clave, etiqueta: etiquetaCabina(clave) }))
 }
 
 function posicionPack(pack: PackTarifario) {
@@ -23,10 +43,10 @@ function posicionPack(pack: PackTarifario) {
   return posicion === -1 ? ORDEN_PACKS.length : posicion
 }
 
-/** Tarifas de una clase, ordenadas como en el diseño (Light, Plus, Top). */
-export function tarifasDeClase(tarifas: TarifaItinerario[], clase: ClaseCabina) {
+/** Tarifas de una cabina, ordenadas como en el diseño (Light, Plus, Top). */
+export function tarifasDeCabina(tarifas: TarifaItinerario[], clave: string) {
   return tarifas
-    .filter(tarifa => claseDeTarifa(tarifa) === clase)
+    .filter(tarifa => claveCabina(tarifa) === clave)
     .sort((a, b) => posicionPack(a.pack) - posicionPack(b.pack) || a.precioPorPasajero - b.precioPorPasajero)
 }
 
