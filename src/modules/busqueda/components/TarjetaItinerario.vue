@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Itinerario, PasajerosItinerario, TarifaItinerario } from '../types/itinerarios'
-import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import {
-  diaDe, duracion, etiquetaCabina, fechaDeViaje, horaLocal, precioClp, textoEscalas,
+  diaDe, duracion, etiquetaCabina, horaLocal, precioClp, textoEscalas,
 } from '../utils/formatoItinerario'
+import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
+import IconoBusqueda from './IconoBusqueda.vue'
 
 const props = defineProps<{
   itinerario: Itinerario
@@ -12,137 +13,160 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-
   seleccionar: [itinerario: Itinerario, tarifa: TarifaItinerario]
 }>()
 
+const detalleAbierto = ref(false)
 const primero = computed(() => props.itinerario.tramos[0])
 const ultimo = computed(() => props.itinerario.tramos[props.itinerario.tramos.length - 1])
-const llegaOtroDia = computed(() => diaDe(props.itinerario.horarioLlegada) !== diaDe(props.itinerario.horarioSalida))
 const esDirecto = computed(() => props.itinerario.cantidadEscalas === 0)
-const desde = computed(() => Math.min(...props.itinerario.tarifas.map(t => t.precioPorPasajero)))
+const llegaOtroDia = computed(() => diaDe(props.itinerario.horarioLlegada) !== diaDe(props.itinerario.horarioSalida))
 
-function beneficios(tarifa: TarifaItinerario) {
-  const { pack } = tarifa
-  const lista: string[] = []
-  if (pack.incluyeEquipajeCabina) lista.push('Equipaje de cabina')
-  if (pack.piezasBodegaIncluidas > 0) {
-    lista.push(pack.piezasBodegaIncluidas + ' x ' + (pack.kgPorPiezaBodega ?? '') + ' kg en bodega')
+const columnas = computed(() => {
+  const porPack = new Map<number, TarifaItinerario>()
+  for (const tarifa of props.itinerario.tarifas) {
+    const actual = porPack.get(tarifa.pack.id)
+    if (!actual || tarifa.precioPorPasajero < actual.precioPorPasajero) porPack.set(tarifa.pack.id, tarifa)
   }
-  if (pack.incluyeSeleccionAsiento) lista.push('Selección de asiento')
-  if (pack.incluyeEmbarquePrioritario) lista.push('Embarque prioritario')
-  if (pack.permiteCambios) lista.push('Permite cambios')
+  return [...porPack.values()].sort((a, b) => a.precioPorPasajero - b.precioPorPasajero)
+})
+
+interface Beneficio { texto: string, incluido: boolean }
+
+function unir(partes: string[]) {
+  return partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : (partes[0] ?? '')
+}
+
+function beneficios(tarifa: TarifaItinerario): Beneficio[] {
+  const { pack } = tarifa
+  const lista: Beneficio[] = []
+  if (pack.piezasBodegaIncluidas > 0) {
+    const piezas = pack.piezasBodegaIncluidas
+    lista.push({
+      texto: piezas + (piezas === 1 ? ' maleta' : ' maletas') + ' en bodega' + (pack.kgPorPiezaBodega ? ' ' + pack.kgPorPiezaBodega + ' kg' : ''),
+      incluido: true,
+    })
+  } else {
+    if (pack.incluyeEquipajeCabina) lista.push({ texto: 'Equipaje de mano', incluido: true })
+    lista.push({ texto: 'Sin maleta en bodega', incluido: false })
+  }
+  const extras: string[] = []
+  if (pack.incluyeEmbarquePrioritario) extras.push('Embarque prioritario')
+  if (pack.incluyeSeleccionAsiento) extras.push('Selección de asiento')
+  if (pack.permiteCambios) extras.push('cambios')
+  if (extras.length) lista.push({ texto: unir(extras), incluido: true })
   return lista
 }
 
-function nombreCabinas(tarifa: TarifaItinerario) {
+function cabinas(tarifa: TarifaItinerario) {
   return [...new Set(tarifa.tramos.map(t => etiquetaCabina(t.claseCabina)))].join(' / ')
 }
 </script>
 
 <template>
-  <article class="itinerario">
-    <div class="itinerario__resumen">
-      <div class="itinerario__hora">
-        <time :datetime="itinerario.horarioSalida">{{ horaLocal(itinerario.horarioSalida) }}</time>
-        <span>{{ primero?.origenCodigoIata }}</span>
+  <article class="it-tarjeta">
+    <header class="it-tarjeta__cabecera">
+      <div class="it-ruta">
+        <div class="it-ruta__punto">
+          <time :datetime="itinerario.horarioSalida">{{ horaLocal(itinerario.horarioSalida) }}</time>
+          <span>{{ primero?.origenCodigoIata }}</span>
+        </div>
+        <div class="it-ruta__linea" aria-hidden="true"><IconoBusqueda nombre="avion" /></div>
+        <div class="it-ruta__punto it-ruta__punto--llegada">
+          <span>{{ ultimo?.destinoCodigoIata }}</span>
+          <time :datetime="itinerario.horarioLlegada">{{ horaLocal(itinerario.horarioLlegada) }}</time>
+          <small v-if="llegaOtroDia">+1</small>
+        </div>
       </div>
 
-      <div class="itinerario__trayecto">
-        <span>{{ duracion(itinerario.duracionTotalMinutos) }}</span>
-        <div class="itinerario__linea" aria-hidden="true"></div>
-        <strong class="insignia" :class="esDirecto ? 'insignia--directo' : 'insignia--conexion'">
+      <div class="it-tarjeta__meta">
+        <span class="it-duracion">
+          {{ duracion(itinerario.duracionTotalMinutos) }}
+          <template v-if="!esDirecto && itinerario.aeropuertoEscalaIata"> · vía {{ itinerario.aeropuertoEscalaIata }}</template>
+        </span>
+        <strong class="it-insignia" :class="esDirecto ? 'it-insignia--directo' : 'it-insignia--conexion'">
           {{ textoEscalas(itinerario.cantidadEscalas) }}
         </strong>
-        <small v-if="!esDirecto && itinerario.ciudadEscala">
-          en {{ itinerario.ciudadEscala }} ({{ itinerario.aeropuertoEscalaIata }})
-          <template v-if="itinerario.tiempoEscalaMinutos">· {{ duracion(itinerario.tiempoEscalaMinutos) }}</template>
-        </small>
+        <slot name="comparar" :itinerario="itinerario" />
       </div>
+    </header>
 
-      <div class="itinerario__hora">
-        <time :datetime="itinerario.horarioLlegada">{{ horaLocal(itinerario.horarioLlegada) }}</time>
-        <span>{{ ultimo?.destinoCodigoIata }}</span>
-        <small v-if="llegaOtroDia">{{ fechaDeViaje(diaDe(itinerario.horarioLlegada)) }}</small>
-      </div>
-
-      <div class="itinerario__desde">
-        <span>Desde</span>
-        <strong>{{ precioClp(desde) }}</strong>
-        <small>por pasajero</small>
-      </div>
-    </div>
-
-    <ul class="tarifas" aria-label="Tarifas disponibles">
-      <li v-for="tarifa in itinerario.tarifas" :key="tarifa.tramos.map(t => t.tarifaId).join('-')" class="tarifa">
+    <ul class="it-packs" aria-label="Tarifas disponibles">
+      <li v-for="tarifa in columnas" :key="tarifa.pack.id" class="it-pack">
         <h3>{{ tarifa.pack.nombre }}</h3>
-        <p class="tarifa__cabina">{{ nombreCabinas(tarifa) }}</p>
-        <p class="tarifa__precio">{{ precioClp(tarifa.precioPorPasajero) }}</p>
-        <p class="tarifa__total">Total: {{ precioClp(tarifa.precioTotalTarifas) }}</p>
-        <ul class="tarifa__beneficios">
-          <li v-for="beneficio in beneficios(tarifa)" :key="beneficio">{{ beneficio }}</li>
+        <p class="it-pack__precio">{{ precioClp(tarifa.precioPorPasajero) }}</p>
+        <p v-if="tarifa.tramos.some(t => t.claseCabina !== 'ECONOMY')" class="it-pack__cabina">{{ cabinas(tarifa) }}</p>
+        <ul class="it-pack__beneficios">
+          <li v-for="b in beneficios(tarifa)" :key="b.texto" :class="{ 'it-pack__beneficio--no': !b.incluido }">
+            <span aria-hidden="true">{{ b.incluido ? '✓' : '✕' }}</span>
+            <span class="solo-lectores">{{ b.incluido ? 'Incluye:' : 'No incluye:' }}</span>
+            {{ b.texto }}
+          </li>
         </ul>
-        <button type="button" class="boton-primario" @click="emit('seleccionar', itinerario, tarifa)">
-          Seleccionar
-        </button>
+        <button type="button" class="it-boton" @click="emit('seleccionar', itinerario, tarifa)">Seleccionar</button>
       </li>
     </ul>
 
-    <details class="itinerario__detalle">
-      <summary>Ver detalle de los vuelos</summary>
-      <ol>
-        <li v-for="tramo in itinerario.tramos" :key="tramo.vueloId">
+    <div class="it-tarjeta__pie">
+      <button type="button" class="it-enlace" :aria-expanded="detalleAbierto" @click="detalleAbierto = !detalleAbierto">
+        {{ detalleAbierto ? 'Ocultar detalle' : 'Ver detalle y disponibilidad' }}
+        <IconoBusqueda nombre="chevron" class="it-enlace__icono" :class="{ 'it-enlace__icono--abierto': detalleAbierto }" />
+      </button>
+    </div>
+
+    <ol v-if="detalleAbierto" class="it-detalle">
+      <li v-for="tramo in itinerario.tramos" :key="tramo.vueloId">
+        <div class="it-detalle__vuelo">
           <strong>{{ tramo.codigoVuelo }}</strong>
-          <span>
-            {{ tramo.origenCiudad }} ({{ tramo.origenCodigoIata }}) → {{ tramo.destinoCiudad }} ({{ tramo.destinoCodigoIata }})
-          </span>
+          <span>{{ tramo.origenCiudad }} ({{ tramo.origenCodigoIata }}) → {{ tramo.destinoCiudad }} ({{ tramo.destinoCodigoIata }})</span>
           <span>
             {{ horaLocal(tramo.salidaProgramada) }} – {{ horaLocal(tramo.llegadaProgramada) }}
-            · {{ duracion(tramo.duracionMinutos) }}
-            <template v-if="tramo.aeronaveModelo">· {{ tramo.aeronaveModelo }}</template>
+            · {{ duracion(tramo.duracionMinutos) }}<template v-if="tramo.aeronaveModelo"> · {{ tramo.aeronaveModelo }}</template>
           </span>
-          <details class="itinerario__cabinas">
-            <summary>Ver disponibilidad por cabina</summary>
-            <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" />
-          </details>
-        </li>
-      </ol>
-    </details>
+        </div>
+        <p v-if="!esDirecto && tramo.vueloId === itinerario.tramos[0]?.vueloId && itinerario.tiempoEscalaMinutos" class="it-detalle__escala">
+          Conexión en {{ itinerario.ciudadEscala }} ({{ itinerario.aeropuertoEscalaIata }}): {{ duracion(itinerario.tiempoEscalaMinutos) }}
+        </p>
+        <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" />
+      </li>
+    </ol>
   </article>
 </template>
 
 <style scoped>
-.itinerario { background: #fff; border: 1px solid #d8e0ef; border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
-.itinerario__resumen { display: grid; grid-template-columns: auto 1fr auto auto; gap: 24px; align-items: center; }
-.itinerario__hora { display: grid; text-align: center; }
-.itinerario__hora time { font-size: 1.6rem; font-weight: 700; }
-.itinerario__hora span { color: #51607d; font-weight: 600; }
-.itinerario__hora small { color: #b45309; }
-.itinerario__trayecto { display: grid; gap: 4px; justify-items: center; color: #51607d; }
-.itinerario__linea { width: 100%; height: 2px; background: #c3cee6; }
-.itinerario__desde { display: grid; text-align: right; }
-.itinerario__desde strong { font-size: 1.4rem; color: #2b6de8; }
-.itinerario__desde span, .itinerario__desde small { color: #51607d; }
-.insignia { border-radius: 999px; padding: 2px 10px; font-size: .8rem; }
-.insignia--directo { background: #dcfce7; color: #166534; }
-.insignia--conexion { background: #fef3c7; color: #92400e; }
-.tarifas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-.tarifa { text-align: left; border: 1px solid #d8e0ef; border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; }
-.tarifa h3 { margin: 0; font-size: 1.05rem; }
-.tarifa p { margin: 0; }
-.tarifa__cabina, .tarifa__total { color: #51607d; font-size: .85rem; }
-.tarifa__precio { font-size: 1.3rem; font-weight: 700; }
-.tarifa__beneficios { margin: 4px 0 8px; padding-left: 18px; font-size: .85rem; color: #33415f; }
-.boton-primario { border: 0; border-radius: 10px; background: #2b6de8; color: #fff; font-weight: 600; padding: 10px 14px; }
-.boton-primario:hover { background: #1f57c2; }
-.itinerario__cabinas summary { font-size: .85rem; color: #2b6de8; }
-.itinerario__detalle ol, .itinerario__detalle li { text-align: left; }
-.itinerario__detalle summary { font-weight: 600; color: #2b6de8; }
-.itinerario__detalle ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-.itinerario__detalle li { display: grid; gap: 2px; font-size: .9rem; }
+.it-tarjeta { background: #fff; border: 1px solid #dfe7f3; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgb(20 38 71 / .06); text-align: left; }
+.it-tarjeta__cabecera { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #e8edf6; flex-wrap: wrap; }
+.it-ruta { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; max-width: 420px; }
+.it-ruta__punto { display: flex; align-items: baseline; gap: 8px; }
+.it-ruta__punto time { font-size: 1.15rem; font-weight: 750; color: #142647; }
+.it-ruta__punto span { font-size: .72rem; font-weight: 650; color: #51607d; }
+.it-ruta__punto small { font-size: .7rem; color: #b45309; font-weight: 700; }
+.it-ruta__linea { flex: 1; display: flex; align-items: center; color: #1452cc; min-width: 60px; }
+.it-ruta__linea::before, .it-ruta__linea::after { content: ''; flex: 1; height: 1px; background: #c3cee6; }
+.it-ruta__linea svg { width: 16px; height: 16px; margin-inline: 6px; }
+.it-tarjeta__meta { display: flex; align-items: center; gap: 14px; font-size: .78rem; color: #51607d; }
+.it-insignia { border-radius: 999px; padding: 3px 10px; font-size: .72rem; font-weight: 700; }
+.it-insignia--directo { background: #dff3e8; color: #137350; }
+.it-insignia--conexion { background: #fdeccf; color: #9a5a00; }
+.it-packs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.it-pack { padding: 16px 20px 18px; display: grid; gap: 6px; align-content: start; }
+.it-pack + .it-pack { border-left: 1px solid #e8edf6; }
+.it-pack h3 { margin: 0; font-size: .8rem; font-weight: 650; color: #33415f; }
+.it-pack__precio { margin: 0; font-size: 1.4rem; font-weight: 800; color: #142647; }
+.it-pack__cabina { margin: 0; font-size: .72rem; color: #51607d; }
+.it-pack__beneficios { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; font-size: .76rem; color: #51607d; }
+.it-pack__beneficios li { display: flex; gap: 6px; }
+.it-pack__beneficio--no { color: #6b7894; }
+.it-boton { min-height: 38px; border: 0; border-radius: 8px; background: #1452cc; color: #fff; font-weight: 720; font-size: .85rem; }
+.it-boton:hover { background: #0b43b0; }
+.it-tarjeta__pie { border-top: 1px solid #e8edf6; padding: 8px 20px; }
+.it-enlace { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #1452cc; font-weight: 650; font-size: .8rem; padding: 4px 0; }
+.it-enlace__icono { width: 14px; height: 14px; transition: transform .15s; }
+.it-enlace__icono--abierto { transform: rotate(180deg); }
+.it-detalle { list-style: none; margin: 0; padding: 4px 20px 18px; display: grid; gap: 16px; }
+.it-detalle__vuelo { display: grid; gap: 2px; font-size: .85rem; color: #33415f; }
+.it-detalle__escala { margin: 6px 0 0; font-size: .8rem; color: #9a5a00; }
 @media (max-width: 720px) {
-  .itinerario__resumen { grid-template-columns: 1fr 1fr; }
-  .itinerario__trayecto { grid-column: 1 / -1; order: 3; }
-  .itinerario__desde { text-align: left; }
+  .it-pack + .it-pack { border-left: 0; border-top: 1px solid #e8edf6; }
 }
 </style>

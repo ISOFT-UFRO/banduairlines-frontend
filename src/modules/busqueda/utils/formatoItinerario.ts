@@ -34,3 +34,19 @@ export function etiquetaCabina(cabina: string) {
 export function etiquetaPasajeros(total: number) {
   return total === 1 ? '1 pasajero' : total + ' pasajeros'
 }
+
+const diaCorto = new Intl.DateTimeFormat('es-CL', { weekday: 'short', day: 'numeric', month: 'short' })
+
+export function fechaCorta(fecha: string) {
+  const texto = diaCorto.format(new Date(fecha + 'T12:00:00')).replace(/[.,]/g, '')
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+export function resumenPasajeros(adultos: number, ninos: number, bebes: number) {
+  const partes = [
+    adultos && adultos + (adultos === 1 ? ' adulto' : ' adultos'),
+    ninos && ninos + (ninos === 1 ? ' niño' : ' niños'),
+    bebes && bebes + (bebes === 1 ? ' bebé' : ' bebés'),
+  ]
+  return partes.filter(Boolean).join(', ')
+}
