@@ -14,6 +14,8 @@ interface MetricaMes {
   variacionOcupacion: string
 }
 
+const emit = defineEmits<{ historial: []; filtros: [] }>()
+
 const aviso = ref<string | null>(null)
 
 const NOMBRES_MESES = [
@@ -343,12 +345,11 @@ function manejarPerfil() {
 }
 
 function irAHistorial() {
-  // Si en el futuro creas la ruta /reportes/historial, puedes usar router.push('/reportes/historial')
-  aviso.value = 'Abriendo vista de Historial de reportes...'
+  emit('historial')
 }
 
 function abrirFiltros() {
-  aviso.value = 'Mostrando opciones de filtrado de reportes...'
+  emit('filtros')
 }
 </script>
 

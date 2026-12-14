@@ -1,8 +1,10 @@
 <script setup lang="ts">
 const props = defineProps<{ destino?: string }>();
+const emit = defineEmits<{ regresar: [] }>();
 function regresar() {
+  emit('regresar');
   if (props.destino) window.location.assign(props.destino);
-  else if (window.history.length > 1) window.history.back();
+
 }
 </script>
 

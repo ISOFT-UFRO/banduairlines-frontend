@@ -42,11 +42,6 @@ async function cargarDetalle() {
 
 function manejarVolver() {
   emit('volver')
-  if (window.history.length > 1) {
-    window.history.back()
-  } else {
-    aviso.value = 'Acción "Volver al historial" ejecutada (en espera de integración con el enrutador global).'
-  }
 }
 
 function manejarNavegacion(seccion: string) {

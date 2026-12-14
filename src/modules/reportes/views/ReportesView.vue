@@ -10,6 +10,7 @@ import { fechaLocal, semana } from '../utils/fechas';
 import type { EstadisticasComercialesResponse, FiltroReportesParams } from '../types/reportes.types';
 
 const props = defineProps<{ token?: string; destinos?: Record<string, string>; logo?: string; destinoRegreso?: string }>();
+const emit = defineEmits<{ regresar: [] }>();
 const datos = ref<EstadisticasComercialesResponse | null>(null);
 const cargando = ref(false);
 const error = ref('');
@@ -61,7 +62,7 @@ watch(() => props.token, () => void consultar());
 
 <template>
   <NavbarReportes :destinos="props.destinos" :logo="props.logo" />
-  <div class="retorno"><BotonRegresar :destino="props.destinoRegreso" /></div>
+  <div class="retorno"><BotonRegresar :destino="props.destinoRegreso" @regresar="emit('regresar')" /></div>
   <main class="rf1">
     <header>
       <small>ADMINISTRACIÓN</small>

@@ -52,14 +52,6 @@ async function cargarReportes() {
 
 function manejarRegresar() {
   emit('regresar')
-  if (window.history.length > 1) {
-    window.history.back()
-  } else {
-    notificacion.value = {
-      tipo: 'info',
-      texto: 'Acción "Regresar" ejecutada (en espera de integración con el enrutador global).',
-    }
-  }
 }
 
 function manejarNavegacion(seccion: string) {
