@@ -1,0 +1,51 @@
+// Consulta temporalmente a localhost
+
+const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+
+export type EstadoCheckin = 'REALIZADO' | 'DISPONIBLE' | 'NO_DISPONIBLE'
+
+// PeticionReservaQuery.java (Backend)
+export interface BuscarReservaRequest {
+  correo_electronico: string
+  codigo_pnr: string
+}
+
+// PeticionReservaResponse.java (Backend)
+export interface ReservaCheckin {
+  pais_destino: string
+  codigo_pnr: string
+  fecha_salida: string // yyyy-MM-dd
+  hora_salida: string // HH:mm
+  check_in: EstadoCheckin
+  nombres: string
+  apellidos: string
+  correo: string
+}
+
+export async function buscarReserva(peticion: BuscarReservaRequest): Promise<ReservaCheckin | null> {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas/buscar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(peticion),
+  })
+
+  if (respuesta.status === 400 || respuesta.status === 404) {
+    return null
+  }
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al buscar la reserva`)
+  }
+  return (await respuesta.json()) as ReservaCheckin
+}
+
+export async function listarReservasUsuario(idUsuario: number): Promise<ReservaCheckin[]> {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas/${idUsuario}`)
+
+  if (respuesta.status === 404) {
+    return []
+  }
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al listar las reservas`)
+  }
+  return (await respuesta.json()) as ReservaCheckin[]
+}
