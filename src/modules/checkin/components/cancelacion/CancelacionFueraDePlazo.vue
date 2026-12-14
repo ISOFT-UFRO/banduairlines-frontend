@@ -67,7 +67,6 @@ const descripcion = computed(() => {
     </div>
 
     <div class="fuera-plazo__acciones">
-      <BotonAccion @click="emit('navegar', 'itinerario')">Ver itinerario</BotonAccion>
       <BotonAccion variante="primario" @click="emit('navegar', 'detalle-reserva')">Volver a la reserva</BotonAccion>
     </div>
   </div>

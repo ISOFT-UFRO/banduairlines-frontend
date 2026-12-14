@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, toRef, watch } from 'vue'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
 import AlertaAviso from '../components/base/AlertaAviso.vue'
 import BotonAccion from '../components/base/BotonAccion.vue'
 import MigaPan from '../components/base/MigaPan.vue'
@@ -13,6 +14,7 @@ import RevisionPasajerosCheckin from '../components/cancelacion/RevisionPasajero
 import { useCancelacionReserva } from '../composables/useCancelacionReserva'
 import { useReloj } from '../composables/useReloj'
 import { cancelacionService, type CancelacionService } from '../services'
+import { borrarReserva } from '../services/reservaGuardada'
 import type { DestinoNavegacion, ElementoMigaPan } from '../types/navegacion'
 import '../styles/tokens.css'
 
@@ -28,10 +30,6 @@ const props = withDefaults(
     servicio: () => cancelacionService,
   },
 )
-
-const emit = defineEmits<{
-  navegar: [destino: DestinoNavegacion]
-}>()
 
 const ahora = useReloj()
 const cancelacion = useCancelacionReserva(toRef(props, 'pnr'), props.servicio, ahora)
@@ -57,7 +55,7 @@ const {
 const raiz = ref<HTMLElement | null>(null)
 
 const migaPan = computed<ElementoMigaPan[]>(() => [
-  { etiqueta: 'Mis reservas', destino: props.esVisitante ? 'inicio' : 'mis-reservas' },
+  { etiqueta: 'Mis reservas', destino: 'mis-reservas' },
   { etiqueta: props.pnr, destino: 'detalle-reserva' },
   { etiqueta: paso.value === 'exitosa' ? 'Cancelación confirmada' : 'Cancelar reserva' },
 ])
@@ -68,8 +66,19 @@ const subtitulo = computed(() =>
     : 'Si tu tarifa lo permite, recibirás un cupón por pasajero para tu próxima compra. Esta acción no se puede deshacer.',
 )
 
+// Check-In aún no tiene pantalla de detalle de reserva: se vuelve a la lista, donde está su tarjeta.
+// 'reservar-vuelos' va al inicio hasta que Búsqueda registre su ruta.
+const RUTA_POR_DESTINO: Record<DestinoNavegacion, RouteLocationRaw> = {
+  'mis-reservas': { name: 'checkin-reservas' },
+  'detalle-reserva': { name: 'checkin-reservas' },
+  inicio: '/',
+  'reservar-vuelos': '/',
+}
+
+const router = useRouter()
+
 function navegar(destino: DestinoNavegacion) {
-  emit('navegar', destino)
+  router.push(RUTA_POR_DESTINO[destino])
 }
 
 function descargarCupones() {
@@ -78,6 +87,8 @@ function descargarCupones() {
 }
 
 watch(paso, async (nuevo, anterior) => {
+  // La copia de la reserva que guardó el formulario de visitante ya no es válida.
+  if (nuevo === 'exitosa') borrarReserva(props.pnr)
   if (anterior === 'cargando' || nuevo === 'cargando') return
   await nextTick()
   raiz.value?.querySelector<HTMLElement>('h1')?.focus()

@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { obtenerToken } from './services/sesion'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -20,7 +21,7 @@ const routes: RouteRecordRaw[] = [
     path: '/checkin/reservas/:codigo/cancelar',
     name: 'checkin-cancelar-reserva',
     component: () => import('./pages/CancelarReservaPage.vue'),
-    props: (ruta) => ({ pnr: String(ruta.params.codigo) }),
+    props: (ruta) => ({ pnr: String(ruta.params.codigo), esVisitante: !obtenerToken() }),
   },
 ]
 
