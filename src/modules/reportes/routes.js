@@ -1,10 +1,10 @@
 export default [
   {
-    path: '/reportes/panel',
-    name: 'reportes-panel',
-    component: () => import('./views/PanelReportesView.vue'),
+    path: '/reportes',
+    name: 'reportes-historial',
+    component: () => import('./views/HistorialReportesView.vue'),
     meta: {
-      title: 'Panel de Reportes',
+      title: 'Historial de Reportes',
     },
   },
 ]
