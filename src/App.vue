@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import HelloWorld from './components/HelloWorld.vue'
 import rutasCuentas from './modules/cuentas/routes'
-import type { UsuarioSesion } from './modules/cuentas/services/inicioSesionService'
 
 const rutaActual = ref(window.location.pathname)
 const vistaActual = computed(() =>
@@ -19,21 +18,10 @@ function sincronizarRuta() {
   rutaActual.value = window.location.pathname
 }
 
-function manejarSesionIniciada(usuario: UsuarioSesion) {
-  if (usuario.rol === 'PASAJERO') {
-    navegar('/cuentas/beneficios')
-  }
-}
-
 onMounted(() => window.addEventListener('popstate', sincronizarRuta))
 onUnmounted(() => window.removeEventListener('popstate', sincronizarRuta))
 </script>
 
 <template>
-  <component
-    :is="vistaActual"
-    @crear-cuenta="navegar('/cuentas/registro')"
-    @sesion-iniciada="manejarSesionIniciada"
-    @iniciar-sesion="navegar('/cuentas/inicio-sesion')"
-  />
+  <component :is="vistaActual" @crear-cuenta="navegar('/cuentas/registro')" />
 </template>
