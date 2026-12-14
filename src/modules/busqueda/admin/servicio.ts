@@ -3,7 +3,7 @@ import type {
   AeronaveAdmin, AeropuertoAdmin, DatosProgramacion, RutaAdmin, VueloEncontrado, VueloProgramado,
 } from './tipos'
 
-const apiUrl = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+const apiUrl = ((import.meta.env.VITE_API_URL ?? '').trim() || (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/+$/, '')
 const servicioNoDisponible = 'El servicio no está disponible. Intenta nuevamente.'
 
 async function solicitar<T>(ruta: string, init: RequestInit = {}, conCredencial = true): Promise<T> {
