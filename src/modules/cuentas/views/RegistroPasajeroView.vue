@@ -143,43 +143,35 @@ watch(
     for (const campo of camposObligatorios) limpiarError(campo)
   },
 )
+
+watch(
+  () => JSON.stringify(props.erroresServidor ?? {}),
+  (errores) => {
+    if (errores && errores !== '{}') void enfocarPrimerError()
+  },
+)
 </script>
 
 <template>
   <div class="registro-pasajero-contenedor">
     <header class="registro-navegacion">
-      <a class="registro-logo" href="/" aria-label="BanduAirlines, inicio">
+      <a class="registro-logo" href="/cuentas/inicio-sesion" aria-label="BanduAirlines, volver al inicio de sesión">
         <svg class="registro-logo-icono" viewBox="0 0 72 48" aria-hidden="true">
           <path d="M3 39C18 29 29 13 52 4c6-2 11-2 17-1-4 14-13 26-26 34-12 8-26 8-40 2Z" fill="currentColor" />
           <path d="M12 35C26 27 41 17 61 6M19 38c12-5 23-12 35-23M28 40c9-4 16-9 23-16" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4" />
         </svg>
-        <span>BANDAIRLINES</span>
+        <span>BANDUAIRLINES</span>
       </a>
 
-      <nav class="registro-navegacion-enlaces" aria-label="Navegación principal">
-        <span class="registro-nav-link registro-nav-link--activo">Comprar<br />Vuelos</span>
-        <span class="registro-nav-link">Check-in<br />Online</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Estado de<br />Vuelo</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Gestionar Mi<br />Reserva</span>
-        <span class="registro-nav-link registro-nav-link--opcional">Servicios<br />Adicionales</span>
+      <nav class="registro-navegacion-enlaces" aria-label="Navegación de cuenta">
+        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar sesión</a>
       </nav>
-
-      <div class="registro-navegacion-acciones">
-        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar Sesión /<br />Registrarse</a>
-        <span class="registro-nav-viajes">Mis<br />Viajes</span>
-        <span class="registro-nav-perfil" aria-label="Perfil">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.2" />
-            <path d="M5.8 19c.6-3.1 2.8-4.8 6.2-4.8s5.6 1.7 6.2 4.8" />
-          </svg>
-        </span>
-      </div>
     </header>
 
   <main class="registro-pasajero">
     <section class="registro-card" aria-labelledby="registro-titulo">
       <header class="registro-header">
-        <p class="registro-marca">BANDAIRLINES · CUENTAS</p>
+        <p class="registro-marca">BANDUAIRLINES · CUENTAS</p>
         <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
         <p class="registro-descripcion">
           Comienza en nivel Básico y disfruta de tus próximos viajes.
@@ -202,9 +194,10 @@ watch(
             name="nombres"
             type="text"
             autocomplete="given-name"
-            placeholder="Diego"
+            placeholder=""
             maxlength="80"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.nombres || props.erroresServidor?.nombres)"
             :aria-describedby="errores.nombres || props.erroresServidor?.nombres ? 'error-nombres' : undefined"
             @input="limpiarCampo('nombres')"
@@ -224,9 +217,10 @@ watch(
             name="apellidos"
             type="text"
             autocomplete="family-name"
-            placeholder="Torres"
+            placeholder=""
             maxlength="80"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.apellidos || props.erroresServidor?.apellidos)"
             :aria-describedby="errores.apellidos || props.erroresServidor?.apellidos ? 'error-apellidos' : undefined"
             @input="limpiarCampo('apellidos')"
@@ -247,9 +241,10 @@ watch(
             type="email"
             autocomplete="email"
             inputmode="email"
-            placeholder="diego.torres@example.com"
+            placeholder=""
             maxlength="150"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo)"
             :aria-describedby="errores.correo || props.errorCorreoServidor || props.erroresServidor?.correo ? 'error-correo' : undefined"
             @input="limpiarCampo('correo'); emit('limpiarErrorCorreo')"
@@ -269,10 +264,11 @@ watch(
             name="contrasena"
             type="password"
             autocomplete="new-password"
-            placeholder="•••••••••••"
+            placeholder=""
             minlength="8"
             maxlength="32"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.contrasena || props.erroresServidor?.contrasena)"
             :aria-describedby="errores.contrasena || props.erroresServidor?.contrasena ? 'error-contrasena' : undefined"
             @input="limpiarErroresContrasena"
@@ -292,10 +288,11 @@ watch(
             name="confirmacionContrasena"
             type="password"
             autocomplete="new-password"
-            placeholder="•••••••••••"
+            placeholder=""
             minlength="8"
             maxlength="32"
             required
+            :disabled="props.enviando"
             :aria-invalid="Boolean(errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena)"
             :aria-describedby="errores.confirmacionContrasena || props.erroresServidor?.confirmacionContrasena ? 'error-confirmacion' : undefined"
             @input="limpiarErroresContrasena"
@@ -310,11 +307,11 @@ watch(
           Contraseña: de 8 a 32 caracteres. Letras, números, puntos o guiones.
         </p>
 
-        <button class="registro-boton" type="submit" :disabled="props.enviando">
+        <button v-if="!props.mensajeExito" class="registro-boton" type="submit" :disabled="props.enviando">
           {{ props.enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
         </button>
         <a class="registro-inicio" href="/cuentas/inicio-sesion">
-          Ya tengo cuenta
+          {{ props.mensajeExito ? 'Iniciar sesión' : 'Ya tengo cuenta' }}
         </a>
       </form>
     </section>
@@ -450,7 +447,7 @@ watch(
   min-height: calc(100svh - 6rem);
   width: 100%;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: clamp(1.5rem, 4vw, 3rem);
   background: #d9d9d9;
   color: #102d52;
@@ -460,7 +457,7 @@ watch(
 
 .registro-card {
   width: min(100%, 35rem);
-  min-height: 53.5rem;
+  min-height: 0;
   padding: clamp(1.75rem, 4vw, 3rem);
   border: 1px solid #f0f0f0;
   border-radius: 0.75rem;
@@ -503,7 +500,7 @@ watch(
   flex: 1;
   display: grid;
   grid-template-columns: 1fr;
-  align-content: space-between;
+  align-content: start;
   gap: 1rem;
 }
 
@@ -520,7 +517,7 @@ watch(
 
 .registro-campo label {
   color: #183654;
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -535,7 +532,7 @@ watch(
   background: #fff;
   color: #233d5a;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 1rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
@@ -566,7 +563,7 @@ watch(
 .registro-ayuda {
   margin: -0.55rem 0 0;
   color: #53677e;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -600,7 +597,7 @@ watch(
   background: #075bd8;
   color: #fff;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 120ms ease, transform 120ms ease;
@@ -632,7 +629,7 @@ watch(
   background: transparent;
   color: #075bd8;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
   text-decoration: none;

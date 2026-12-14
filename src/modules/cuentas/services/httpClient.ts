@@ -56,7 +56,7 @@ export async function solicitarApi<T>(ruta: string, opciones: OpcionesSolicitud 
   }
 
   const tipoContenido = respuesta.headers.get('content-type') ?? ''
-  const cuerpo: unknown = tipoContenido.includes('application/json')
+  const cuerpo: unknown = /^application\/(?:[\w.-]+\+)?json\b/i.test(tipoContenido)
     ? await respuesta.json().catch(() => null)
     : await respuesta.text().catch(() => '')
 
