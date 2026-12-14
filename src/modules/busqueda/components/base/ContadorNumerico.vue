@@ -69,15 +69,15 @@ function sumar() {
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   background: #ffffff;
-  color: #0f172a;
+  color: #0a2540;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
 .contador__boton:hover:not(:disabled) {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #005ce6;
+  color: #005ce6;
 }
 
 .contador__boton:disabled {
@@ -90,6 +90,6 @@ function sumar() {
   text-align: center;
   font-size: 14px;
   font-weight: 600;
-  color: #0f172a;
+  color: #0a2540;
 }
 </style>
