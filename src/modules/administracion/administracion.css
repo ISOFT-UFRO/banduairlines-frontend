@@ -29,7 +29,7 @@
 .admin-topbar {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.1vw, 40px);
+  gap: clamp(16px, 1.5vw, 40px);
   min-width: 0;
   min-height: clamp(78px, 5.8vw, 96px);
   padding-inline: clamp(24px, 3.472vw, 60px);
@@ -52,7 +52,7 @@
   display: flex;
   min-height: 4em;
   align-items: center;
-  padding: 0 1.6em;
+  padding: 0 1.3em;
   border: 1px solid #1155c4;
   border-radius: 99px;
   color: var(--admin-navy);
@@ -88,8 +88,8 @@
 .admin-nav {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.25vw, 24px);
-  font-size: clamp(13px, .95vw, 16px);
+  gap: clamp(12px, 1vw, 24px);
+  font-size: clamp(13px, .9vw, 16px);
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -108,7 +108,7 @@
 .admin-nav a:hover, .admin-nav button:hover { color: #0644b7; }
 .admin-nav :focus-visible { outline-offset: -2px; }
 /* Cuando el menú deja de caber junto al logo pasa a una segunda fila, como la cabecera pública. */
-@media (max-width: 1399px) {
+@media (max-width: 1439px) {
   .admin-topbar { flex-wrap: wrap; row-gap: 0; padding-top: .875rem; }
   .admin-nav { order: 1; width: 100%; padding-block: .45rem .75rem; }
 }
