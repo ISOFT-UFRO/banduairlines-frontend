@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import logoBanduAirlines from '../assets/logo-banduairlines.png'
 
-/**
- * Encabezado y barra de navegación dentro del módulo de Reportes
- * fieles al diseño de Figma mientras Integración implementa `core/`.
- */
 withDefaults(
   defineProps<{
     activo?: string
