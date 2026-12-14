@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import ReportesView from './modules/reportes/views/ReportesView.vue'
 </script>
 
 <template>
-  <HelloWorld />
+  <ReportesView />
 </template>
