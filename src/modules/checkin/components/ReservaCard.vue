@@ -1,17 +1,43 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { EstadoCheckin, ReservaCheckin } from '../services/reservasService'
 
 const props = defineProps<{ reserva: ReservaCheckin }>()
 
-// TODO: Conectar con pantallas de compañeros
 const emit = defineEmits<{
-  (e: 'realizar-checkin', reserva: ReservaCheckin): void //Fernando RF-06
+  (e: 'realizar-checkin', reserva: ReservaCheckin): void //Fernando RF-06, lleva a "/checkin/checkin"
   (e: 'ver-tarjetas', reserva: ReservaCheckin): void //Tomas, Pantalla ver tarjetas de embarque
   (e: 'cancelar', reserva: ReservaCheckin): void //Gaspar, cancelar reserva RF-08
-  (e: 'info', reserva: ReservaCheckin): void //
-  (e: 'opciones', reserva: ReservaCheckin): void //Que salga como opciones: Modificar reserva
+  (e: 'info', reserva: ReservaCheckin): void // TODO: definir pantalla
+  (e: 'modificar', reserva: ReservaCheckin): void //Menú de opciones: Modificar reserva, lleva a "/checkin/cambio/asiento"
 }>()
+
+// Menú de opciones
+const menuAbierto = ref(false)
+const menu = ref<HTMLElement | null>(null)
+
+function cerrarMenuFuera(evento: MouseEvent) {
+  if (menu.value && !menu.value.contains(evento.target as Node)) menuAbierto.value = false
+}
+
+function cerrarMenuEscape(evento: KeyboardEvent) {
+  if (evento.key === 'Escape') menuAbierto.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('click', cerrarMenuFuera)
+  document.addEventListener('keydown', cerrarMenuEscape)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', cerrarMenuFuera)
+  document.removeEventListener('keydown', cerrarMenuEscape)
+})
+
+function modificarReserva() {
+  menuAbierto.value = false
+  emit('modificar', props.reserva)
+}
 
 interface Presentacion {
   chip: string
@@ -71,13 +97,29 @@ function accionBanner() {
             <path d="M12 11v6M12 7.5v.01" stroke-linecap="round" />
           </svg>
         </button>
-        <button type="button" class="icono-boton" aria-label="Más opciones" @click="emit('opciones', reserva)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="6" r="1.4" />
-            <circle cx="12" cy="12" r="1.4" />
-            <circle cx="12" cy="18" r="1.4" />
-          </svg>
-        </button>
+        <div ref="menu" class="menu">
+          <button
+            type="button"
+            class="icono-boton"
+            aria-label="Más opciones"
+            aria-haspopup="menu"
+            :aria-expanded="menuAbierto"
+            @click="menuAbierto = !menuAbierto"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="6" r="1.4" />
+              <circle cx="12" cy="12" r="1.4" />
+              <circle cx="12" cy="18" r="1.4" />
+            </svg>
+          </button>
+          <ul v-if="menuAbierto" class="menu-lista" role="menu">
+            <li role="none">
+              <button type="button" class="menu-item" role="menuitem" @click="modificarReserva">
+                Modificar reserva
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </header>
 
@@ -253,6 +295,42 @@ function accionBanner() {
   background: #eef3fb;
 }
 
+.menu {
+  position: relative;
+}
+
+.menu-lista {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  list-style: none;
+}
+
+.menu-item {
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: #eef3fb;
+}
+
 .cuerpo {
   display: flex;
   flex-direction: column;
@@ -360,7 +438,8 @@ dd {
 }
 
 .boton:focus-visible,
-.icono-boton:focus-visible {
+.icono-boton:focus-visible,
+.menu-item:focus-visible {
   outline: 2px solid var(--azul);
   outline-offset: 2px;
 }

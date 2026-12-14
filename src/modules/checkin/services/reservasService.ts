@@ -1,4 +1,5 @@
 // Consulta temporalmente a localhost
+import { encabezadoAutorizacion, SesionRequeridaError } from './sesion'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
@@ -22,8 +23,9 @@ export interface ReservaCheckin {
   correo: string
 }
 
+// Usuario no registrado (ruta pública)
 export async function buscarReserva(peticion: BuscarReservaRequest): Promise<ReservaCheckin | null> {
-  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas/buscar`, {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/invitado/reservas/buscar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(peticion),
@@ -38,11 +40,13 @@ export async function buscarReserva(peticion: BuscarReservaRequest): Promise<Res
   return (await respuesta.json()) as ReservaCheckin
 }
 
-export async function listarReservasUsuario(idUsuario: number): Promise<ReservaCheckin[]> {
-  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas/${idUsuario}`)
+export async function listarReservasUsuario(): Promise<ReservaCheckin[]> {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/reservas`, {
+    headers: encabezadoAutorizacion(),
+  })
 
-  if (respuesta.status === 404) {
-    return []
+  if (respuesta.status === 401 || respuesta.status === 403) {
+    throw new SesionRequeridaError()
   }
   if (!respuesta.ok) {
     throw new Error(`Error ${respuesta.status} al listar las reservas`)

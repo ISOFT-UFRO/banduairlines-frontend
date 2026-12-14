@@ -1,3 +1,6 @@
+import { encabezadoAutorizacion, SesionRequeridaError } from './sesion'
+import type { BuscarReservaRequest } from './reservasService'
+
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 // TarjetaResponseDTO.java (Backend)
@@ -18,12 +21,31 @@ export interface TarjetaEmbarque {
   numero_ticket: string
 }
 
-
+// Usuario registrado: solo devuelve tarjetas de reservas propias (token)
 export async function listarTarjetas(codigoPnr: string): Promise<TarjetaEmbarque[]> {
   const respuesta = await fetch(
     `${API_URL}/api/v1/checkin/reservas/${encodeURIComponent(codigoPnr)}/tarjetas`,
+    { headers: encabezadoAutorizacion() },
   )
 
+  if (respuesta.status === 401 || respuesta.status === 403) {
+    throw new SesionRequeridaError()
+  }
+  return leerTarjetas(respuesta)
+}
+
+// Usuario no registrado (ruta pública): exige PNR + correo de contacto
+export async function listarTarjetasInvitado(peticion: BuscarReservaRequest): Promise<TarjetaEmbarque[]> {
+  const respuesta = await fetch(`${API_URL}/api/v1/checkin/invitado/tarjetas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(peticion),
+  })
+
+  return leerTarjetas(respuesta)
+}
+
+async function leerTarjetas(respuesta: Response): Promise<TarjetaEmbarque[]> {
   if (respuesta.status === 404) {
     //Sin tarjetas
     return []

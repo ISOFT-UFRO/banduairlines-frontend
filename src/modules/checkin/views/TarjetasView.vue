@@ -4,7 +4,9 @@ import { useRoute } from 'vue-router'
 import PasajerosNav, { type PasajeroNav } from '../components/PasajerosNav.vue'
 import SinTarjetas from '../components/SinTarjetas.vue'
 import TarjetaEmbarqueCard from '../components/TarjetaEmbarqueCard.vue'
-import { listarTarjetas, type TarjetaEmbarque } from '../services/tarjetasService'
+import { obtenerReserva } from '../services/reservaGuardada'
+import { obtenerToken, SesionRequeridaError } from '../services/sesion'
+import { listarTarjetas, listarTarjetasInvitado, type TarjetaEmbarque } from '../services/tarjetasService'
 
 const route = useRoute()
 
@@ -15,11 +17,7 @@ const pasajeroActivo = ref<string | null>(null)
 
 const codigo = computed(() => String(route.params.codigo ?? '').toUpperCase())
 
-// Vuelve a Mis reservas conservando el usuario (PLACEHOLDER ?usuario de MisReservasView).
-const volver = computed(() => ({
-  name: 'checkin-reservas',
-  query: route.query.usuario ? { usuario: route.query.usuario } : {},
-}))
+const volver = { name: 'checkin-reservas' }
 
 const ruta = computed(() => {
   const primera = [...tarjetas.value].sort((a, b) =>
@@ -49,15 +47,30 @@ function irAPasajero(id: string) {
   }
 }
 
+// Sin sesión, el invitado solo puede ver la reserva que encontró en el formulario (PNR + correo)
+function consultarTarjetas(codigoPnr: string): Promise<TarjetaEmbarque[]> {
+  if (obtenerToken()) {
+    return listarTarjetas(codigoPnr)
+  }
+  const guardada = obtenerReserva()
+  if (guardada?.codigo_pnr !== codigoPnr) {
+    return Promise.resolve([])
+  }
+  return listarTarjetasInvitado({ codigo_pnr: codigoPnr, correo_electronico: guardada.correo })
+}
+
 async function cargarTarjetas(codigoPnr: string) {
   error.value = null
   cargando.value = true
   try {
-    tarjetas.value = await listarTarjetas(codigoPnr)
+    tarjetas.value = await consultarTarjetas(codigoPnr)
     pasajeroActivo.value = pasajeros.value[0]?.id ?? null
-  } catch {
+  } catch (e) {
     tarjetas.value = []
-    error.value = 'No pudimos cargar tus tarjetas de embarque. Intenta nuevamente más tarde.'
+    error.value =
+      e instanceof SesionRequeridaError
+        ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus tarjetas de embarque.'
+        : 'No pudimos cargar tus tarjetas de embarque. Intenta nuevamente más tarde.'
   } finally {
     cargando.value = false
   }

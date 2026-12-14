@@ -1,28 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import ReservaCard from '../components/ReservaCard.vue'
 import SinReservas from '../components/SinReservas.vue'
 import { obtenerReserva } from '../services/reservaGuardada'
 import { listarReservasUsuario, type ReservaCheckin } from '../services/reservasService'
+import { obtenerToken, SesionRequeridaError } from '../services/sesion'
 
-const route = useRoute()
 const router = useRouter()
 
 const reservas = ref<ReservaCheckin[]>([])
 const cargando = ref(false)
 const error = ref<string | null>(null)
 
-// (PLACEHOLDER) /checkin/reservas?usuario=2, luego se conecta con la pantalla apropiada
-const idUsuario = computed(() => {
-  const valor = Number(route.query.usuario)
-  return Number.isInteger(valor) && valor > 0 ? valor : null
-})
-
-async function cargarReservas(id: number | null) {
+// Con sesión se listan las reservas del token; sin sesión, la encontrada en el formulario invitado
+async function cargarReservas() {
   error.value = null
 
-  if (id === null) {
+  if (!obtenerToken()) {
     const guardada = obtenerReserva()
     reservas.value = guardada ? [guardada] : []
     return
@@ -30,22 +25,46 @@ async function cargarReservas(id: number | null) {
 
   cargando.value = true
   try {
-    reservas.value = await listarReservasUsuario(id)
-  } catch {
+    reservas.value = await listarReservasUsuario()
+  } catch (e) {
     reservas.value = []
-    error.value = 'No pudimos cargar tus reservas. Intenta nuevamente más tarde.'
+    error.value =
+      e instanceof SesionRequeridaError
+        ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus reservas.'
+        : 'No pudimos cargar tus reservas. Intenta nuevamente más tarde.'
   } finally {
     cargando.value = false
   }
 }
 
-watch(idUsuario, cargarReservas, { immediate: true })
+onMounted(cargarReservas)
 
 function verTarjetas(reserva: ReservaCheckin) {
   router.push({
     name: 'checkin-tarjetas',
     params: { codigo: reserva.codigo_pnr },
-    query: idUsuario.value ? { usuario: idUsuario.value } : {},
+  })
+}
+
+// Pantallas de compañeros del módulo. Reciben la reserva por ?codigo=PNR.
+const PANTALLAS = {
+  realizarCheckin: '/checkin/checkin', // Fernando, RF-06
+  cancelarReserva: '/checkin/cancelacion', // Gaspar, RF-08 (ruta por confirmar)
+  modificarReserva: '/checkin/cambio/asiento',
+} as const
+
+const aviso = ref<string | null>(null)
+
+// Mientras la pantalla no esté registrada en el router se avisa en vez de navegar a una página vacía.
+function irAPantalla(path: string, reserva: ReservaCheckin) {
+  aviso.value = null
+  if (!router.getRoutes().some((r) => r.path === path)) {
+    aviso.value = 'Esta funcionalidad aún no está disponible. Intenta nuevamente más tarde.'
+    return
+  }
+  router.push({
+    path,
+    query: { codigo: reserva.codigo_pnr },
   })
 }
 </script>
@@ -62,11 +81,15 @@ function verTarjetas(reserva: ReservaCheckin) {
       <div v-else-if="error" class="mensaje mensaje-error" role="alert">{{ error }}</div>
       <SinReservas v-else-if="reservas.length === 0" />
       <div v-else class="lista">
+        <p v-if="aviso" class="mensaje mensaje-aviso" role="status">{{ aviso }}</p>
         <ReservaCard
           v-for="reserva in reservas"
           :key="reserva.codigo_pnr"
           :reserva="reserva"
           @ver-tarjetas="verTarjetas"
+          @realizar-checkin="irAPantalla(PANTALLAS.realizarCheckin, $event)"
+          @cancelar="irAPantalla(PANTALLAS.cancelarReserva, $event)"
+          @modificar="irAPantalla(PANTALLAS.modificarReserva, $event)"
         />
       </div>
     </div>
@@ -122,6 +145,10 @@ function verTarjetas(reserva: ReservaCheckin) {
 .mensaje-error {
   border: 1px solid #c62828;
   color: #c62828;
+}
+
+.mensaje-aviso {
+  border-left: 3px solid #005ae0;
 }
 
 .lista {
