@@ -1,5 +1,44 @@
 import { CLASES_CABINA, ORDEN_PACKS } from '../constants/tarifas'
+import type { Itinerario } from '../types/itinerarios'
 import type { ClaseCabina, PackTarifario, TarifaItinerario } from '../types/tarifas'
+import { fechaCorta, horaLocal } from './formato'
+
+export interface OpcionVuelo {
+  id: string
+  vuelo: Itinerario
+  tarifas: TarifaItinerario[]
+  tarifa: TarifaItinerario
+}
+
+export function opcionesPorCabina(vuelos: Itinerario[], cabina: ClaseCabina): OpcionVuelo[] {
+  return vuelos.flatMap(vuelo => {
+    const compatibles = vuelo.tarifas.filter(tarifa =>
+      vuelo.tramos.length > 0 && tarifa.tramos.length === vuelo.tramos.length
+      && tarifa.tramos.some(tramo => tramo.claseCabina === cabina))
+    const uniformes = compatibles.filter(tarifa => claveCabina(tarifa) === cabina)
+    const tarifas = (uniformes.length ? uniformes : compatibles)
+      .sort((a, b) => a.precioPorPasajero - b.precioPorPasajero)
+    const tarifa = tarifas[0]
+    if (!tarifa) return []
+    return [{ id: vuelo.tramos.map(t => t.vueloId).join('-'), vuelo, tarifas, tarifa }]
+  })
+}
+
+export function equipaje(pack: PackTarifario) {
+  const [cabina, bodega] = beneficiosPack(pack)
+  const textoCabina = cabina?.incluido ? cabina.texto : 'Artículo personal'
+  return bodega?.incluido ? textoCabina + ' y ' + bodega.texto : textoCabina
+}
+
+export function nombreVuelo(vuelo: Itinerario) {
+  return horaLocal(vuelo.horarioSalida) + ' ' + vuelo.tramos[0]?.origenCodigoIata
+    + '–' + vuelo.tramos.at(-1)?.destinoCodigoIata
+}
+
+export function llegada(vuelo: Itinerario) {
+  const fecha = vuelo.horarioLlegada.slice(0, 10)
+  return horaLocal(vuelo.horarioLlegada) + (fecha === vuelo.horarioSalida.slice(0, 10) ? '' : ' · ' + fechaCorta(fecha, false))
+}
 
 export interface Beneficio {
   incluido: boolean
@@ -22,7 +61,7 @@ export function claveCabina(tarifa: TarifaItinerario) {
   return new Set(clases).size === 1 ? clases[0]! : clases.join('+')
 }
 
-function etiquetaCabina(clave: string) {
+export function etiquetaCabina(clave: string) {
   return clave.split('+')
     .map(clase => CLASES_CABINA.find(opcion => opcion.clase === clase)?.etiqueta ?? clase)
     .join(' + ')

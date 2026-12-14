@@ -1,8 +1,8 @@
 import type { ClaseCabinaDisponibilidad } from '../types/disponibilidad'
-import type { PasajerosItinerario } from '../types/itinerarios'
+import type { PasajerosBusqueda } from '../types/pasajeros'
 import { consultarBusqueda } from './apiBusqueda'
 
-export function obtenerDisponibilidad(vueloId: number, pasajeros: PasajerosItinerario, signal?: AbortSignal) {
+export function obtenerDisponibilidad(vueloId: number, pasajeros: PasajerosBusqueda, signal?: AbortSignal) {
   const parametros = new URLSearchParams({
     cantidadAdultos: String(pasajeros.cantidadAdultos),
     cantidadNinos: String(pasajeros.cantidadNinos),

@@ -1,6 +1,6 @@
 import type { PasajerosBusqueda } from '../types/pasajeros'
 import type { TarifasBusqueda } from '../types/tarifas'
-import { consultar } from './vuelos'
+import { consultarBusqueda } from './apiBusqueda'
 
 /** Consulta los packs y precios de un itinerario de uno o dos vuelos (RF-05). */
 export function consultarTarifas(vueloIds: number[], pasajeros: PasajerosBusqueda, signal?: AbortSignal) {
@@ -10,5 +10,5 @@ export function consultarTarifas(vueloIds: number[], pasajeros: PasajerosBusqued
     cantidadBebes: String(pasajeros.cantidadBebes),
   })
   vueloIds.forEach(id => parametros.append('vueloIds', String(id)))
-  return consultar<TarifasBusqueda>('tarifas?' + parametros, signal)
+  return consultarBusqueda<TarifasBusqueda>('tarifas?' + parametros, signal)
 }

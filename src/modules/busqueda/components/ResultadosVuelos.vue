@@ -1,216 +1,168 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { AlternativaVuelo } from '../services/vuelos'
+import { computed, nextTick, ref, watch } from 'vue'
+import { CLASES_CABINA } from '../constants/tarifas'
+import type { Itinerario } from '../types/itinerarios'
 import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { SeleccionTarifa } from '../types/tarifas'
-import { duracion, escalas, fechaDeViaje, horaLocal, precioClp } from '../utils/formato'
+import type { ClaseCabina } from '../types/tarifas'
+import { fechaCorta, precioClp } from '../utils/formato'
+import { etiquetaCabina, nombreVuelo, opcionesPorCabina } from '../utils/tarifas'
+import type { OpcionVuelo } from '../utils/tarifas'
+import ComparacionVuelos from './ComparacionVuelos.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
-import TarifasVuelo from './TarifasVuelo.vue'
+import TarjetaVuelo from './TarjetaVuelo.vue'
+import './resultados.css'
 
 const props = defineProps<{
-  vuelos: AlternativaVuelo[]
-  fecha: string
+  vuelos: Itinerario[]
   pasajeros: PasajerosBusqueda
-  seleccionTarifa?: SeleccionTarifa | null
+  fecha: string
+  origen: string
+  destino: string
+  vuelta: boolean
 }>()
+const cabina = defineModel<ClaseCabina>('cabina', { required: true })
+const emit = defineEmits<{ modificar: [], seleccionar: [opcion: OpcionVuelo] }>()
+const orden = ref('precio')
+const escalas = ref([0, 1])
+const seleccionados = ref<string[]>([])
+const comparando = ref(false)
+const visibles = ref(3)
+const contenedor = ref<HTMLElement>()
+const botonComparar = ref<HTMLButtonElement>()
+let posicion = 0
+const opciones = computed(() => opcionesPorCabina(props.vuelos, cabina.value))
+const hayTarifas = computed(() => props.vuelos.some(vuelo => vuelo.tarifas.length > 0))
+const tope = computed(() => {
+  const precios = opciones.value.flatMap(o => o.tarifas.map(t => t.precioPorPasajero))
+  return Math.ceil(Math.max(1000, ...precios) / 1000) * 1000
+})
+const limite = ref(tope.value)
+const filtradas = computed(() => {
+  const lista = opciones.value.filter(o => escalas.value.includes(o.vuelo.cantidadEscalas)
+    && o.tarifa.precioPorPasajero <= limite.value)
+  return lista.sort((a, b) => {
+    const horario = a.vuelo.horarioSalida.localeCompare(b.vuelo.horarioSalida)
+    const precio = a.tarifa.precioPorPasajero - b.tarifa.precioPorPasajero
+    switch (orden.value) {
+      case 'horario': return horario || precio
+      case 'escalas': return a.vuelo.cantidadEscalas - b.vuelo.cantidadEscalas || precio || horario
+      case 'duracion': return a.vuelo.duracionTotalMinutos - b.vuelo.duracionTotalMinutos || precio
+      case 'mayor': return -precio || horario
+      default: return precio || horario
+    }
+  })
+})
+const marcadas = computed(() => seleccionados.value
+  .map(id => filtradas.value.find(o => o.id === id))
+  .filter(o => o !== undefined))
+function restablecer() {
+  escalas.value = [0, 1]
+  limite.value = tope.value
+}
+watch(cabina, () => {
+  seleccionados.value = []
+  restablecer()
+})
+watch(filtradas, () => {
+  visibles.value = 3
+  seleccionados.value = marcadas.value.map(o => o.id)
+})
 
-const emit = defineEmits<{
-  seleccionarTarifa: [seleccion: SeleccionTarifa]
-}>()
-
-const criterios = [
-  { id: 'precio', etiqueta: 'Menor precio', icono: 'moneda' },
-  { id: 'horario', etiqueta: 'Horario de salida', icono: 'reloj' },
-  { id: 'escalas', etiqueta: 'Menos escalas', icono: 'escalas' },
-] as const
-const orden = ref<(typeof criterios)[number]['id']>('precio')
-const clavesSeleccionadas = ref<string[]>([])
-const dialogoComparacion = ref<HTMLDialogElement>()
-
-function claveVuelo(vuelo: AlternativaVuelo) {
-  return vuelo.tramos.map(tramo => tramo.id).join('-')
+async function comparar() {
+  posicion = window.scrollY
+  comparando.value = true
+  await nextTick()
+  contenedor.value?.focus({ preventScroll: true })
+  window.scrollTo(0, 0)
 }
 
-function codigosVuelo(vuelo: AlternativaVuelo) {
-  return vuelo.tramos.map(tramo => tramo.codigoVuelo).join(' / ')
+async function volver() {
+  comparando.value = false
+  await nextTick()
+  botonComparar.value?.focus({ preventScroll: true })
+  window.scrollTo(0, posicion)
 }
-
-const vuelosSeleccionados = computed(() => clavesSeleccionadas.value
-  .map(clave => props.vuelos.find(vuelo => claveVuelo(vuelo) === clave))
-  .filter(vuelo => vuelo !== undefined))
-
-function porHorario(a: AlternativaVuelo, b: AlternativaVuelo) {
-  return a.salidaProgramada.localeCompare(b.salidaProgramada)
-}
-
-const vuelosOrdenados = computed(() => [...props.vuelos].sort((a, b) => {
-  if (orden.value === 'precio') return a.precioDesde - b.precioDesde || porHorario(a, b)
-  if (orden.value === 'escalas') return a.cantidadEscalas - b.cantidadEscalas || porHorario(a, b)
-  return porHorario(a, b)
-}))
 </script>
 
 <template>
-  <div v-if="vuelos.length" class="resultados">
-    <div class="resultados__barra">
-      <p role="status">
-        <strong>{{ vuelos.length }} {{ vuelos.length === 1 ? 'alternativa' : 'alternativas' }}</strong>
-        <span> · {{ fechaDeViaje(fecha) }}</span>
-      </p>
-      <fieldset class="orden">
-        <legend class="solo-lectores">Ordenar alternativas por</legend>
-        <label v-for="criterio in criterios" :key="criterio.id" class="orden__opcion">
-          <input v-model="orden" type="radio" name="orden-vuelos" :value="criterio.id" />
-          <span><IconoBusqueda :nombre="criterio.icono" />{{ criterio.etiqueta }}</span>
-        </label>
-      </fieldset>
-    </div>
-
-    <div v-if="vuelos.length > 1" class="comparacion-vuelos">
-      <div>
-        <strong>Comparar alternativas</strong>
-        <p id="seleccion-comparacion" role="status">
-          {{ vuelosSeleccionados.length === 2
-            ? '2 de 2 seleccionados. Desmarca uno para cambiarlo.'
-            : vuelosSeleccionados.length + ' de 2 seleccionados. Marca dos vuelos de la lista.' }}
-        </p>
-      </div>
-      <button type="button" class="boton-primario" aria-haspopup="dialog"
-        :disabled="vuelosSeleccionados.length !== 2" @click="dialogoComparacion?.showModal()">
-        Comparar vuelos
+  <section ref="contenedor" class="resultados" tabindex="-1" aria-label="Resultados de búsqueda">
+    <ComparacionVuelos v-if="comparando" :opciones="marcadas" @volver="volver"
+      @seleccionar="emit('seleccionar', $event)" />
+    <div v-else-if="!hayTarifas" role="status" class="sin-resultados">
+      <span><IconoBusqueda nombre="avion" /></span>
+      <h1>No encontramos vuelos para esta búsqueda</h1>
+      <p v-if="vuelta">No hay regresos disponibles después de la llegada del vuelo de ida. Cambia la ida o prueba con otra fecha.</p>
+      <p v-else>No hay alternativas disponibles para la ruta y fecha ingresadas. Prueba con otras fechas o revisa el destino.</p>
+      <button type="button" class="boton-primario" @click="emit('modificar')">
+        Modificar búsqueda <IconoBusqueda nombre="flecha" />
       </button>
     </div>
-
-    <ul class="resultados__lista" aria-label="Alternativas de vuelo">
-      <li v-for="vuelo in vuelosOrdenados" :key="claveVuelo(vuelo)"
-        class="itinerario" :class="{ 'itinerario--seleccionado': clavesSeleccionadas.includes(claveVuelo(vuelo)) }">
-        <div class="itinerario__resumen">
-          <div class="itinerario__salida">
-            <time :datetime="vuelo.salidaProgramada">{{ horaLocal(vuelo.salidaProgramada) }}</time>
-            <span>{{ vuelo.tramos[0]?.origen.codigoIata }}</span>
-          </div>
-          <div class="itinerario__trayecto">
-            <span>{{ duracion(vuelo.duracionTotalMin) }}</span>
-            <div class="itinerario__linea"><IconoBusqueda nombre="avion" /></div>
-            <strong :class="{ 'itinerario__directo': vuelo.cantidadEscalas === 0 }">
-              {{ escalas(vuelo.cantidadEscalas) }}
-            </strong>
-          </div>
-          <div class="itinerario__llegada">
-            <time :datetime="vuelo.llegadaProgramada">{{ horaLocal(vuelo.llegadaProgramada) }}</time>
-            <span>{{ vuelo.tramos.at(-1)?.destino.codigoIata }}</span>
-            <small v-if="vuelo.llegadaProgramada.slice(0, 10) !== vuelo.salidaProgramada.slice(0, 10)">
-              {{ fechaDeViaje(vuelo.llegadaProgramada.slice(0, 10)) }}
-            </small>
-          </div>
-          <div class="itinerario__precio">
-            <span>Desde</span>
-            <strong>{{ precioClp(vuelo.precioDesde) }} <small>CLP</small></strong>
-          </div>
+    <template v-else>
+      <div class="encabezado">
+        <div>
+          <h1>Elige tu vuelo de {{ vuelta ? 'vuelta' : 'ida' }}</h1>
+          <p role="status">{{ filtradas.length }} {{ filtradas.length === 1 ? 'vuelo encontrado' : 'vuelos encontrados' }}
+            · {{ fechaCorta(fecha) }} · {{ origen }} → {{ destino }}</p>
         </div>
-        <label v-if="vuelos.length > 1" class="itinerario__seleccion">
-          <input v-model="clavesSeleccionadas" type="checkbox" :value="claveVuelo(vuelo)"
-            :aria-label="'Seleccionar ' + codigosVuelo(vuelo) + ' para comparar'"
-            :disabled="clavesSeleccionadas.length >= 2 && !clavesSeleccionadas.includes(claveVuelo(vuelo))" />
-          Seleccionar para comparar
-        </label>
-        <details class="itinerario__detalle">
-          <summary>Ver itinerario <IconoBusqueda nombre="chevron" /></summary>
-          <ol>
-            <li v-for="tramo in vuelo.tramos" :key="tramo.id">
-              <strong>{{ tramo.codigoVuelo }}</strong>
-              <span>
-                {{ tramo.origen.ciudad }} ({{ tramo.origen.codigoIata }})
-                → {{ tramo.destino.ciudad }} ({{ tramo.destino.codigoIata }})
-              </span>
-              <span>
-                <time :datetime="tramo.salidaProgramada">
-                  {{ horaLocal(tramo.salidaProgramada) }}
-                  <template v-if="tramo.salidaProgramada.slice(0, 10) !== fecha">
-                    ({{ fechaDeViaje(tramo.salidaProgramada.slice(0, 10)) }})
-                  </template>
-                </time>
-                –
-                <time :datetime="tramo.llegadaProgramada">
-                  {{ horaLocal(tramo.llegadaProgramada) }}
-                  <template v-if="tramo.llegadaProgramada.slice(0, 10) !== tramo.salidaProgramada.slice(0, 10)">
-                    ({{ fechaDeViaje(tramo.llegadaProgramada.slice(0, 10)) }})
-                  </template>
-                </time>
-              </span>
-            </li>
-          </ol>
-        </details>
-
-        <TarifasVuelo
-          :vuelo-ids="vuelo.tramos.map(tramo => tramo.id)"
-          :pasajeros="pasajeros"
-          :seleccionada="seleccionTarifa"
-          @seleccionar="emit('seleccionarTarifa', $event)"
-        />
-      </li>
-    </ul>
-
-    <dialog ref="dialogoComparacion" class="dialogo-comparacion" aria-labelledby="titulo-comparacion">
-      <div class="dialogo-comparacion__cabecera">
-        <h3 id="titulo-comparacion">Comparar vuelos</h3>
-        <button type="button" class="boton-primario" autofocus @click="dialogoComparacion?.close()">Cerrar</button>
+        <small>Precios por persona, tasas incluidas</small>
       </div>
-      <table class="dialogo-comparacion__tabla">
-        <thead>
-          <tr>
-            <th scope="col">Detalle</th>
-            <th v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)" scope="col">
-              {{ codigosVuelo(vuelo) }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Precio desde</th>
-            <td v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)">
-              <strong>{{ precioClp(vuelo.precioDesde) }}</strong> <small>CLP</small>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Salida</th>
-            <td v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)">
-              <time :datetime="vuelo.salidaProgramada">{{ horaLocal(vuelo.salidaProgramada) }}</time>
-              <small>{{ vuelo.tramos[0]?.origen.codigoIata }}</small>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Llegada</th>
-            <td v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)">
-              <time :datetime="vuelo.llegadaProgramada">{{ horaLocal(vuelo.llegadaProgramada) }}</time>
-              <small>{{ vuelo.tramos.at(-1)?.destino.codigoIata }}</small>
-              <small v-if="vuelo.salidaProgramada.slice(0, 10) !== vuelo.llegadaProgramada.slice(0, 10)"
-                class="dialogo-comparacion__extra">{{ fechaDeViaje(vuelo.llegadaProgramada.slice(0, 10)) }}</small>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Escalas</th>
-            <td v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)">
-              {{ escalas(vuelo.cantidadEscalas) }}
-              <small v-if="vuelo.cantidadEscalas" class="dialogo-comparacion__extra">
-                {{ vuelo.tramos.slice(0, -1).map(tramo => tramo.destino.ciudad).join(', ') }}
-              </small>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Duración</th>
-            <td v-for="vuelo in vuelosSeleccionados" :key="claveVuelo(vuelo)">
-              {{ duracion(vuelo.duracionTotalMin) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </dialog>
-  </div>
-  <div v-else class="estado-resultados" role="status">
-    <span class="estado-resultados__icono"><IconoBusqueda nombre="buscar" /></span>
-    <h3>No encontramos vuelos</h3>
-    <p>No hay alternativas para {{ fechaDeViaje(fecha) }}. Prueba otra fecha o cambia la ruta.</p>
-    <a href="#buscar-vuelos">Modificar búsqueda <IconoBusqueda nombre="flecha" /></a>
-  </div>
+      <div class="listado">
+        <aside class="filtros" aria-label="Ordenar y filtrar">
+          <h2>Ordenar y filtrar</h2>
+          <label class="campo">Ordenar por
+            <select v-model="orden">
+              <option value="precio">Precio menor a mayor</option>
+              <option value="mayor">Precio mayor a menor</option>
+              <option value="horario">Horario de salida</option>
+              <option value="escalas">Menos escalas</option>
+              <option value="duracion">Menor duración</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Escalas</legend>
+            <label><input v-model="escalas" type="checkbox" :value="0" />Directo</label>
+            <label><input v-model="escalas" type="checkbox" :value="1" />1 conexión</label>
+          </fieldset>
+          <label class="precio">Precio máximo
+            <input v-model.number="limite" type="range" min="0" :max="tope" step="1000"
+              :aria-valuetext="precioClp(limite)" aria-label="Precio máximo" />
+            <span>Hasta {{ precioClp(limite) }}</span>
+          </label>
+          <fieldset>
+            <legend>Clase de cabina</legend>
+            <label v-for="{ clase, etiqueta } in CLASES_CABINA" :key="clase">
+              <input v-model="cabina" type="radio" name="cabina" :value="clase" />{{ etiqueta }}
+            </label>
+          </fieldset>
+        </aside>
+        <div class="alternativas">
+          <ul v-if="filtradas.length" class="resultados__lista" aria-label="Alternativas de vuelo">
+            <TarjetaVuelo v-for="opcion in filtradas.slice(0, visibles)" :key="opcion.id"
+              v-model="seleccionados" :opcion="opcion" :pasajeros="pasajeros" :limite="limite" :bloqueado="marcadas.length === 2"
+              @seleccionar="emit('seleccionar', $event)" />
+          </ul>
+          <div v-else-if="!opciones.length" class="sin-filtros" role="status">
+            <h2>No hay vuelos disponibles en {{ etiquetaCabina(cabina) }}</h2>
+            <p>Elige otra clase de cabina para ver las alternativas.</p>
+          </div>
+          <div v-else class="sin-filtros" role="status">
+            <h2>No hay vuelos con estos filtros</h2>
+            <button type="button" class="boton-enlace" @click="restablecer">Limpiar filtros</button>
+          </div>
+          <div v-if="marcadas.length" class="barra-comparar">
+            <div role="status">
+              <strong>{{ marcadas.length === 1 ? '1 vuelo seleccionado' : '2 vuelos seleccionados' }}</strong>
+              <span>{{ marcadas.map(o => nombreVuelo(o.vuelo)).join(' · ') }}</span>
+            </div>
+            <button type="button" class="boton-enlace" @click="seleccionados = []">Limpiar</button>
+            <button ref="botonComparar" class="boton-primario" type="button" :disabled="marcadas.length !== 2"
+              @click="comparar">{{ marcadas.length === 2 ? 'Comparar alternativas' : 'Elige otro vuelo' }}</button>
+          </div>
+          <button v-if="filtradas.length > visibles" class="boton-secundario mas" type="button" @click="visibles += 6">
+            Ver más vuelos <IconoBusqueda nombre="chevron" />
+          </button>
+        </div>
+      </div>
+    </template>
+  </section>
 </template>

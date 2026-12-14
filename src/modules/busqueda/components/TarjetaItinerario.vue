@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Itinerario, PasajerosItinerario, TarifaItinerario } from '../types/itinerarios'
+import type { Itinerario, TarifaItinerario } from '../types/itinerarios'
+import type { PasajerosBusqueda } from '../types/pasajeros'
 import {
   diaDe, duracion, etiquetaCabina, horaLocal, precioClp, textoEscalas,
 } from '../utils/formatoItinerario'
+import { beneficiosPack } from '../utils/tarifas'
 import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 
 const props = defineProps<{
   itinerario: Itinerario
-  pasajeros: PasajerosItinerario
+  pasajeros: PasajerosBusqueda
 }>()
 
 const emit = defineEmits<{
@@ -30,33 +32,6 @@ const columnas = computed(() => {
   }
   return [...porPack.values()].sort((a, b) => a.precioPorPasajero - b.precioPorPasajero)
 })
-
-interface Beneficio { texto: string, incluido: boolean }
-
-function unir(partes: string[]) {
-  return partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : (partes[0] ?? '')
-}
-
-function beneficios(tarifa: TarifaItinerario): Beneficio[] {
-  const { pack } = tarifa
-  const lista: Beneficio[] = []
-  if (pack.piezasBodegaIncluidas > 0) {
-    const piezas = pack.piezasBodegaIncluidas
-    lista.push({
-      texto: piezas + (piezas === 1 ? ' maleta' : ' maletas') + ' en bodega' + (pack.kgPorPiezaBodega ? ' ' + pack.kgPorPiezaBodega + ' kg' : ''),
-      incluido: true,
-    })
-  } else {
-    if (pack.incluyeEquipajeCabina) lista.push({ texto: 'Equipaje de mano', incluido: true })
-    lista.push({ texto: 'Sin maleta en bodega', incluido: false })
-  }
-  const extras: string[] = []
-  if (pack.incluyeEmbarquePrioritario) extras.push('Embarque prioritario')
-  if (pack.incluyeSeleccionAsiento) extras.push('Selección de asiento')
-  if (pack.permiteCambios) extras.push('cambios')
-  if (extras.length) lista.push({ texto: unir(extras), incluido: true })
-  return lista
-}
 
 function cabinas(tarifa: TarifaItinerario) {
   return [...new Set(tarifa.tramos.map(t => etiquetaCabina(t.claseCabina)))].join(' / ')
@@ -97,7 +72,7 @@ function cabinas(tarifa: TarifaItinerario) {
         <p class="it-pack__precio">{{ precioClp(tarifa.precioPorPasajero) }}</p>
         <p v-if="tarifa.tramos.some(t => t.claseCabina !== 'ECONOMY')" class="it-pack__cabina">{{ cabinas(tarifa) }}</p>
         <ul class="it-pack__beneficios">
-          <li v-for="b in beneficios(tarifa)" :key="b.texto" :class="{ 'it-pack__beneficio--no': !b.incluido }">
+          <li v-for="b in beneficiosPack(tarifa.pack)" :key="b.texto" :class="{ 'it-pack__beneficio--no': !b.incluido }">
             <span aria-hidden="true">{{ b.incluido ? '✓' : '✕' }}</span>
             <span class="solo-lectores">{{ b.incluido ? 'Incluye:' : 'No incluye:' }}</span>
             {{ b.texto }}

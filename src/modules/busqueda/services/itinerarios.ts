@@ -1,7 +1,7 @@
 import type { CriteriosItinerario, Itinerario } from '../types/itinerarios'
-import { consultarBusqueda } from './apiBusqueda'
+import { consultarBusqueda, servicioNoDisponible } from './apiBusqueda'
 
-export function buscarItinerarios(criterios: CriteriosItinerario, signal?: AbortSignal) {
+export async function buscarItinerarios(criterios: CriteriosItinerario, signal?: AbortSignal) {
   const { origen, destino, fecha, pasajeros } = criterios
   const parametros = new URLSearchParams({
     origen,
@@ -11,5 +11,7 @@ export function buscarItinerarios(criterios: CriteriosItinerario, signal?: Abort
     cantidadNinos: String(pasajeros.cantidadNinos),
     cantidadBebes: String(pasajeros.cantidadBebes),
   })
-  return consultarBusqueda<Itinerario[]>('itinerarios?' + parametros, signal)
+  const respuesta = await consultarBusqueda<{ itinerarios: Itinerario[] }>('itinerario?' + parametros, signal)
+  if (!Array.isArray(respuesta?.itinerarios)) throw new Error(servicioNoDisponible)
+  return respuesta.itinerarios
 }

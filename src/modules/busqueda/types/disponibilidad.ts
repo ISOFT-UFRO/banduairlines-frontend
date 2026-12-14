@@ -5,7 +5,7 @@ export interface ClaseCabinaDisponibilidad {
   capacidadTotal: number
   asientosOcupados: number
   asientosDisponibles: number
-  disponible: boolean 
+  disponible: boolean
   precioDesde: number | null
-  packsDisponibles: string[] 
+  packsDisponibles: string[]
 }

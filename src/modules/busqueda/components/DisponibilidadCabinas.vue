@@ -2,12 +2,12 @@
 import { onUnmounted, ref, watch } from 'vue'
 import { obtenerDisponibilidad } from '../services/disponibilidad'
 import type { ClaseCabinaDisponibilidad } from '../types/disponibilidad'
-import type { PasajerosItinerario } from '../types/itinerarios'
+import type { PasajerosBusqueda } from '../types/pasajeros'
 import { etiquetaCabina, precioClp } from '../utils/formatoItinerario'
 
 const props = defineProps<{
   vueloId: number
-  pasajeros: PasajerosItinerario
+  pasajeros: PasajerosBusqueda
 }>()
 
 const clases = ref<ClaseCabinaDisponibilidad[]>([])
