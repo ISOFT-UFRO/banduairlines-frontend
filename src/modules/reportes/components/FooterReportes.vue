@@ -38,7 +38,8 @@ import logoUfro from '../assets/logo-ufro.png'
   position: relative;
   width: 100%;
   background: #ffffff;
-  border-top: 1px solid #eef0f4;
+  border-top: 1px solid #f1f3f5;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
   overflow: hidden;
 }
 
@@ -47,9 +48,9 @@ import logoUfro from '../assets/logo-ufro.png'
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  max-width: 1440px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 1.1rem 2.5rem;
+  padding: 1rem 3rem;
   box-sizing: border-box;
 }
 
@@ -74,7 +75,7 @@ import logoUfro from '../assets/logo-ufro.png'
 }
 
 .footer-reportes__ufro {
-  height: 54px;
+  height: 58px;
   width: auto;
   display: block;
   object-fit: contain;
