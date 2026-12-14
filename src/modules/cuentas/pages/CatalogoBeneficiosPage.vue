@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  onMounted,
-  onUnmounted,
-  ref
-} from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import CatalogoBeneficiosView from '../views/CatalogoBeneficiosView.vue'
 import ConfirmacionCanje from '../components/ConfirmacionCanje.vue'
@@ -12,8 +7,7 @@ import ResultadoCanje from '../components/ResultadoCanje.vue'
 
 import {
   limpiarSesionLocal,
-  obtenerSesion,
-  solicitarConSesion
+  obtenerSesion
 } from '../services/inicioSesionService'
 
 import { ErrorApi } from '../services/httpClient'
@@ -24,193 +18,45 @@ import {
 } from '../services/beneficiosService'
 
 import {
-  crearServicioFidelizacion,
-  mensajeFidelizacion
-} from '../services/fidelizacionResumenService'
+  navegarCuentas
+} from '../services/navegacionCuentas'
 
 import {
-  generarClaveCanje,
-  realizarCanje
-} from '../services/canjesService'
-
-import { navegarCuentas } from '../services/navegacionCuentas'
+  useCanjeBeneficio
+} from '../composables/useCanjeBeneficio'
 
 import type {
   Beneficio,
   EstadoCatalogo
 } from '../types/beneficio'
 
-import type {
-  CodigoRechazoCanje,
-  RespuestaCanje
-} from '../types/canje'
-
-type Vista =
-  | 'catalogo'
-  | 'consultando-saldo'
-  | 'error-saldo'
-  | 'confirmacion'
-  | 'procesando'
-  | 'resultado'
-
-type EstadoResultado = 'exito' | 'rechazado' | 'error'
-
-interface IntentoPendiente {
-  idUsuario: number
-  idBeneficio: number
-  nombreBeneficio: string
-  clave: string
-}
-
-const CLAVE_ALMACENAMIENTO =
-  'banduairlines-cuentas-rf8-intento'
-
 const beneficios = ref<Beneficio[]>([])
 const estado = ref<EstadoCatalogo>('cargando')
 const mensajeError = ref('')
 
-const vista = ref<Vista>('catalogo')
-const beneficioSeleccionado = ref<Beneficio | null>(null)
-const saldoPuntos = ref<number | null>(null)
-const errorSaldo = ref('')
-const procesando = ref(false)
+const canje = useCanjeBeneficio()
 
-const estadoResultado = ref<EstadoResultado>('error')
-const respuestaCanje = ref<RespuestaCanje | null>(null)
-const codigoRechazo = ref<CodigoRechazoCanje | null>(null)
-const mensajeResultado = ref<string | null>(null)
-const intentoActivo = ref<IntentoPendiente | null>(null)
+const {
+  vista,
+  beneficioSeleccionado,
+  saldoPuntos,
+  errorSaldo,
+  procesando,
+  estadoResultado,
+  respuestaCanje,
+  codigoRechazo,
+  mensajeResultado,
+  puedeReintentar,
+  nombreBeneficio
+} = canje
 
 let controlador: AbortController | null = null
 let numeroSolicitud = 0
-let numeroSaldo = 0
 let desmontado = false
-
-const codigosRechazo: CodigoRechazoCanje[] = [
-  'BENEFICIO_AGOTADO',
-  'BENEFICIO_NO_ENCONTRADO',
-  'NIVEL_INSUFICIENTE',
-  'PUNTOS_INSUFICIENTES',
-  'CANJE_DUPLICADO',
-  'CUENTA_NO_ENCONTRADA',
-  'MILLAS_NO_DISPONIBLES',
-  'MOVIMIENTOS_NO_DISPONIBLES'
-]
-
-const puedeReintentar = computed(() => {
-  const sesion = obtenerSesion()
-  const intento = intentoActivo.value
-
-  return (
-    !procesando.value &&
-    intento !== null &&
-    sesion !== null &&
-    sesion.usuario.idUsuario === intento.idUsuario
-  )
-})
-
-function esCodigoRechazo(
-  codigo: string | undefined
-): codigo is CodigoRechazoCanje {
-  return codigosRechazo.some(valor => valor === codigo)
-}
-
-function recuperarIntento(): IntentoPendiente | null {
-  try {
-    const guardado = sessionStorage.getItem(
-      CLAVE_ALMACENAMIENTO
-    )
-
-    if (!guardado) return null
-
-    const dato: unknown = JSON.parse(guardado)
-
-    if (
-      typeof dato !== 'object' ||
-      dato === null ||
-      Array.isArray(dato)
-    ) {
-      return null
-    }
-
-    const valor = dato as Record<string, unknown>
-
-    if (
-      typeof valor.idUsuario !== 'number' ||
-      !Number.isSafeInteger(valor.idUsuario) ||
-      valor.idUsuario <= 0 ||
-      typeof valor.idBeneficio !== 'number' ||
-      !Number.isSafeInteger(valor.idBeneficio) ||
-      valor.idBeneficio <= 0 ||
-      typeof valor.nombreBeneficio !== 'string' ||
-      typeof valor.clave !== 'string' ||
-      !/^[A-Za-z0-9-]{8,40}$/.test(valor.clave)
-    ) {
-      return null
-    }
-
-    return {
-      idUsuario: valor.idUsuario,
-      idBeneficio: valor.idBeneficio,
-      nombreBeneficio: valor.nombreBeneficio,
-      clave: valor.clave
-    }
-  } catch {
-    return null
-  }
-}
-
-function guardarIntento(
-  intento: IntentoPendiente
-): boolean {
-  try {
-    sessionStorage.setItem(
-      CLAVE_ALMACENAMIENTO,
-      JSON.stringify(intento)
-    )
-
-    intentoActivo.value = intento
-    return true
-  } catch {
-    return false
-  }
-}
-
-function limpiarIntento() {
-  intentoActivo.value = null
-
-  try {
-    sessionStorage.removeItem(CLAVE_ALMACENAMIENTO)
-  } catch {
-    return
-  }
-}
-
-function mostrarResultadoPendiente() {
-  const intento = intentoActivo.value
-  const sesion = obtenerSesion()
-
-  respuestaCanje.value = null
-  codigoRechazo.value = null
-  estadoResultado.value = 'error'
-
-  if (
-    intento &&
-    sesion &&
-    intento.idUsuario !== sesion.usuario.idUsuario
-  ) {
-    mensajeResultado.value =
-      'Existe una solicitud pendiente asociada a otra cuenta. Inicia sesión con esa cuenta para verificar el resultado.'
-  } else {
-    mensajeResultado.value =
-      'Hay un intento de canje cuyo resultado no está confirmado. Puedes reintentar la misma solicitud con su clave original.'
-  }
-
-  vista.value = 'resultado'
-}
 
 async function cargarCatalogo() {
   numeroSolicitud++
+
   const solicitudActual = numeroSolicitud
 
   controlador?.abort()
@@ -270,10 +116,13 @@ async function cargarCatalogo() {
           'No fue posible consultar los beneficios. ' +
           error.message
       }
-    } else if (error instanceof ErrorContratoCatalogo) {
+    } else if (
+      error instanceof ErrorContratoCatalogo
+    ) {
       estado.value = 'error'
       mensajeError.value = error.message
     } else if (!obtenerSesion()) {
+      limpiarSesionLocal()
       estado.value = 'sin-sesion'
     } else {
       estado.value = 'error'
@@ -290,235 +139,42 @@ async function cargarCatalogo() {
 async function seleccionarBeneficio(
   beneficio: Beneficio
 ) {
-  if (
-    vista.value !== 'catalogo' ||
-    estado.value !== 'listo' ||
-    !beneficio.disponible
-  ) return
-
-  if (intentoActivo.value) {
-    mostrarResultadoPendiente()
-    return
-  }
-
-  const sesion = obtenerSesion()
-
-  if (!sesion) {
-    estado.value = 'sin-sesion'
-    return
-  }
-
-  if (sesion.usuario.rol !== 'PASAJERO') {
-    estado.value = 'sin-permiso'
-    return
-  }
-
-  beneficioSeleccionado.value = beneficio
-  await consultarSaldo()
-}
-
-async function consultarSaldo() {
-  const beneficio = beneficioSeleccionado.value
-
-  if (!beneficio) return
-
-  numeroSaldo++
-  const consultaActual = numeroSaldo
-
-  saldoPuntos.value = null
-  errorSaldo.value = ''
-  vista.value = 'consultando-saldo'
-
-  try {
-    const servicio = crearServicioFidelizacion(
-      solicitarConSesion
-    )
-
-    const resumen = await servicio.resumen()
-
-    if (
-      desmontado ||
-      consultaActual !== numeroSaldo
-    ) return
-
-    saldoPuntos.value = resumen.puntosDisponibles
-    vista.value = 'confirmacion'
-  } catch (error: unknown) {
-    if (
-      desmontado ||
-      consultaActual !== numeroSaldo
-    ) return
-
-    if (
-      error instanceof ErrorApi &&
-      error.status === 401
-    ) {
-      limpiarSesionLocal()
-      estado.value = 'sin-sesion'
-      vista.value = 'catalogo'
-      return
-    }
-
-    if (!obtenerSesion()) {
-      estado.value = 'sin-sesion'
-      vista.value = 'catalogo'
-      return
-    }
-
-    errorSaldo.value = mensajeFidelizacion(
-      error,
-      'No se pudo consultar tu saldo de puntos.'
-    )
-
-    vista.value = 'error-saldo'
-  }
-}
-
-async function ejecutarCanje() {
-  if (procesando.value) return
-
-  const sesion = obtenerSesion()
-
-  if (!sesion || sesion.usuario.rol !== 'PASAJERO') {
-    estado.value = 'sin-sesion'
-    vista.value = 'catalogo'
-    return
-  }
-
-  let intento = intentoActivo.value
+  await canje.seleccionarBeneficio(beneficio)
 
   if (
-    intento &&
-    intento.idUsuario !== sesion.usuario.idUsuario
+    vista.value === 'catalogo' &&
+    !obtenerSesion()
   ) {
-    mostrarResultadoPendiente()
-    return
-  }
-
-  if (!intento) {
-    const beneficio = beneficioSeleccionado.value
-
-    if (
-      !beneficio ||
-      !beneficio.disponible ||
-      saldoPuntos.value === null ||
-      saldoPuntos.value < beneficio.costoPuntos
-    ) return
-
-    intento = {
-      idUsuario: sesion.usuario.idUsuario,
-      idBeneficio: beneficio.idBeneficio,
-      nombreBeneficio: beneficio.nombre,
-      clave: generarClaveCanje()
-    }
-
-    if (!guardarIntento(intento)) {
-      errorSaldo.value =
-        'No se pudo guardar la clave de seguridad del canje. No se enviará la solicitud.'
-      vista.value = 'error-saldo'
-      return
-    }
-  }
-
-  procesando.value = true
-  vista.value = 'procesando'
-
-  mensajeResultado.value = null
-  codigoRechazo.value = null
-  respuestaCanje.value = null
-
-  try {
-    const resultado = await realizarCanje(
-      { idBeneficio: intento.idBeneficio },
-      intento.clave
-    )
-
-    limpiarIntento()
-
-    if (desmontado) return
-
-    respuestaCanje.value = resultado
-    estadoResultado.value = 'exito'
-  } catch (error: unknown) {
-    if (error instanceof ErrorApi) {
-      const rechazoDefinitivo = [
-        400, 401, 403, 404, 409, 422
-      ].includes(error.status)
-
-      if (rechazoDefinitivo) {
-        limpiarIntento()
-      }
-
-      if (desmontado) return
-
-      estadoResultado.value =
-        rechazoDefinitivo ? 'rechazado' : 'error'
-
-      mensajeResultado.value = error.message
-
-      if (
-        rechazoDefinitivo &&
-        esCodigoRechazo(error.code)
-      ) {
-        codigoRechazo.value = error.code
-      }
-
-      if (error.status === 401) {
-        limpiarSesionLocal()
-      }
-    } else {
-      if (desmontado) return
-
-      estadoResultado.value = 'error'
-      mensajeResultado.value =
-        'No fue posible confirmar el resultado del canje.'
-    }
-  } finally {
-    procesando.value = false
-
-    if (!desmontado) {
-      vista.value = 'resultado'
-    }
+    void cargarCatalogo()
   }
 }
 
-function reintentarCanje() {
-  if (!puedeReintentar.value) return
-  void ejecutarCanje()
+async function reintentarSaldo() {
+  await canje.consultarSaldo()
+
+  if (vista.value === 'catalogo') {
+    void cargarCatalogo()
+  }
 }
 
 function volverCatalogo() {
-  if (procesando.value) return
-
-  numeroSaldo++
-  beneficioSeleccionado.value = null
-  saldoPuntos.value = null
-  vista.value = 'catalogo'
-
+  canje.volverCatalogo()
   void cargarCatalogo()
 }
 
 onMounted(() => {
-  const guardado = recuperarIntento()
-  const sesion = obtenerSesion()
+  canje.inicializar()
 
-  if (guardado) {
-    intentoActivo.value = guardado
-
-    if (sesion) {
-      mostrarResultadoPendiente()
-      return
-    }
+  if (vista.value === 'catalogo') {
+    void cargarCatalogo()
   }
-
-  void cargarCatalogo()
 })
 
 onUnmounted(() => {
   desmontado = true
   numeroSolicitud++
-  numeroSaldo++
   controlador?.abort()
+  canje.desmontar()
 })
 </script>
 
@@ -563,7 +219,7 @@ onUnmounted(() => {
 
       <button
         type="button"
-        @click="consultarSaldo"
+        @click="reintentarSaldo"
       >
         Reintentar consulta
       </button>
@@ -585,7 +241,7 @@ onUnmounted(() => {
     :beneficio="beneficioSeleccionado"
     :saldo-puntos="saldoPuntos"
     :procesando="procesando"
-    @confirmar="ejecutarCanje"
+    @confirmar="canje.ejecutarCanje"
     @cancelar="volverCatalogo"
   />
 
@@ -615,14 +271,10 @@ onUnmounted(() => {
     :resultado="respuestaCanje"
     :codigo-rechazo="codigoRechazo"
     :mensaje="mensajeResultado"
-    :nombre-beneficio="
-      intentoActivo?.nombreBeneficio ||
-      beneficioSeleccionado?.nombre ||
-      null
-    "
+    :nombre-beneficio="nombreBeneficio"
     :puede-reintentar="puedeReintentar"
     @volver="volverCatalogo"
-    @reintentar="reintentarCanje"
+    @reintentar="canje.ejecutarCanje"
   />
 </template>
 
@@ -668,7 +320,7 @@ onUnmounted(() => {
   border-radius: 6px;
   background: #ffffff;
   color: #0062c9;
-  font-family: inherit;
+  font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
