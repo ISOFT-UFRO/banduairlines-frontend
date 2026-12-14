@@ -93,7 +93,7 @@ const emit = defineEmits<{
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  padding: 1.25rem 1.5rem 0.5rem;
+  padding: 1.25rem 2rem 0.75rem;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -104,7 +104,7 @@ const emit = defineEmits<{
 
 .tabla-reportes__titulo {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -130,28 +130,27 @@ const emit = defineEmits<{
 }
 
 .tabla-reportes__encabezado {
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: #f5f6f8;
 }
 
 .tabla-reportes__th {
-  padding: 0.9rem 1.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: 0.85rem 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: #1c1c1c;
   text-align: left;
 }
 
 .tabla-reportes__th--codigo {
-  width: 30%;
+  width: 38%;
 }
 
 .tabla-reportes__th--fecha {
-  width: 40%;
+  width: 37%;
 }
 
 .tabla-reportes__th--acciones {
-  width: 30%;
+  width: 25%;
   text-align: right;
 }
 
@@ -169,14 +168,14 @@ const emit = defineEmits<{
 }
 
 .tabla-reportes__celda {
-  padding: 0.85rem 1.5rem;
-  font-size: 0.875rem;
+  padding: 0.8rem 1.25rem;
+  font-size: 0.82rem;
   color: #1c1c1c;
   vertical-align: middle;
 }
 
 .tabla-reportes__celda--codigo {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .tabla-reportes__celda--fecha {
@@ -191,16 +190,16 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 1.25rem;
 }
 
 .boton-reporte {
-  min-width: 82px;
+  min-width: 86px;
   height: 34px;
   padding: 0 1rem;
   border-radius: 6px;
   font-family: inherit;
-  font-size: 0.825rem;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
