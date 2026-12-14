@@ -141,7 +141,7 @@ onMounted(() => {
                 <article class="metrica-card">
                   <span class="metrica-card__etiqueta">Ventas Concretadas</span>
                   <strong class="metrica-card__valor">
-                    {{ reporte.resumenEjecutivo.ventasConcretadas }} Operaciones Aéreas
+                    {{ reporte.resumenEjecutivo.ventasConcretadas }} Operaciones Aereas
                   </strong>
                 </article>
 
@@ -258,6 +258,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Anula el ancho fijo de la plantilla inicial de Vite en src/style.css */
+:global(#app) {
+  width: 100%;
+  border-inline: 0;
+}
+
 .pagina-ver-reporte {
   display: flex;
   flex-direction: column;
@@ -272,13 +278,12 @@ onMounted(() => {
 .ver-reporte {
   flex: 1 0 auto;
   width: 100%;
-  padding: 1.5rem 2.5rem 2.5rem;
+  padding: 1.35rem 3.25rem 2.25rem;
   box-sizing: border-box;
 }
 
 .ver-reporte__contenido {
   width: 100%;
-  max-width: 1440px;
   margin: 0 auto;
 }
 
@@ -289,15 +294,17 @@ onMounted(() => {
 .boton-volver {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  min-width: 170px;
   height: 36px;
-  padding: 0 1.2rem;
+  padding: 0 1.35rem;
   border: 0;
   border-radius: 6px;
   background: #005ce6;
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease;
@@ -341,7 +348,7 @@ onMounted(() => {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  padding: 1.5rem 2rem 2rem;
+  padding: 1.15rem 2.25rem 2rem;
   box-sizing: border-box;
 }
 
@@ -392,11 +399,15 @@ onMounted(() => {
   color: #1c1c1c;
   text-align: left;
   font-size: 0.76rem;
-  line-height: 1.5;
+  line-height: 1.65;
 }
 
 .reporte-parametros__linea {
   margin: 0;
+}
+
+.reporte-parametros__linea + .reporte-parametros__linea {
+  margin-top: 0.15rem;
 }
 
 .reporte-seccion {
@@ -417,18 +428,19 @@ onMounted(() => {
 .resumen-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.15rem;
+  max-width: 1120px;
 }
 
 .metrica-card {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 1.35rem 1.5rem;
-  border: 1px solid #eceef2;
+  gap: 0.5rem;
+  padding: 1.45rem 1.6rem;
+  border: 1px solid #f0f2f5;
   border-radius: 10px;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 }
 
 .metrica-card__etiqueta {
@@ -447,16 +459,16 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .desglose-card {
-  min-width: 260px;
-  padding: 1.15rem 1.35rem;
-  border: 1px solid #eceef2;
+  min-width: 265px;
+  padding: 1.25rem 1.45rem;
+  border: 1px solid #f0f2f5;
   border-radius: 10px;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
   box-sizing: border-box;
 }
 
