@@ -583,3 +583,5 @@
   .itinerario__seleccion { margin-inline: 10px; }
 }
 
+
+.pasajeros summary strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

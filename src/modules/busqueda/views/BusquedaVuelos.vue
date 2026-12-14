@@ -6,6 +6,8 @@ import ResultadosVuelos from '../components/ResultadosVuelos.vue'
 import SelectorPasajeros from '../components/SelectorPasajeros.vue'
 import { PASAJEROS_INICIALES } from '../constants/pasajeros'
 import { buscarAlternativas, listarAeropuertos } from '../services/vuelos'
+import type { PasajerosBusqueda } from '../types/pasajeros'
+import { errorPasajeros, resumenPasajeros, totalPasajeros } from '../utils/pasajeros'
 import type { Aeropuerto, AlternativaVuelo } from '../services/vuelos'
 import { diaDeViaje, fechaDeViaje, precioClp } from '../utils/formato'
 import './busqueda.css'
@@ -17,7 +19,7 @@ interface Busqueda {
   destino: Aeropuerto
   ida: string
   regreso: string | null
-  pasajeros: number
+  pasajeros: PasajerosBusqueda
   vuelosIda: AlternativaVuelo[]
   vuelosRegreso: AlternativaVuelo[]
 }
@@ -53,12 +55,11 @@ const destinoPorId = (id: number | '') => aeropuertos.value.find(aeropuerto => a
 const aeropuertoPorIata = (iata: string) => aeropuertos.value.find(a => a.codigoIata === iata)
 const aeropuertosDisponibles = computed(() => aeropuertos.value.length >= 2)
 const origenRecomendado = computed(() => aeropuertoPorIata('ZCO'))
-const totalPasajeros = computed(() => pasajeros.value.cantidadAdultos
-  + pasajeros.value.cantidadNinos + pasajeros.value.cantidadBebes)
-
-function etiquetaPasajeros(total: number) {
-  return total === 1 ? '1 pasajero' : total + ' pasajeros'
-}
+const etiquetaPasajeros = computed(() => resumenPasajeros(pasajeros.value).toUpperCase())
+const descripcionPasajeros = computed(() => {
+  const total = totalPasajeros(pasajeros.value)
+  return (total === 1 ? '1 pasajero' : total + ' pasajeros') + ': ' + resumenPasajeros(pasajeros.value)
+})
 
 function mensajeError(error: unknown) {
   if (error instanceof Error && !(error instanceof TypeError)) return error.message
@@ -158,13 +159,18 @@ async function buscar() {
     return
   }
 
+  const errorGrupo = errorPasajeros(pasajeros.value)
+  if (errorGrupo) {
+    errorBusqueda.value = errorGrupo
+    return
+  }
+
   limpiarResultados()
   const actual = new AbortController()
   consulta = actual
   buscando.value = true
 
   const grupo = { ...pasajeros.value }
-  const total = totalPasajeros.value
   try {
     const [vuelosIda, vuelosRegreso] = await Promise.all([
       buscarAlternativas({ origenId: origen.id, destinoId: destino.id, fecha: ida, pasajeros: grupo }, actual.signal),
@@ -176,7 +182,7 @@ async function buscar() {
       }, actual.signal) : Promise.resolve([]),
     ])
     if (actual.signal.aborted) return
-    busqueda.value = { origen, destino, ida, regreso, pasajeros: total, vuelosIda, vuelosRegreso }
+    busqueda.value = { origen, destino, ida, regreso, pasajeros: grupo, vuelosIda, vuelosRegreso }
     await nextTick()
     tituloResultados.value?.focus({ preventScroll: true })
     tituloResultados.value?.scrollIntoView({ block: 'start' })
@@ -295,7 +301,7 @@ onUnmounted(() => {
               <IconoBusqueda nombre="personas" />
               <span class="campo-vuelo__contenido">
                 <span class="campo-vuelo__etiqueta">Pasajeros</span>
-                <strong>{{ etiquetaPasajeros(totalPasajeros) }}</strong>
+                <strong :title="descripcionPasajeros">{{ etiquetaPasajeros }}</strong>
               </span>
               <IconoBusqueda nombre="chevron" class="campo-vuelo__chevron" />
             </summary>
@@ -331,7 +337,7 @@ onUnmounted(() => {
               {{ busqueda.origen.ciudad }} <span class="solo-lectores">a</span>
               <IconoBusqueda nombre="flecha" /> {{ busqueda.destino.ciudad }}
             </h2>
-            <p>{{ fechaDeViaje(busqueda.ida) }} · {{ etiquetaPasajeros(busqueda.pasajeros) }}</p>
+            <p>{{ fechaDeViaje(busqueda.ida) }} · {{ resumenPasajeros(busqueda.pasajeros) }}</p>
           </div>
           <div v-if="busqueda.regreso" class="selector-tramo" role="group" aria-label="Tramo del viaje">
             <button type="button" :aria-pressed="tramoActivo === 'ida'" @click="tramoActivo = 'ida'">Ida</button>
