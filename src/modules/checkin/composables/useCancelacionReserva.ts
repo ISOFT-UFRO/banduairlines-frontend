@@ -10,7 +10,6 @@ import type {
 import type { Reserva } from '../types/reserva'
 import {
   codigoCupon,
-  esCorreoValido,
   motivoNoCancelable,
   pasajerosConCheckin,
   pasajerosConCupon,
@@ -29,10 +28,8 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
   const errorReintentable = ref(true)
   const modalAbierto = ref(false)
   const procesando = ref(false)
-  const intentoEnviar = ref(false)
 
   const formulario = reactive({
-    correo: '',
     motivo: null as MotivoCancelacion | null,
     aceptaCondiciones: false,
     aceptaSinCupon: false,
@@ -43,16 +40,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
   const cantidadCupones = computed(() => conCupon.value.length)
   const hayPasajerosConCheckin = computed(() => conCheckin.value.length > 0)
 
-  const correoEnvio = computed(() =>
-    hayPasajerosConCheckin.value ? (reserva.value?.correoContacto ?? '') : formulario.correo.trim(),
-  )
-
-  const errorCorreo = computed(() => {
-    if (!intentoEnviar.value || cantidadCupones.value === 0 || hayPasajerosConCheckin.value) return ''
-    if (!formulario.correo.trim()) return 'Ingresa el correo donde enviaremos los cupones.'
-    if (!esCorreoValido(formulario.correo)) return 'Ingresa un correo válido, por ejemplo nombre@correo.cl.'
-    return ''
-  })
+  const correoEnvio = computed(() => reserva.value?.correoContacto ?? '')
 
   const codigoEjemplo = computed(() => (reserva.value ? codigoCupon(reserva.value.pnr, 0) : ''))
   const vencimientoEjemplo = computed(() => sumarMeses(ahora.value, MESES_VIGENCIA_CUPON))
@@ -78,7 +66,6 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     try {
       const datos = await servicio.obtenerReserva(pnr.value)
       reserva.value = datos
-      formulario.correo = datos.correoContacto
       const motivo = motivoNoCancelable(datos)
       if (motivo) {
         mostrarError(motivo, false)
@@ -91,10 +78,8 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
   }
 
   function abrirConfirmacion() {
-    intentoEnviar.value = true
     if (!dentroDelPlazo()) return irAFueraDePlazo()
     if (hayPasajerosConCheckin.value ? !formulario.aceptaSinCupon : !formulario.aceptaCondiciones) return
-    if (errorCorreo.value) return
     modalAbierto.value = true
   }
 
@@ -111,7 +96,6 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     try {
       resultado.value = await servicio.cancelarReserva({
         pnr: reserva.value.pnr,
-        correoEnvio: correoEnvio.value,
         motivo: formulario.motivo,
       })
       reserva.value = { ...reserva.value, estado: 'CANCELADA' }
@@ -156,7 +140,6 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     cantidadCupones,
     hayPasajerosConCheckin,
     correoEnvio,
-    errorCorreo,
     codigoEjemplo,
     vencimientoEjemplo,
     cargar,

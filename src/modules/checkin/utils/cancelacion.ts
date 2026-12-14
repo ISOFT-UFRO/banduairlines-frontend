@@ -25,6 +25,17 @@ export function pasajerosConCupon(reserva: Reserva): PasajeroReserva[] {
   return reserva.pasajeros.filter((pasajero) => !pasajero.checkinRealizado)
 }
 
+export function motivoNoCancelable(reserva: Pick<Reserva, 'pnr' | 'estado'>): string | null {
+  switch (reserva.estado) {
+    case 'CONFIRMADA':
+      return null
+    case 'PENDIENTE_PAGO':
+      return `La reserva ${reserva.pnr} todavía no está pagada, así que no se puede cancelar desde aquí. Si no completas el pago, se anulará automáticamente.`
+    case 'CANCELADA':
+      return `La reserva ${reserva.pnr} ya está cancelada.`
+  }
+}
+
 export function primerTramo(reserva: Reserva): TramoReserva {
   const [primero, ...resto] = reserva.tramos
   if (!primero) throw new Error(`La reserva ${reserva.pnr} no tiene tramos`)

@@ -8,7 +8,6 @@ export type MotivoCancelacion =
 
 export interface SolicitudCancelacion {
   pnr: string
-  correoEnvio: string
   motivo: MotivoCancelacion | null
 }
 
@@ -25,6 +24,7 @@ export interface ResultadoCancelacion {
   pnr: string
   estado: 'CANCELADA'
   canceladaEn: string
+  /** Correo de contacto de la reserva: los cupones siempre se envían ahí. */
   correoEnvio: string
   cupones: CuponReembolso[]
 }

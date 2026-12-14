@@ -143,7 +143,7 @@ export function crearCancelacionServiceMock(
         pnr: reserva.pnr,
         estado: 'CANCELADA',
         canceladaEn: emitidoEn,
-        correoEnvio: solicitud.correoEnvio,
+        correoEnvio: reserva.correoContacto,
         cupones,
       }
     },
