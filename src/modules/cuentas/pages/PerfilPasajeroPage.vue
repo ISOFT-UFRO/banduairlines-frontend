@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
 import { actualizarDatosSesion, limpiarSesionLocal } from '../services/inicioSesionService'
+import { ErrorApi } from '../services/httpClient'
 import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida, solicitudPerfilKey, type SolicitudAutenticada,
   type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../services/perfilService'
 
@@ -28,9 +29,43 @@ const carga = estado()
 const estadoDatos = estado()
 const estadoCorreo = estado()
 const estadoClave = estado()
+const erroresDatos = reactive({ nombres: '', apellidos: '', documento: '' })
+const erroresCorreo = reactive({ nuevo: '', codigo: '' })
+const erroresClave = reactive({ actual: '', nueva: '', confirmacion: '' })
 const avisoPerfil = shallowRef('')
 const sesionVencida = shallowRef(false)
 const niveles: Record<string, string> = { BASICO: 'Básico', PLATA: 'Plata', ORO: 'Oro' }
+
+type ErroresCampos = Record<string, string>
+
+function limpiarErroresCampos(errores: ErroresCampos, estadoActual: Estado) {
+  for (const campo of Object.keys(errores)) errores[campo] = ''
+  estadoActual.error = ''
+}
+
+function editarCampo(errores: ErroresCampos, campo: string, estadoActual: Estado) {
+  errores[campo] = ''
+  estadoActual.error = ''
+}
+
+function normalizarCampo(campo: string) {
+  return campo.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+function asociarErroresCampos(error: unknown, estadoActual: Estado, errores: ErroresCampos, campos: Record<string, string>) {
+  if (!(error instanceof ErrorApi) || !error.details?.length) return false
+  const generales: string[] = []
+  let asociado = false
+  for (const detalle of error.details) {
+    const campo = campos[normalizarCampo(detalle.campo)]
+    const mensaje = detalle.mensaje.trim()
+    if (campo && mensaje) { errores[campo] = mensaje; asociado = true }
+    else if (mensaje) generales.push(mensaje)
+  }
+  if (!asociado) return false
+  estadoActual.error = [...new Set(generales)].join(' ')
+  return true
+}
 
 function manejarSesionVencida(error: unknown): boolean {
   if (!sesionPerfilVencida(error)) return false
@@ -51,16 +86,16 @@ function abrir(vista: 'datos' | 'correo' | 'clave') {
     datos.apellidos = perfil.value.apellidos
     datos.tipo = ''
     datos.numero = ''
-    estadoDatos.error = ''
+    limpiarErroresCampos(erroresDatos, estadoDatos)
   }
   if (vista === 'correo' && !correo.pendiente) {
     correo.nuevo = ''
     correo.codigo = ''
-    estadoCorreo.error = ''
+    limpiarErroresCampos(erroresCorreo, estadoCorreo)
   }
   if (vista === 'clave') {
     clave.actual = clave.nueva = clave.confirmacion = ''
-    estadoClave.error = ''
+    limpiarErroresCampos(erroresClave, estadoClave)
   }
   pantalla.value = vista
   void nextTick(() => tituloVista.value?.focus())
@@ -78,14 +113,14 @@ function informar(estado: Estado, mensaje: string) {
   estado.error = mensaje
 }
 
-async function ejecutar(estado: Estado, accion: () => Promise<void>, respaldo: string) {
+async function ejecutar(estado: Estado, accion: () => Promise<void>, respaldo: string, asignarErrores?: (error: unknown) => boolean) {
   if (estado.ocupado) return
   estado.ocupado = true
   estado.error = ''
   estado.exito = ''
   try { await accion() }
   catch (error) {
-    if (!manejarSesionVencida(error)) informar(estado, mensajePerfil(error, respaldo))
+    if (!manejarSesionVencida(error) && !asignarErrores?.(error)) informar(estado, mensajePerfil(error, respaldo))
   }
   finally { estado.ocupado = false }
 }
@@ -103,19 +138,27 @@ onMounted(cargar)
 
 async function guardarDatos() {
   if (!api || !perfil.value || estadoDatos.ocupado) return
+  limpiarErroresCampos(erroresDatos, estadoDatos)
   const nombres = datos.nombres.normalize('NFC').trim()
   const apellidos = datos.apellidos.normalize('NFC').trim()
   const numeroDocumento = datos.numero.trim()
   const tipoDocumento = datos.tipo
-  const nombreValido = /^\p{L}[\p{L}\p{M} ]*$/u
-  if (![nombres, apellidos].every((v) => v.length <= 80 && nombreValido.test(v))) {
-    return informar(estadoDatos, 'Escribe nombres y apellidos válidos, de hasta 80 caracteres.')
+  const nombreValido = (valor: string) => valor.length <= 80 && /^\p{L}[\p{L}\p{M} ]*$/u.test(valor)
+  if (!nombreValido(nombres)) {
+    erroresDatos.nombres = 'Escribe nombres válidos, con letras y espacios, hasta 80 caracteres.'
+    return
+  }
+  if (!nombreValido(apellidos)) {
+    erroresDatos.apellidos = 'Escribe apellidos válidos, con letras y espacios, hasta 80 caracteres.'
+    return
   }
   if (Boolean(tipoDocumento) !== Boolean(numeroDocumento)) {
-    return informar(estadoDatos, 'Completa el tipo y el número del documento, o deja ambos vacíos.')
+    erroresDatos.documento = 'Completa el tipo y el número del documento, o deja ambos vacíos.'
+    return
   }
   if (numeroDocumento && (numeroDocumento.length > 30 || !/^[\p{L}\p{N}.-]+$/u.test(numeroDocumento))) {
-    return informar(estadoDatos, 'El número admite hasta 30 letras, números, puntos o guiones.')
+    erroresDatos.documento = 'El número admite hasta 30 letras, números, puntos o guiones.'
+    return
   }
   const cambios = {
     ...(nombres !== perfil.value.nombres ? { nombres } : {}),
@@ -132,30 +175,45 @@ async function guardarDatos() {
     datos.numero = ''
     if (perfil.value) emit('perfilActualizado', perfil.value)
     volver('Tus datos se actualizaron correctamente.')
-  }, 'No se pudieron guardar los datos.')
+  }, 'No se pudieron guardar los datos.', error => asociarErroresCampos(error, estadoDatos, erroresDatos, {
+    nombres: 'nombres', apellidos: 'apellidos', tipodocumento: 'documento', numerodocumento: 'documento',
+  }))
 }
 
 async function enviarCodigo() {
   if (!api || !perfil.value || estadoCorreo.ocupado) return
+  limpiarErroresCampos(erroresCorreo, estadoCorreo)
   const nuevoCorreo = correo.nuevo.trim()
   if (nuevoCorreo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevoCorreo)) {
-    return informar(estadoCorreo, 'Escribe un correo válido de hasta 150 caracteres.')
+    erroresCorreo.nuevo = 'Escribe un correo válido de hasta 150 caracteres.'
+    return
   }
   if (nuevoCorreo.toLowerCase() === perfil.value.correo.toLowerCase()) {
-    return informar(estadoCorreo, 'El correo nuevo debe ser distinto del actual.')
+    erroresCorreo.nuevo = 'El correo nuevo debe ser distinto del actual.'
+    return
   }
   await ejecutar(estadoCorreo, async () => {
     correo.pendiente = await api.solicitarCorreo(nuevoCorreo)
     correo.codigo = ''
     estadoCorreo.exito = 'Código enviado. Tu correo actual no ha cambiado.'
-  }, 'No se pudo solicitar el código.')
+  }, 'No se pudo solicitar el código.', error => {
+    if (error instanceof ErrorApi && error.code === 'CORREO_YA_REGISTRADO') {
+      erroresCorreo.nuevo = 'Ese correo ya está registrado.'
+      return true
+    }
+    return asociarErroresCampos(error, estadoCorreo, erroresCorreo, { nuevocorreo: 'nuevo', correo: 'nuevo' })
+  })
 }
 
 async function resolverCorreo(confirmar: boolean) {
   if (!api || !correo.pendiente || estadoCorreo.ocupado) return
+  limpiarErroresCampos(erroresCorreo, estadoCorreo)
   const { idSolicitud } = correo.pendiente
   const codigo = correo.codigo.trim()
-  if (confirmar && !/^\d{6}$/.test(codigo)) return informar(estadoCorreo, 'Escribe el código de seis dígitos.')
+  if (confirmar && !/^\d{6}$/.test(codigo)) {
+    erroresCorreo.codigo = 'Escribe el código de seis dígitos.'
+    return
+  }
   await ejecutar(estadoCorreo, async () => {
     if (confirmar) {
       const usuario = await api.confirmarCorreo(idSolicitud, codigo)
@@ -172,21 +230,43 @@ async function resolverCorreo(confirmar: boolean) {
     correo.nuevo = ''
     correo.codigo = ''
     correo.pendiente = null
-  }, confirmar ? 'No se pudo confirmar el correo.' : 'No se pudo cancelar la solicitud.')
+  }, confirmar ? 'No se pudo confirmar el correo.' : 'No se pudo cancelar la solicitud.', error => {
+    if (error instanceof ErrorApi && error.code === 'CODIGO_INCORRECTO') {
+      erroresCorreo.codigo = 'El código no coincide. Revísalo e inténtalo de nuevo.'
+      return true
+    }
+    return asociarErroresCampos(error, estadoCorreo, erroresCorreo, { codigo: 'codigo' })
+  })
 }
 
 async function guardarClave() {
   if (!api || estadoClave.ocupado) return
-  if (!clave.actual.trim()) return informar(estadoClave, 'Ingresa tu contraseña actual.')
-  if (clave.nueva.length < 8 || clave.nueva.length > 32 || !/^[\p{L}\p{N}.-]+$/u.test(clave.nueva)) {
-    return informar(estadoClave, 'Usa de 8 a 32 caracteres: letras, números, puntos o guiones.')
+  limpiarErroresCampos(erroresClave, estadoClave)
+  if (!clave.actual.trim()) {
+    erroresClave.actual = 'Ingresa tu contraseña actual.'
+    return
   }
-  if (clave.nueva !== clave.confirmacion) return informar(estadoClave, 'Las contraseñas nuevas no coinciden.')
+  if (clave.nueva.length < 8 || clave.nueva.length > 32 || !/^[\p{L}\p{N}.-]+$/u.test(clave.nueva)) {
+    erroresClave.nueva = 'Usa de 8 a 32 caracteres: letras, números, puntos o guiones.'
+    return
+  }
+  if (clave.nueva !== clave.confirmacion) {
+    erroresClave.confirmacion = 'Las contraseñas nuevas no coinciden.'
+    return
+  }
   await ejecutar(estadoClave, async () => {
     await api.cambiarClave({ contrasenaActual: clave.actual, nuevaContrasena: clave.nueva, confirmacionContrasena: clave.confirmacion })
     clave.actual = clave.nueva = clave.confirmacion = ''
     volver('Contraseña actualizada.')
-  }, 'No se pudo cambiar la contraseña.')
+  }, 'No se pudo cambiar la contraseña.', error => {
+    if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
+      erroresClave.actual = 'La contraseña actual no coincide.'
+      return true
+    }
+    return asociarErroresCampos(error, estadoClave, erroresClave, {
+      contrasenaactual: 'actual', nuevacontrasena: 'nueva', confirmacioncontrasena: 'confirmacion',
+    })
+  })
 }
 
 function fecha(iso: string) {
@@ -242,14 +322,25 @@ function fecha(iso: string) {
             <p>Actualiza los nombres y apellidos de tu cuenta.</p>
             <form novalidate :aria-busy="estadoDatos.ocupado" @submit.prevent="guardarDatos">
               <fieldset :disabled="estadoDatos.ocupado">
-                <label>Nombres<input v-model="datos.nombres" name="nombres" maxlength="80" autocomplete="given-name" required /></label>
-                <label>Apellidos<input v-model="datos.apellidos" name="apellidos" maxlength="80" autocomplete="family-name" required /></label>
+                <label for="perfil-nombres">Nombres
+                  <input id="perfil-nombres" v-model="datos.nombres" name="nombres" maxlength="80" autocomplete="given-name" required :aria-invalid="!!erroresDatos.nombres" :aria-describedby="erroresDatos.nombres ? id + '-error-nombres' : undefined" @input="editarCampo(erroresDatos, 'nombres', estadoDatos)" />
+                  <small v-if="erroresDatos.nombres" :id="id + '-error-nombres'" class="error-campo" role="alert">{{ erroresDatos.nombres }}</small>
+                </label>
+                <label for="perfil-apellidos">Apellidos
+                  <input id="perfil-apellidos" v-model="datos.apellidos" name="apellidos" maxlength="80" autocomplete="family-name" required :aria-invalid="!!erroresDatos.apellidos" :aria-describedby="erroresDatos.apellidos ? id + '-error-apellidos' : undefined" @input="editarCampo(erroresDatos, 'apellidos', estadoDatos)" />
+                  <small v-if="erroresDatos.apellidos" :id="id + '-error-apellidos'" class="error-campo" role="alert">{{ erroresDatos.apellidos }}</small>
+                </label>
                 <p class="ayuda">Usa solo letras y espacios.</p>
                 <details>
                   <summary>Actualizar documento (opcional)</summary>
                   <p class="ayuda">Completa el tipo y el número juntos para guardar el documento.</p>
-                  <label>Tipo de documento<select v-model="datos.tipo" name="tipoDocumento"><option value="">Seleccionar</option><option value="RUT">RUT</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro</option></select></label>
-                  <label>Número de documento<input v-model="datos.numero" name="numeroDocumento" maxlength="30" /></label>
+                  <label for="perfil-tipo-documento">Tipo de documento
+                    <select id="perfil-tipo-documento" v-model="datos.tipo" name="tipoDocumento" :aria-invalid="!!erroresDatos.documento" :aria-describedby="erroresDatos.documento ? id + '-error-documento' : undefined" @change="editarCampo(erroresDatos, 'documento', estadoDatos)"><option value="">Seleccionar</option><option value="RUT">RUT</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro</option></select>
+                  </label>
+                  <label for="perfil-numero-documento">Número de documento
+                    <input id="perfil-numero-documento" v-model="datos.numero" name="numeroDocumento" maxlength="30" :aria-invalid="!!erroresDatos.documento" :aria-describedby="erroresDatos.documento ? id + '-error-documento' : undefined" @input="editarCampo(erroresDatos, 'documento', estadoDatos)" />
+                    <small v-if="erroresDatos.documento" :id="id + '-error-documento'" class="error-campo" role="alert">{{ erroresDatos.documento }}</small>
+                  </label>
                 </details>
                 <p v-if="estadoDatos.error" role="alert">{{ estadoDatos.error }}</p>
                 <button type="submit">{{ estadoDatos.ocupado ? 'Guardando…' : 'Guardar cambios' }}</button>
@@ -262,7 +353,10 @@ function fecha(iso: string) {
             <form v-if="!correo.pendiente" novalidate :aria-busy="estadoCorreo.ocupado" @submit.prevent="enviarCodigo">
               <fieldset :disabled="estadoCorreo.ocupado">
                 <p>Correo actual: {{ perfil.correo }}</p>
-                <label>Nuevo correo electrónico<input v-model="correo.nuevo" name="nuevoCorreo" type="email" maxlength="150" required /></label>
+                <label for="perfil-nuevo-correo">Nuevo correo electrónico
+                  <input id="perfil-nuevo-correo" v-model="correo.nuevo" name="nuevoCorreo" type="email" maxlength="150" required :aria-invalid="!!erroresCorreo.nuevo" :aria-describedby="erroresCorreo.nuevo ? id + '-error-correo' : undefined" @input="editarCampo(erroresCorreo, 'nuevo', estadoCorreo)" />
+                  <small v-if="erroresCorreo.nuevo" :id="id + '-error-correo'" class="error-campo" role="alert">{{ erroresCorreo.nuevo }}</small>
+                </label>
                 <p class="ayuda">Tu correo actual se mantiene hasta confirmar el código.</p>
                 <p v-if="estadoCorreo.error" role="alert">{{ estadoCorreo.error }}</p>
                 <button type="submit">{{ estadoCorreo.ocupado ? 'Enviando…' : 'Enviar código' }}</button>
@@ -272,7 +366,10 @@ function fecha(iso: string) {
             <form v-else novalidate :aria-busy="estadoCorreo.ocupado" @submit.prevent="resolverCorreo(true)">
               <fieldset :disabled="estadoCorreo.ocupado">
                 <p>Enviamos un código a {{ correo.pendiente.correoEnmascarado }}.</p>
-                <label>Código de verificación<input v-model="correo.codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required /></label>
+                <label for="perfil-codigo">Código de verificación
+                  <input id="perfil-codigo" v-model="correo.codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required :aria-invalid="!!erroresCorreo.codigo" :aria-describedby="erroresCorreo.codigo ? id + '-error-codigo' : undefined" @input="editarCampo(erroresCorreo, 'codigo', estadoCorreo)" />
+                  <small v-if="erroresCorreo.codigo" :id="id + '-error-codigo'" class="error-campo" role="alert">{{ erroresCorreo.codigo }}</small>
+                </label>
                 <p class="ayuda">Si cancelas, se conserva tu correo actual y el código queda invalidado.</p>
                 <p v-if="fecha(correo.pendiente.fechaExpiracion)" class="ayuda">Vence: {{ fecha(correo.pendiente.fechaExpiracion) }}.</p>
                 <p v-if="estadoCorreo.error" role="alert">{{ estadoCorreo.error }}</p>
@@ -288,9 +385,18 @@ function fecha(iso: string) {
             <p>Confirma tu contraseña actual para guardar una nueva.</p>
             <form novalidate :aria-busy="estadoClave.ocupado" @submit.prevent="guardarClave">
               <fieldset :disabled="estadoClave.ocupado">
-                <label>Contraseña actual<input v-model="clave.actual" name="contrasenaActual" type="password" autocomplete="current-password" required /></label>
-                <label>Nueva contraseña<input v-model="clave.nueva" name="nuevaContrasena" type="password" autocomplete="new-password" maxlength="32" required /></label>
-                <label>Confirmar nueva contraseña<input v-model="clave.confirmacion" name="confirmacionContrasena" type="password" autocomplete="new-password" maxlength="32" required /></label>
+                <label for="perfil-contrasena-actual">Contraseña actual
+                  <input id="perfil-contrasena-actual" v-model="clave.actual" name="contrasenaActual" type="password" autocomplete="current-password" required :aria-invalid="!!erroresClave.actual" :aria-describedby="erroresClave.actual ? id + '-error-contrasena-actual' : undefined" @input="editarCampo(erroresClave, 'actual', estadoClave)" />
+                  <small v-if="erroresClave.actual" :id="id + '-error-contrasena-actual'" class="error-campo" role="alert">{{ erroresClave.actual }}</small>
+                </label>
+                <label for="perfil-nueva-contrasena">Nueva contraseña
+                  <input id="perfil-nueva-contrasena" v-model="clave.nueva" name="nuevaContrasena" type="password" autocomplete="new-password" maxlength="32" required :aria-invalid="!!erroresClave.nueva" :aria-describedby="erroresClave.nueva ? id + '-error-nueva-contrasena' : undefined" @input="editarCampo(erroresClave, 'nueva', estadoClave)" />
+                  <small v-if="erroresClave.nueva" :id="id + '-error-nueva-contrasena'" class="error-campo" role="alert">{{ erroresClave.nueva }}</small>
+                </label>
+                <label for="perfil-confirmar-contrasena">Confirmar nueva contraseña
+                  <input id="perfil-confirmar-contrasena" v-model="clave.confirmacion" name="confirmacionContrasena" type="password" autocomplete="new-password" maxlength="32" required :aria-invalid="!!erroresClave.confirmacion" :aria-describedby="erroresClave.confirmacion ? id + '-error-confirmacion' : undefined" @input="editarCampo(erroresClave, 'confirmacion', estadoClave)" />
+                  <small v-if="erroresClave.confirmacion" :id="id + '-error-confirmacion'" class="error-campo" role="alert">{{ erroresClave.confirmacion }}</small>
+                </label>
                 <p class="ayuda">Usa entre 8 y 32 caracteres: letras, números, puntos o guiones.</p>
                 <p v-if="estadoClave.error" role="alert">{{ estadoClave.error }}</p>
                 <button type="submit">{{ estadoClave.ocupado ? 'Guardando…' : 'Guardar contraseña' }}</button>
@@ -322,7 +428,7 @@ h2 { font-size: 22px; line-height: 1.25; }
 .baja p { font-size: .9rem; }
 dt { font-weight: 600; font-size: .9rem; }
 dd { margin: 4px 0 10px; overflow-wrap: anywhere; }
-button { min-height: 40px; padding: 7px 14px; font: inherit; font-size: .94rem; border: 1px solid #80a6d8; border-radius: 8px; color: #00428e; background: white; cursor: pointer; justify-self: start; }
+button { min-height: 44px; padding: 7px 14px; font: inherit; font-size: .94rem; border: 1px solid #80a6d8; border-radius: 8px; color: #00428e; background: white; cursor: pointer; justify-self: start; }
 button.primario, button[type='submit'] { color: white; background: var(--azul); border-color: var(--azul); }
 button.peligro { color: #9d1d2f; border-color: #c5808b; }
 button.texto-boton { border: 0; text-decoration: underline; }
@@ -334,6 +440,7 @@ fieldset { display: grid; min-width: 0; gap: 11px; margin: 0; padding: 0; border
 .editor button { width: 100%; }
 button:disabled, fieldset:disabled { opacity: .75; cursor: wait; }
 label { display: grid; gap: 3px; font-weight: 600; font-size: .92rem; }
+.error-campo { color: #9d1d2f; font-size: .84rem; font-weight: 500; }
 input, select { box-sizing: border-box; min-height: 42px; width: 100%; padding: 6px 8px; font: inherit; color: #151515; border: 0; border-bottom: 1px solid #bbc6d3; background: white; }
 .ayuda, details { font-size: .88rem; color: #475569; }
 details[open] label { margin-top: 8px; }
