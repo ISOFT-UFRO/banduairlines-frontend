@@ -55,7 +55,11 @@ const destinoPorId = (id: number | '') => aeropuertos.value.find(aeropuerto => a
 const aeropuertoPorIata = (iata: string) => aeropuertos.value.find(a => a.codigoIata === iata)
 const aeropuertosDisponibles = computed(() => aeropuertos.value.length >= 2)
 const origenRecomendado = computed(() => aeropuertoPorIata('ZCO'))
-const etiquetaPasajeros = computed(() => resumenPasajeros(pasajeros.value).toUpperCase())
+const etiquetaPasajeros = computed(() => {
+  const tipos = [pasajeros.value.cantidadAdultos, pasajeros.value.cantidadNinos, pasajeros.value.cantidadBebes]
+  if (tipos.filter(cantidad => cantidad > 0).length === 1) return resumenPasajeros(pasajeros.value).toUpperCase()
+  return totalPasajeros(pasajeros.value) + ' PASAJEROS'
+})
 const descripcionPasajeros = computed(() => {
   const total = totalPasajeros(pasajeros.value)
   return (total === 1 ? '1 pasajero' : total + ' pasajeros') + ': ' + resumenPasajeros(pasajeros.value)
