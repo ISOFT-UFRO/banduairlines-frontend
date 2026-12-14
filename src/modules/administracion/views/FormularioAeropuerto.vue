@@ -7,7 +7,7 @@ import EncabezadoPagina from '../components/EncabezadoPagina.vue'
 import DialogoCambiosSinGuardar from '../components/DialogoCambiosSinGuardar.vue'
 import { sesionAdministracion, mensajeError } from '../services/api'
 import { crearAeropuerto, type DatosAeropuerto } from '../services/aeropuertos'
-import line from '../assets/campo-aeropuerto.svg'
+import line from '../assets/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()

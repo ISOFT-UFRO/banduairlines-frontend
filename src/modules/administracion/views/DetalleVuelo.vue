@@ -10,9 +10,7 @@ import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
 import { contarAsientosPorCabina, listarAsientos } from '../services/aeronaves'
 import { clasesCabina, consultaVuelo, listarTarifas, buscarVuelos, validarId } from '../services/tarifas'
 import { consultaCriterios, fechaVuelo, estadoVuelo, obtenerDisponibilidad, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda } from '../services/vuelos'
-import line1 from '../assets/campo-detalle-vuelo-1.svg'
-import line2 from '../assets/campo-detalle-vuelo-2.svg'
-import line3 from '../assets/campo-detalle-vuelo-3.svg'
+import line3 from '../assets/campo-tarifa.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
@@ -67,9 +65,9 @@ function refresh() {
   <section class="admin-card admin-route-form">
     <h2>Datos del vuelo</h2>
     <div class="admin-form-grid">
-      <CampoAdministracion label="Código" :line-asset="line1"><input readonly :value="code ?? '—'"></CampoAdministracion>
-      <CampoAdministracion label="Ruta" :line-asset="line2"><input readonly :value="flight ? flight.origin + ' → ' + flight.destination : '—'"></CampoAdministracion>
-      <CampoAdministracion label="Avión" :line-asset="line1"><input readonly :value="flight?.registration ?? '—'"></CampoAdministracion>
+      <CampoAdministracion label="Código"><input readonly :value="code ?? '—'"></CampoAdministracion>
+      <CampoAdministracion label="Ruta"><input readonly :value="flight ? flight.origin + ' → ' + flight.destination : '—'"></CampoAdministracion>
+      <CampoAdministracion label="Avión"><input readonly :value="flight?.registration ?? '—'"></CampoAdministracion>
     </div>
     <div class="admin-form-grid admin-grid-four">
       <CampoAdministracion label="Salida" :line-asset="line3"><input readonly :value="fechaVuelo(flight?.departure)"></CampoAdministracion>

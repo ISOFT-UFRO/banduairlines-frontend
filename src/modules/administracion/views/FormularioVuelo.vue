@@ -14,7 +14,6 @@ import { listarRutasActivas, codigoRuta } from '../services/rutas'
 import { clasesCabina, validarId } from '../services/tarifas'
 import { borradorVuelo, estadoVuelo, vuelosProgramados, recordarVueloProgramado, guardarVuelo, type BorradorVuelo } from '../services/vuelos'
 import line1 from '../assets/campo-programacion-1.svg'
-import line2 from '../assets/campo-programacion-2.svg'
 import line3 from '../assets/campo-programacion-3.svg'
 import line4 from '../assets/campo-programacion-4.svg'
 
@@ -118,7 +117,7 @@ async function submit() {
       <CampoAdministracion label="Código de vuelo *" :line-asset="line1">
         <input v-model="draft.code" maxlength="10" placeholder="Ej. BA123" :disabled="blocked" required>
       </CampoAdministracion>
-      <CampoAdministracion label="Ruta *" arrow :line-asset="line2">
+      <CampoAdministracion label="Ruta *" arrow :line-asset="line1">
         <select v-model="draft.route" :class="{ placeholder: !draft.route }" :disabled="blocked || !routes" required>
           <option value="" disabled>Seleccionar ruta</option>
           <option v-for="item in routes" :key="item.id" :value="item.id">{{ codigoRuta(item) }}</option>

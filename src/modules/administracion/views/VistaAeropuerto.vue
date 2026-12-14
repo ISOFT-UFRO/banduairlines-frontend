@@ -8,7 +8,7 @@ import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
 import { sesionAdministracion } from '../services/api'
 import { listarAeropuertos } from '../services/rutas'
 import { validarId } from '../services/tarifas'
-import line from '../assets/campo-aeropuerto.svg'
+import line from '../assets/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

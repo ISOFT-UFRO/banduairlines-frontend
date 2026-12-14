@@ -9,8 +9,6 @@ import { sesionAdministracion } from '../services/api'
 import { claveViaje } from '../services/viajes'
 import { consultaCriterios, fechaVuelo, interpretarCriterios } from '../services/vuelos'
 import line1 from '../assets/campo-viaje-1.svg'
-import line2 from '../assets/campo-viaje-2.svg'
-import line3 from '../assets/campo-viaje-3.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
@@ -38,18 +36,18 @@ const connection = computed(() => trip.value?.tramos[1])
         <p>{{ connection ? 'Primer vuelo del itinerario.' : 'Vuelo directo.' }}</p>
       </div>
       <div class="admin-form-grid">
-        <CampoAdministracion label="Vuelo" :line-asset="line2"><input readonly :value="firstLeg.codigoVuelo"></CampoAdministracion>
-        <CampoAdministracion label="Ruta" :line-asset="line3"><input readonly :value="firstLeg.origenCodigoIata + ' → ' + firstLeg.destinoCodigoIata"></CampoAdministracion>
-        <CampoAdministracion label="Horario de salida" :line-asset="line2"><input readonly :value="fechaVuelo(firstLeg.salidaProgramada)"></CampoAdministracion>
+        <CampoAdministracion label="Vuelo"><input readonly :value="firstLeg.codigoVuelo"></CampoAdministracion>
+        <CampoAdministracion label="Ruta"><input readonly :value="firstLeg.origenCodigoIata + ' → ' + firstLeg.destinoCodigoIata"></CampoAdministracion>
+        <CampoAdministracion label="Horario de salida"><input readonly :value="fechaVuelo(firstLeg.salidaProgramada)"></CampoAdministracion>
       </div>
       <div class="admin-consultation-intro">
         <h2>Tramo 2 · conexión</h2>
         <p>{{ connection ? 'Segundo vuelo del itinerario.' : 'Este itinerario no tiene conexión.' }}</p>
       </div>
       <div v-if="connection" class="admin-form-grid">
-        <CampoAdministracion label="Vuelo de conexión" :line-asset="line2"><input readonly :value="connection.codigoVuelo"></CampoAdministracion>
-        <CampoAdministracion label="Aeropuerto de conexión" :line-asset="line3"><input readonly :value="trip.aeropuertoEscalaIata ?? '—'"></CampoAdministracion>
-        <CampoAdministracion label="Tiempo de conexión" :line-asset="line2"><input readonly :value="trip.tiempoEscalaMinutos !== null ? trip.tiempoEscalaMinutos + ' min' : '—'"></CampoAdministracion>
+        <CampoAdministracion label="Vuelo de conexión"><input readonly :value="connection.codigoVuelo"></CampoAdministracion>
+        <CampoAdministracion label="Aeropuerto de conexión"><input readonly :value="trip.aeropuertoEscalaIata ?? '—'"></CampoAdministracion>
+        <CampoAdministracion label="Tiempo de conexión"><input readonly :value="trip.tiempoEscalaMinutos !== null ? trip.tiempoEscalaMinutos + ' min' : '—'"></CampoAdministracion>
       </div>
     </template>
     <template v-else>
