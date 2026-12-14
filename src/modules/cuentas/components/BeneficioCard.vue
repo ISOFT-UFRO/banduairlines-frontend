@@ -33,9 +33,9 @@ const nombreNivel = computed(() => {
 // La API no entrega una cantidad de unidades ni distingue un beneficio
 // deshabilitado de uno que agotó su stock.
 const estadoDisponibilidad = computed(() =>
-  props.beneficio.motivoBloqueo === 'BENEFICIO_AGOTADO'
-    ? 'No disponible'
-    : 'Disponible'
+  props.beneficio.disponible
+    ? 'Disponible'
+    : 'No disponible'
 )
 
 // Traducción de los motivos que puede entregar la API
@@ -89,7 +89,7 @@ const mensajeBloqueo = computed(() => {
           <span>Disponibilidad</span>
 
           <strong
-            :class="beneficio.motivoBloqueo === 'BENEFICIO_AGOTADO' ? 'no-disponible' : 'disponible'"
+            :class="beneficio.disponible ? 'disponible' : 'no-disponible'"
           >
             {{ estadoDisponibilidad }}
           </strong>
