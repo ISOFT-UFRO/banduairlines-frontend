@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import logoBanduAirlines from '../assets/logo-banduairlines.png'
 
 /**
@@ -104,7 +104,6 @@ const elementosMenu = [
   z-index: 40;
   width: 100%;
   background: #ffffff;
-  border-bottom: 1px solid #eef0f4;
 }
 
 .header-reportes__superior {
@@ -112,14 +111,13 @@ const elementosMenu = [
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0.75rem 2.5rem 0.4rem;
+  width: 100%;
+  padding: 0.9rem 3.25rem 0.45rem;
   box-sizing: border-box;
 }
 
 .header-reportes__logo {
-  height: 36px;
+  height: 34px;
   width: auto;
   display: block;
   object-fit: contain;
@@ -128,18 +126,19 @@ const elementosMenu = [
 .header-reportes__usuario {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 
 .header-reportes__rol {
-  height: 36px;
-  padding: 0 2.25rem;
-  border: 1px solid #00378a;
+  min-width: 210px;
+  height: 40px;
+  padding: 0 2rem;
+  border: 1px solid #0b4a99;
   border-radius: 9999px;
   background: #ffffff;
-  color: #00378a;
+  color: #0b4a99;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
@@ -164,10 +163,10 @@ const elementosMenu = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
-  background: #00378a;
+  background: #083b82;
   color: #ffffff;
 }
 
@@ -177,9 +176,8 @@ const elementosMenu = [
 }
 
 .header-reportes__nav {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0.35rem 2.5rem 0;
+  width: 100%;
+  padding: 0.45rem 3.25rem 0.2rem 4.75rem;
   box-sizing: border-box;
   overflow-x: auto;
 }
@@ -187,7 +185,7 @@ const elementosMenu = [
 .header-reportes__lista {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.55rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -199,13 +197,13 @@ const elementosMenu = [
 
 .header-reportes__enlace {
   position: relative;
-  padding: 0.65rem 0.1rem;
+  padding: 0.45rem 0;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: #6b7280;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
@@ -229,6 +227,7 @@ const elementosMenu = [
   }
 
   .header-reportes__rol {
+    min-width: auto;
     padding: 0 1.25rem;
   }
 }
