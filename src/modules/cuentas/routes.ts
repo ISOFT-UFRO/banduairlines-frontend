@@ -7,6 +7,7 @@ import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
 import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
 import { rutaProgramaFrecuente } from './fidelizacionRoutes'
 import CambioCorreoPage from './pages/CambioCorreoPage.vue'
+import { protegerVista } from './protegerVista'
 
 const routes = [
   {
@@ -28,18 +29,18 @@ const routes = [
   {
     path: '/cuentas/baja',
     name: 'cuentas-baja',
-    component: BajaCuentaPage,
+    component: protegerVista(BajaCuentaPage),
   },
   {
     path: '/cuentas/administradores',
     name: 'cuentas-administradores',
-    component: AdministracionCuentasPage,
+    component: protegerVista(AdministracionCuentasPage),
   },
   rutaProgramaFrecuente,
   {
     path: '/cuentas/cambio-correo',
     name: 'cuentas-cambio-correo',
-    component: CambioCorreoPage,
+    component: protegerVista(CambioCorreoPage),
   },
   {
     path: '/cuentas/recuperar-contrasena',

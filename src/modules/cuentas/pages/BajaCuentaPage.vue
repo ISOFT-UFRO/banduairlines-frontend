@@ -4,9 +4,12 @@ import { ErrorApi } from '../services/httpClient'
 import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
 import { solicitarBajaCuenta } from '../services/bajaCuentaService'
 import BajaCuentaView from '../views/BajaCuentaView.vue'
+import AccesoCuentaView from '../views/AccesoCuentaView.vue'
 
 const enviando = ref(false)
 const completada = ref(false)
+const sesionVigente = ref(Boolean(obtenerSesion()))
+const sesionExpirada = ref(false)
 const errorServidor = ref('')
 const errorContrasena = ref('')
 const emit = defineEmits<{ sesionTerminada: [] }>()
@@ -14,7 +17,9 @@ const emit = defineEmits<{ sesionTerminada: [] }>()
 async function confirmar(datos: { contrasenaActual: string }) {
   if (enviando.value || completada.value) return
   if (!obtenerSesion()) {
-    errorServidor.value = 'Tu sesión expiró. Inicia sesión de nuevo antes de solicitar la baja.'
+    limpiarSesionLocal()
+    sesionVigente.value = false
+    sesionExpirada.value = true
     return
   }
   enviando.value = true
@@ -26,7 +31,11 @@ async function confirmar(datos: { contrasenaActual: string }) {
     completada.value = true
     emit('sesionTerminada')
   } catch (error) {
-    if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
+    if (!obtenerSesion() || (error instanceof ErrorApi && (error.status === 401 || error.code === 'NO_AUTENTICADO'))) {
+      limpiarSesionLocal()
+      sesionVigente.value = false
+      sesionExpirada.value = true
+    } else if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
       errorContrasena.value = 'La contraseña actual no coincide.'
     } else if (error instanceof ErrorApi && error.details?.length) {
       const mensajesContrasena: string[] = []
@@ -53,8 +62,6 @@ async function confirmar(datos: { contrasenaActual: string }) {
       } else if (!mensajesContrasena.length) {
         errorServidor.value = error.message
       }
-    } else if (error instanceof ErrorApi && error.status === 401) {
-      errorServidor.value = 'Tu sesión ya no está vigente. Inicia sesión de nuevo antes de solicitar la baja.'
     } else if (error instanceof ErrorApi && error.status === 403) {
       errorServidor.value = 'El servidor rechazó la solicitud. Revisa los permisos de tu cuenta.'
     } else {
@@ -80,7 +87,17 @@ function volverLogin() {
 </script>
 
 <template>
+  <AccesoCuentaView
+    v-if="!completada && !sesionVigente"
+    :titulo="sesionExpirada ? 'Tu sesión venció' : 'Inicia sesión para continuar'"
+    :mensaje="sesionExpirada
+      ? 'Inicia sesión de nuevo antes de solicitar la baja de tu cuenta.'
+      : 'Inicia sesión para acceder a la baja de tu cuenta.'"
+    :accion="sesionExpirada ? 'Ir al inicio de sesión' : 'Iniciar sesión'"
+    destino="/cuentas/inicio-sesion"
+  />
   <BajaCuentaView
+    v-else
     :enviando="enviando"
     :completada="completada"
     :error-servidor="errorServidor"

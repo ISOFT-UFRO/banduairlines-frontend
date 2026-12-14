@@ -1,21 +1,14 @@
-import { defineComponent, h } from 'vue'
 import ProgramaFrecuentePage from './pages/ProgramaFrecuentePage.vue'
-import { obtenerSesion, solicitarConSesion } from './services/inicioSesionService'
+import { solicitarConSesion } from './services/inicioSesionService'
+import { protegerVista } from './protegerVista'
 
-const VistaProtegida = defineComponent({
-  setup() {
-    return () => {
-      const sesion = obtenerSesion()
-      if (sesion?.usuario.rol === 'PASAJERO') return h(ProgramaFrecuentePage, { solicitar: solicitarConSesion })
-      return h('main', [
-        h('p', { role: 'status' }, sesion ? 'El programa está disponible solo para pasajeros.' : 'Inicia sesión para continuar.'),
-        h('button', { type: 'button', onClick: () => {
-          window.history.pushState({}, '', '/cuentas/inicio-sesion')
-          window.dispatchEvent(new PopStateEvent('popstate'))
-        } }, 'Volver al inicio de sesión'),
-      ])
-    }
-  },
+const VistaProtegida = protegerVista(ProgramaFrecuentePage, {
+  permitir: (usuario) => usuario.rol === 'PASAJERO',
+  propsPagina: { solicitar: solicitarConSesion },
+  tituloSinPermiso: 'Programa para pasajeros',
+  mensajeSinPermiso: 'El programa de fidelización está disponible solo para pasajeros.',
+  accionSinPermiso: 'Volver a mi perfil',
+  destinoSinPermiso: '/cuentas/perfil',
 })
 
 export const rutaProgramaFrecuente = {
