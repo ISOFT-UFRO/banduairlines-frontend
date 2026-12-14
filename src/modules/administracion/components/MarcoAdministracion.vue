@@ -44,6 +44,12 @@ function selected(name: string) {
       <RouterLink :to="{ name: 'admin-inicio' }" class="admin-top-logo" aria-label="BanduAirlines, inicio de Administración">
         <img :src="logo" alt="BanduAirlines">
       </RouterLink>
+      <nav class="admin-nav" aria-label="Administración">
+        <template v-for="item in navigation" :key="item">
+          <RouterLink v-if="links[item] && router.hasRoute(links[item])" :to="{ name: links[item] }" :class="{ selected: selected(links[item]) }">{{ item }}</RouterLink>
+          <button v-else-if="!links[item]" type="button" @click="pending = item">{{ item }}</button>
+        </template>
+      </nav>
       <div class="admin-profile">
         <button type="button" class="admin-profile-trigger" @click="abrirCuentaAdministracion">
           <span class="admin-profile-label">Administrador</span><img :src="account" alt="">
@@ -52,13 +58,6 @@ function selected(name: string) {
     </header>
 
     <main class="admin-main">
-      <nav class="admin-nav" aria-label="Administración">
-        <template v-for="item in navigation" :key="item">
-          <RouterLink v-if="links[item] && router.hasRoute(links[item])" :to="{ name: links[item] }" :class="{ selected: selected(links[item]) }">{{ item }}</RouterLink>
-          <button v-else-if="!links[item]" type="button" @click="pending = item">{{ item }}</button>
-        </template>
-      </nav>
-
       <RouterView v-slot="{ Component }">
         <component :is="Component" :key="route.path" v-on="route.path.startsWith('/administracion/configuracion') ? {} : { 'request-login': abrirCuentaAdministracion }" />
       </RouterView>
