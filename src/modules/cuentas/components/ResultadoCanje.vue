@@ -329,7 +329,7 @@ function formatearPuntos(cantidad: number): string {
   padding: 50px 20px;
   box-sizing: border-box;
   background: #d9d9d9;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .resultado-tarjeta {
