@@ -258,6 +258,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Anula el ancho fijo de la plantilla inicial de Vite en src/style.css */
+:global(#app) {
+  width: 100%;
+  border-inline: 0;
+}
+
 .pagina-reportes {
   display: flex;
   flex-direction: column;
@@ -272,13 +278,12 @@ onMounted(() => {
 .historial-reportes {
   flex: 1 0 auto;
   width: 100%;
-  padding: 1.5rem 2.5rem 2.5rem;
+  padding: 1.35rem 3.25rem 2.25rem;
   box-sizing: border-box;
 }
 
 .historial-reportes__contenido {
   width: 100%;
-  max-width: 1440px;
   margin: 0 auto;
 }
 
@@ -289,15 +294,17 @@ onMounted(() => {
 .boton-regresar {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  min-width: 140px;
   height: 36px;
-  padding: 0 1.2rem;
+  padding: 0 1.35rem;
   border: 0;
   border-radius: 6px;
   background: #005ce6;
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease;
