@@ -1,5 +1,5 @@
 
-export type EstadoReserva = 'CONFIRMADA' | 'CANCELADA'
+export type EstadoReserva = 'PENDIENTE_PAGO' | 'CONFIRMADA' | 'CANCELADA'
 
 export type TipoPasajero = 'ADULTO' | 'NINO' | 'BEBE'
 
@@ -17,7 +17,7 @@ export interface TramoReserva {
 }
 
 export interface PasajeroReserva {
-  idPasajero: string
+  idPasajero: number
   nombre: string
   apellido: string
   tipo: TipoPasajero

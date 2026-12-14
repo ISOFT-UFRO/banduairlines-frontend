@@ -11,6 +11,7 @@ import type { Reserva } from '../types/reserva'
 import {
   codigoCupon,
   esCorreoValido,
+  motivoNoCancelable,
   pasajerosConCheckin,
   pasajerosConCupon,
   puedeCancelarOnline,
@@ -24,6 +25,8 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
   const resultado = ref<ResultadoCancelacion | null>(null)
   const intentoFallido = ref<IntentoFallido | null>(null)
   const mensajeErrorCarga = ref('')
+  // false cuando la reserva no se puede cancelar: volver a cargar no cambia nada.
+  const errorReintentable = ref(true)
   const modalAbierto = ref(false)
   const procesando = ref(false)
   const intentoEnviar = ref(false)
@@ -58,6 +61,12 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     return !!reserva.value && puedeCancelarOnline(reserva.value, ahora.value, MINUTOS_LIMITE_CANCELACION_ONLINE)
   }
 
+  function mostrarError(mensaje: string, reintentable: boolean) {
+    mensajeErrorCarga.value = mensaje
+    errorReintentable.value = reintentable
+    paso.value = 'error-carga'
+  }
+
   function irAFueraDePlazo() {
     modalAbierto.value = false
     paso.value = 'fuera-de-plazo'
@@ -70,15 +79,14 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
       const datos = await servicio.obtenerReserva(pnr.value)
       reserva.value = datos
       formulario.correo = datos.correoContacto
-      if (datos.estado !== 'CONFIRMADA') {
-        mensajeErrorCarga.value = `La reserva ${datos.pnr} ya no está vigente, así que no se puede cancelar.`
-        paso.value = 'error-carga'
+      const motivo = motivoNoCancelable(datos)
+      if (motivo) {
+        mostrarError(motivo, false)
       } else {
         paso.value = dentroDelPlazo() ? 'revision' : 'fuera-de-plazo'
       }
     } catch (error) {
-      mensajeErrorCarga.value = mensajeDeError(error)
-      paso.value = 'error-carga'
+      mostrarError(mensajeDeError(error), codigoDeError(error) !== 'RESERVA_NO_CANCELABLE')
     }
   }
 
@@ -121,8 +129,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
         }
         paso.value = 'error-emision'
       } else {
-        mensajeErrorCarga.value = mensajeDeError(error)
-        paso.value = 'error-carga'
+        mostrarError(mensajeDeError(error), codigo !== 'RESERVA_NO_CANCELABLE')
       }
     } finally {
       procesando.value = false
@@ -140,6 +147,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     resultado,
     intentoFallido,
     mensajeErrorCarga,
+    errorReintentable,
     modalAbierto,
     procesando,
     formulario,

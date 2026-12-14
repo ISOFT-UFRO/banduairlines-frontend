@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref, useId, watch } from 'vue'
 
-/**
- * Modal sobre <dialog> nativo: el navegador atrapa el foco, bloquea el fondo
- * y lo devuelve al botón que lo abrió al cerrar.
- */
+
 const props = withDefaults(
   defineProps<{
     abierto: boolean
     titulo: string
-    /** Mientras es true, Esc no cierra (p. ej. durante una petición). */
     bloqueado?: boolean
   }>(),
   {

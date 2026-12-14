@@ -1,7 +1,14 @@
 import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE, PORCENTAJE_DESCUENTO_CUPON } from '../constants/cancelacion'
 import type { CuponReembolso, ResultadoCancelacion, SolicitudCancelacion } from '../types/cancelacion'
 import type { Reserva } from '../types/reserva'
-import { codigoCupon, MS_POR_MINUTO, nombreCompleto, pasajerosConCupon, puedeCancelarOnline } from '../utils/cancelacion'
+import {
+  codigoCupon,
+  motivoNoCancelable,
+  MS_POR_MINUTO,
+  nombreCompleto,
+  pasajerosConCupon,
+  puedeCancelarOnline,
+} from '../utils/cancelacion'
 import { sumarMeses } from '../utils/fechas'
 import { ErrorCancelacion, type CancelacionService } from './cancelacionService'
 
@@ -11,6 +18,7 @@ export type EscenarioCancelacion =
   | 'sin-reembolso'
   | 'fuera-de-plazo'
   | 'error-emision'
+  | 'pendiente-pago'
 
 export const ESCENARIOS: EscenarioCancelacion[] = [
   'normal',
@@ -18,6 +26,7 @@ export const ESCENARIOS: EscenarioCancelacion[] = [
   'sin-reembolso',
   'fuera-de-plazo',
   'error-emision',
+  'pendiente-pago',
 ]
 
 function esperar(ms: number): Promise<void> {
@@ -39,16 +48,16 @@ export function crearReservaDemo(pnr: string, escenario: EscenarioCancelacion, a
 
   return {
     pnr,
-    estado: 'CONFIRMADA',
+    estado: escenario === 'pendiente-pago' ? 'PENDIENTE_PAGO' : 'CONFIRMADA',
     correoContacto: 'camila.fuentes@correo.cl',
     pack: sinReembolso
       ? { codigo: 'LIGHT', nombre: 'Pack Light', permiteReembolso: false }
       : { codigo: 'PLUS', nombre: 'Pack Plus', permiteReembolso: true },
     pasajeros: [
-      { idPasajero: 'P1', nombre: 'Camila', apellido: 'Fuentes', tipo: 'ADULTO', checkinRealizado: false },
-      { idPasajero: 'P2', nombre: 'Sofía', apellido: 'Morales', tipo: 'NINO', checkinRealizado: false },
+      { idPasajero: 1, nombre: 'Camila', apellido: 'Fuentes', tipo: 'ADULTO', checkinRealizado: false },
+      { idPasajero: 2, nombre: 'Sofía', apellido: 'Morales', tipo: 'NINO', checkinRealizado: false },
       {
-        idPasajero: 'P3',
+        idPasajero: 3,
         nombre: 'Diego',
         apellido: 'Morales',
         tipo: 'ADULTO',
@@ -106,9 +115,8 @@ export function crearCancelacionServiceMock(
       const reserva = buscar(solicitud.pnr)
       const ahora = reloj()
 
-      if (reserva.estado !== 'CONFIRMADA') {
-        throw new ErrorCancelacion('RESERVA_NO_CANCELABLE', 'La reserva ya no está vigente')
-      }
+      const motivo = motivoNoCancelable(reserva)
+      if (motivo) throw new ErrorCancelacion('RESERVA_NO_CANCELABLE', motivo)
       if (!puedeCancelarOnline(reserva, ahora, MINUTOS_LIMITE_CANCELACION_ONLINE)) {
         throw new ErrorCancelacion('FUERA_DE_PLAZO', 'Faltan menos de 1 hora para la salida')
       }

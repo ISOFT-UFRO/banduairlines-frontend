@@ -14,7 +14,7 @@ export interface SolicitudCancelacion {
 
 export interface CuponReembolso {
   codigo: string
-  idPasajero: string
+  idPasajero: number
   nombrePasajero: string
   porcentajeDescuento: number
   emitidoEn: string
@@ -34,6 +34,11 @@ export type CodigoErrorCancelacion =
   | 'RESERVA_NO_CANCELABLE'
   | 'FUERA_DE_PLAZO'
   | 'EMISION_CUPONES'
+  | 'NO_AUTENTICADO'
+  | 'ACCESO_DENEGADO'
+  | 'DEMASIADOS_INTENTOS'
+  | 'SIN_CONEXION'
+  | 'SERVICIO_NO_DISPONIBLE'
   | 'DESCONOCIDO'
 
 
