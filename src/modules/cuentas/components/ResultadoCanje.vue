@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import ListaMovimientosPuntos from '../views/ListaMovimientosPuntos.vue'
+
+import type {
+  ActualizacionFidelizacion
+} from '../services/actualizacionFidelizacionService'
 
 import type {
   CodigoRechazoCanje,
@@ -19,17 +24,22 @@ const props = withDefaults(defineProps<{
   mensaje?: string | null
   nombreBeneficio?: string | null
   puedeReintentar?: boolean
+  actualizacion?: ActualizacionFidelizacion | null
+  actualizando?: boolean
 }>(), {
   resultado: null,
   codigoRechazo: null,
   mensaje: null,
   nombreBeneficio: null,
-  puedeReintentar: false
+  puedeReintentar: false,
+  actualizacion: null,
+  actualizando: false
 })
 
 const emit = defineEmits<{
   volver: []
   reintentar: []
+  verHistorial: []
 }>()
 
 const formateador = new Intl.NumberFormat('es-CL')
@@ -60,6 +70,10 @@ const canjeConfirmado = computed(() =>
 
 const canjeRechazado = computed(() =>
   props.estado === 'rechazado'
+)
+
+const movimientosRecientes = computed(() =>
+  props.actualizacion?.historial?.contenido.slice(0, 5) ?? []
 )
 
 const titulo = computed(() => {
@@ -101,6 +115,7 @@ function formatearPuntos(cantidad: number): string {
   <main class="resultado-contenedor">
     <section
       class="resultado-tarjeta"
+      :class="{ 'con-historial': canjeConfirmado }"
       :role="canjeConfirmado ? 'status' : 'alert'"
       aria-labelledby="titulo-resultado"
     >
@@ -157,6 +172,82 @@ function formatearPuntos(cantidad: number): string {
         </div>
       </div>
 
+      <section
+        v-if="canjeConfirmado"
+        class="actualizacion"
+        aria-labelledby="titulo-actualizacion"
+      >
+        <h2 id="titulo-actualizacion">
+          Saldo e historial actualizados
+        </h2>
+
+        <p
+          v-if="actualizando"
+          class="estado-consulta"
+          role="status"
+        >
+          Consultando los datos actualizados
+          de tu cuenta...
+        </p>
+
+        <template v-else-if="actualizacion">
+          <p
+            v-if="actualizacion.resumen"
+            class="saldo-actualizado"
+          >
+            Saldo actual de tu cuenta:
+
+            <strong>
+              {{
+                formatearPuntos(
+                  actualizacion.resumen.puntosDisponibles
+                )
+              }}
+              puntos
+            </strong>
+          </p>
+
+          <p
+            v-else
+            class="error-actualizacion"
+            role="alert"
+          >
+            {{
+              actualizacion.errorResumen ||
+              'No fue posible consultar tu saldo actualizado.'
+            }}
+          </p>
+
+          <h3>Movimientos recientes</h3>
+
+          <ListaMovimientosPuntos
+            v-if="actualizacion.historial"
+            :movimientos="movimientosRecientes"
+            mensaje-vacio="No hay movimientos recientes."
+          />
+
+          <p
+            v-else
+            class="error-actualizacion"
+            role="alert"
+          >
+            {{
+              actualizacion.errorHistorial ||
+              'No fue posible consultar tu historial actualizado.'
+            }}
+          </p>
+        </template>
+
+        <p
+          v-else
+          class="estado-consulta"
+          role="status"
+        >
+          La actualización aún no está disponible.
+          Puedes consultar tu historial en Mi cuenta.
+        </p>
+      </section>
+
       <p
         v-if="canjeConfirmado"
         class="nota"
@@ -181,6 +272,15 @@ function formatearPuntos(cantidad: number): string {
           @click="emit('reintentar')"
         >
           Reintentar el mismo canje
+        </button>
+
+        <button
+          v-if="canjeConfirmado"
+          type="button"
+          class="boton-historial"
+          @click="emit('verHistorial')"
+        >
+          Ir a mi cuenta e historial
         </button>
 
         <button
@@ -215,6 +315,10 @@ function formatearPuntos(cantidad: number): string {
   border-radius: 11px;
   background: #ffffff;
   color: #082a50;
+}
+
+.resultado-tarjeta.con-historial {
+  max-width: 490px;
 }
 
 .etiqueta {
@@ -271,6 +375,48 @@ h1 {
   text-align: right;
 }
 
+.actualizacion {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #d7e4f6;
+  border-radius: 6px;
+  background: #f6f9ff;
+}
+
+.actualizacion h2 {
+  margin: 0 0 12px;
+  color: #082a50;
+  font-size: 17px;
+}
+
+.actualizacion h3 {
+  margin: 16px 0 8px;
+  color: #082a50;
+  font-size: 14px;
+}
+
+.saldo-actualizado {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  color: #082a50;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.estado-consulta,
+.error-actualizacion {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error-actualizacion {
+  color: #9d1d2f;
+}
+
 .nota {
   margin: 12px 0 16px;
   color: #444444;
@@ -285,7 +431,8 @@ h1 {
 }
 
 .boton-volver,
-.boton-reintentar {
+.boton-reintentar,
+.boton-historial {
   width: 100%;
   min-height: 36px;
   padding: 10px 14px;
@@ -301,7 +448,8 @@ h1 {
   color: #ffffff;
 }
 
-.boton-reintentar {
+.boton-reintentar,
+.boton-historial {
   border: 1px solid #0062e6;
   background: #ffffff;
   color: #0062c9;
@@ -311,7 +459,8 @@ h1 {
   background: #0052c6;
 }
 
-.boton-reintentar:hover {
+.boton-reintentar:hover,
+.boton-historial:hover {
   background: #edf4ff;
 }
 

@@ -47,7 +47,9 @@ const {
   codigoRechazo,
   mensajeResultado,
   puedeReintentar,
-  nombreBeneficio
+  nombreBeneficio,
+  actualizacionFidelizacion,
+  actualizandoFidelizacion
 } = canje
 
 let controlador: AbortController | null = null
@@ -56,7 +58,6 @@ let desmontado = false
 
 async function cargarCatalogo() {
   numeroSolicitud++
-
   const solicitudActual = numeroSolicitud
 
   controlador?.abort()
@@ -198,7 +199,6 @@ onUnmounted(() => {
   >
     <section class="tarjeta-intermedia">
       <h2>Consultando tus puntos</h2>
-
       <p>
         Estamos verificando tu saldo disponible.
       </p>
@@ -273,8 +273,13 @@ onUnmounted(() => {
     :mensaje="mensajeResultado"
     :nombre-beneficio="nombreBeneficio"
     :puede-reintentar="puedeReintentar"
+    :actualizacion="actualizacionFidelizacion"
+    :actualizando="actualizandoFidelizacion"
     @volver="volverCatalogo"
     @reintentar="canje.ejecutarCanje"
+    @ver-historial="
+      navegarCuentas('/cuentas/fidelizacion')
+    "
   />
 </template>
 
