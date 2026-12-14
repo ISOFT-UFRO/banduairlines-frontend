@@ -1,36 +1,42 @@
-import type { RouteRecordRaw } from 'vue-router';
+export interface ModuloRouteRecord {
+    path: string;
+    name: string;
+    component: () => Promise<unknown>;
+    props?: boolean | Record<string, unknown>;
+}
 
-const routes: RouteRecordRaw[] = [
+const pagosRoutes: ModuloRouteRecord[] = [
     {
-        path: '/pagos/redireccionando',
-        name: 'pagos-redireccionando-flow',
+        path: '/pago/redireccionando',
+        name: 'pago-redireccionando',
         component: () => import('./views/RedireccionandoFlowView.vue'),
-        props: (route) => ({
-            urlFlow: typeof route.query.urlFlow === 'string' ? route.query.urlFlow : '',
-            autoRedirigir: route.query.auto === 'true',
-        }),
     },
     {
         path: '/pago/resultado',
-        name: 'pagos-retorno',
+        name: 'pago-resultado',
         component: () => import('./views/VolviendoBanduAirlinesView.vue'),
-        props: (route) => ({
-            autoRedirigir: route.query.auto === 'true',
-        }),
     },
     {
-        path: '/pagos/error',
-        name: 'pagos-error',
+        path: '/pago/error',
+        name: 'pago-error',
         component: () => import('./views/ErrorPagoView.vue'),
-        props: (route) => ({
-            tipo: route.query.tipo === 'tiempo-agotado' ? 'tiempo-agotado' : 'procesamiento',
-        }),
+        props: {
+            tipo: 'error_procesamiento',
+        },
     },
     {
-        path: '/pagos/boleta',
-        name: 'pagos-boleta',
+        path: '/pago/tiempo-agotado',
+        name: 'pago-tiempo-agotado',
+        component: () => import('./views/ErrorPagoView.vue'),
+        props: {
+            tipo: 'tiempo_agotado',
+        },
+    },
+    {
+        path: '/pago/boleta',
+        name: 'pago-boleta',
         component: () => import('./views/BoletaView.vue'),
     },
 ];
 
-export default routes;
+export default pagosRoutes;
