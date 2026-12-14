@@ -2,10 +2,6 @@
 import logoBanduAirlines from '../assets/logo-banduairlines.png'
 import logoUfro from '../assets/logo-ufro.png'
 
-/**
- * Pie de página dentro del módulo de Reportes
- * fiel al diseño de Figma mientras Integración implementa `core/`.
- */
 </script>
 
 <template>
