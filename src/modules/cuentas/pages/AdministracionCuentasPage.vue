@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, usuarioActual } from '../services/inicioSesionService'
+import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
 import {
   crearAdministrador,
   desactivarAdministrador,
@@ -24,13 +25,8 @@ const errorGeneral = ref('')
 const accesoDenegado = ref(false)
 const mensajeExito = ref('')
 const erroresFormulario = reactive<Record<string, string>>({})
-const sesionActual = obtenerSesion()
-const sesionVigente = Boolean(sesionActual)
-const idUsuarioActual = sesionActual?.usuario.idUsuario ?? null
-
-function redirigirInicioSesion() {
-  window.location.replace('/cuentas/inicio-sesion')
-}
+const idUsuarioActual = usuarioActual.value?.idUsuario ?? null
+usarRetornoPorSesion()
 
 function limpiarErroresFormulario() {
   Object.keys(erroresFormulario).forEach((campo) => delete erroresFormulario[campo])
@@ -42,9 +38,13 @@ function limpiarErrorCampo(campo: string) {
 }
 
 function manejarError(error: unknown) {
-  if (!obtenerSesion() || (error instanceof ErrorApi && error.status === 401)) {
+  if (error instanceof ErrorApi && error.code === 'NO_AUTENTICADO' && error.status !== 401) {
     limpiarSesionLocal()
-    redirigirInicioSesion()
+    window.history.replaceState({}, '', '/cuentas/inicio-sesion')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    return
+  }
+  if (!usuarioActual.value || (error instanceof ErrorApi && error.status === 401)) {
     return
   }
 
@@ -168,14 +168,13 @@ async function desactivar(id: number) {
 }
 
 onMounted(() => {
-  if (!sesionVigente) redirigirInicioSesion()
-  else void cargar(0)
+  if (usuarioActual.value) void cargar(0)
 })
 </script>
 
 <template>
   <AdministracionCuentasView
-    v-if="sesionVigente"
+    v-if="usuarioActual"
     :cargando="cargando"
     :paginado="paginado"
     :pagina="pagina"

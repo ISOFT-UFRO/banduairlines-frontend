@@ -154,22 +154,8 @@ watch(
 
 <template>
   <div class="registro-pasajero-contenedor">
-    <header class="registro-navegacion">
-      <a class="registro-logo" href="/cuentas/inicio-sesion" aria-label="BanduAirlines, volver al inicio de sesión">
-        <svg class="registro-logo-icono" viewBox="0 0 72 48" aria-hidden="true">
-          <path d="M3 39C18 29 29 13 52 4c6-2 11-2 17-1-4 14-13 26-26 34-12 8-26 8-40 2Z" fill="currentColor" />
-          <path d="M12 35C26 27 41 17 61 6M19 38c12-5 23-12 35-23M28 40c9-4 16-9 23-16" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.4" />
-        </svg>
-        <span>BANDUAIRLINES</span>
-      </a>
-
-      <nav class="registro-navegacion-enlaces" aria-label="Navegación de cuenta">
-        <a class="registro-nav-login" href="/cuentas/inicio-sesion">Iniciar sesión</a>
-      </nav>
-    </header>
-
-  <main class="registro-pasajero">
-    <section class="registro-card" aria-labelledby="registro-titulo">
+    <main class="registro-pasajero">
+      <section class="registro-card" aria-labelledby="registro-titulo">
       <header class="registro-header">
         <p class="registro-marca">BANDUAIRLINES</p>
         <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
@@ -194,7 +180,6 @@ watch(
             name="nombres"
             type="text"
             autocomplete="given-name"
-            placeholder=""
             maxlength="80"
             required
             :disabled="props.enviando"
@@ -217,7 +202,6 @@ watch(
             name="apellidos"
             type="text"
             autocomplete="family-name"
-            placeholder=""
             maxlength="80"
             required
             :disabled="props.enviando"
@@ -241,7 +225,6 @@ watch(
             type="email"
             autocomplete="email"
             inputmode="email"
-            placeholder=""
             maxlength="150"
             required
             :disabled="props.enviando"
@@ -264,7 +247,6 @@ watch(
             name="contrasena"
             type="password"
             autocomplete="new-password"
-            placeholder=""
             minlength="8"
             maxlength="32"
             required
@@ -288,7 +270,6 @@ watch(
             name="confirmacionContrasena"
             type="password"
             autocomplete="new-password"
-            placeholder=""
             minlength="8"
             maxlength="32"
             required
@@ -314,8 +295,8 @@ watch(
           {{ props.mensajeExito ? 'Iniciar sesión' : 'Ya tengo cuenta' }}
         </a>
       </form>
-    </section>
-  </main>
+      </section>
+    </main>
   </div>
 </template>
 
@@ -323,118 +304,6 @@ watch(
 .registro-pasajero-contenedor,
 .registro-pasajero-contenedor * {
   box-sizing: border-box;
-}
-
-.registro-navegacion {
-  width: 100%;
-  min-height: 6rem;
-  padding: 0 clamp(1rem, 3vw, 3rem);
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 1.8vw, 2rem);
-  background: #fff;
-  color: #132b70;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-.registro-logo {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.3rem;
-  color: #142873;
-  text-decoration: none;
-}
-
-.registro-logo-icono {
-  width: 4.1rem;
-  height: 2.8rem;
-  flex: 0 0 auto;
-}
-
-.registro-logo span {
-  color: #142873;
-  font-size: 1.18rem;
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  white-space: nowrap;
-}
-
-.registro-navegacion-enlaces {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: flex-end;
-  gap: clamp(0.8rem, 2.1vw, 2.4rem);
-  margin-left: auto;
-}
-
-.registro-nav-link {
-  color: #191919;
-  font-size: 0.9rem;
-  font-weight: 500;
-  line-height: 1.08;
-  white-space: nowrap;
-}
-
-.registro-nav-link--activo {
-  color: #183c9a;
-  font-weight: 700;
-}
-
-.registro-navegacion-acciones {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.registro-nav-login {
-  padding: 0.55rem 0.9rem;
-  border: 1px solid #153b91;
-  border-radius: 999px;
-  color: #143a8f;
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1.1;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.registro-nav-login:hover {
-  background: #f1f5ff;
-}
-
-.registro-nav-viajes {
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  background: #123d91;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.05;
-  text-align: center;
-}
-
-.registro-nav-perfil {
-  width: 2.1rem;
-  height: 2.1rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #123d91;
-}
-
-.registro-nav-perfil svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  fill: none;
-  stroke: #fff;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
 }
 
 .registro-pasajero,
@@ -526,7 +395,7 @@ watch(
   min-height: 2.75rem;
   padding: 0.35rem 0.15rem;
   border: 0;
-  border-bottom: 1px solid #b6bdc7;
+  border-bottom: 1px solid #8797aa;
   border-radius: 0;
   outline: none;
   background: #fff;

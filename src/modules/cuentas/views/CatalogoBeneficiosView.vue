@@ -171,7 +171,7 @@ const emit = defineEmits<{
   box-sizing: border-box;
   background: #d9d9d9;
   color: #082a50;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .contenedor {
