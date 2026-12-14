@@ -28,11 +28,19 @@ const nombreNivel = computed(() => {
   return niveles[props.beneficio.nivelRequerido]
 })
 
+// La API no entrega una cantidad de unidades ni distingue un beneficio
+// deshabilitado de uno que agotó su stock.
+const estadoDisponibilidad = computed(() =>
+  props.beneficio.motivoBloqueo === 'BENEFICIO_AGOTADO'
+    ? 'No disponible'
+    : 'Disponible'
+)
+
 // Traducción de los motivos que puede entregar la API
 const mensajeBloqueo = computed(() => {
   const mensajes: Record<MotivoBloqueo, string> = {
     BENEFICIO_AGOTADO:
-      'Este beneficio se encuentra agotado.',
+      'Este beneficio está deshabilitado o no tiene stock.',
 
     NIVEL_INSUFICIENTE:
       'Tu nivel actual no cumple los requisitos para este beneficio.',
@@ -52,11 +60,6 @@ const mensajeBloqueo = computed(() => {
 <template>
   <article class="beneficio-card">
     <div class="contenido">
-
-      <span class="etiqueta">
-        BANDUAIRLINES
-      </span>
-
       <h2 class="nombre">
         {{ beneficio.nombre }}
       </h2>
@@ -84,15 +87,21 @@ const mensajeBloqueo = computed(() => {
             {{ nombreNivel }}
           </strong>
         </div>
+
+        <div class="detalle">
+          <span>Disponibilidad</span>
+
+          <strong
+            :class="beneficio.motivoBloqueo === 'BENEFICIO_AGOTADO' ? 'no-disponible' : 'disponible'"
+          >
+            {{ estadoDisponibilidad }}
+          </strong>
+        </div>
       </div>
 
       <!-- Disponibilidad confirmada por el backend -->
-      <p
-        v-if="beneficio.disponible"
-        class="disponible"
-        role="status"
-      >
-        Beneficio disponible
+      <p v-if="beneficio.disponible" class="cumple-requisitos" role="status">
+        Cumples los requisitos informados por el servidor.
       </p>
 
       <!-- Bloqueo confirmado por el backend -->
@@ -104,24 +113,6 @@ const mensajeBloqueo = computed(() => {
         {{ mensajeBloqueo }}
       </div>
     </div>
-
-    <!-- El canje se gestiona en un flujo separado del catálogo. -->
-    <button
-      type="button"
-      class="boton-canje"
-      disabled
-      :title="
-        beneficio.disponible
-          ? 'El canje se realiza desde su flujo correspondiente.'
-          : mensajeBloqueo
-      "
-    >
-      {{
-        beneficio.disponible
-          ? 'Canjear beneficio'
-          : 'No disponible'
-      }}
-    </button>
   </article>
 </template>
 
@@ -135,22 +126,18 @@ const mensajeBloqueo = computed(() => {
   width: 100%;
   min-height: 310px;
   padding: 24px;
-  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   background: #ffffff;
   color: #082a50;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 5px 18px rgb(8 42 80 / 6%);
 }
 
 .contenido {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.etiqueta {
-  color: #0062e6;
-  font-size: 10px;
-  font-weight: 700;
 }
 
 .nombre {
@@ -192,7 +179,15 @@ const mensajeBloqueo = computed(() => {
   font-weight: 700;
 }
 
-.disponible {
+.detalle strong.disponible {
+  color: #18613c;
+}
+
+.detalle strong.no-disponible {
+  color: #9f2937;
+}
+
+.cumple-requisitos {
   margin: 0;
   color: #18613c;
   font-size: 13px;
@@ -201,30 +196,12 @@ const mensajeBloqueo = computed(() => {
 
 .bloqueo {
   padding: 12px;
-  border-radius: 6px;
-  background: #b4cdf5;
-  color: #082a50;
+  border-left: 3px solid #c88416;
+  border-radius: 4px;
+  background: #fff7e6;
+  color: #634b13;
   font-size: 13px;
   line-height: 1.5;
-}
-
-.boton-canje {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 6px;
-  background: #0062e6;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.boton-canje:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 @media (max-width: 600px) {

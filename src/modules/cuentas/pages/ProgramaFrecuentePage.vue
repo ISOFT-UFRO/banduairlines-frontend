@@ -102,7 +102,6 @@ onMounted(() => {
 
 <template>
   <div class="rf7">
-  <header class="marca"><strong>✈ BANDUAIRLINES</strong><span>Mi cuenta</span></header>
   <main class="viajero">
     <header class="cuenta">
       <h1>Mi cuenta</h1>
@@ -198,8 +197,6 @@ onMounted(() => {
 
 <style scoped>
 .rf7 { --azul: #005be7; --oscuro: #06234b; min-height: 100vh; color: var(--oscuro); background: #d9d9d9; text-align: left; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; letter-spacing: normal; }
-.marca { display: flex; justify-content: space-between; align-items: center; padding: 16px clamp(20px, 4vw, 72px); background: white; color: #002854; }
-.marca span { border: 1px solid #8ba9d4; border-radius: 20px; padding: 5px 18px; }
 .viajero { display: grid; gap: 16px; align-content: start; box-sizing: border-box; width: min(100%, 1450px); margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; }
 .pestanas, .cabecera, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .pestanas { margin-top: 20px; }

@@ -113,14 +113,22 @@ label { color: #002e74; font-weight: 500; }
 input {
   display: block;
   width: 100%;
-  margin: 4px 0 10px;
+  margin: 4px 0 3px;
   padding: 0 10px;
   height: 47px;
   font: 400 18px Inter, "Segoe UI", sans-serif;
   color: #161616;
   background: white;
   border: 0;
-  border-bottom: 1px solid #b6bdc7;
+  border-bottom: 1px solid #8797aa;
+}
+
+input:hover {
+  border-bottom-color: #4d6684;
+}
+
+input:focus-visible {
+  border-bottom: 2px solid var(--azul);
 }
 
 button {

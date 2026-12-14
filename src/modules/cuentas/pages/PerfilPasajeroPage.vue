@@ -197,7 +197,6 @@ function fecha(iso: string) {
 
 <template>
   <div class="rf5">
-    <header class="marca"><strong>✈ BANDUAIRLINES</strong><span>Mi cuenta</span></header>
     <main class="contenedor" :class="{ 'contenedor-editor': pantalla !== 'perfil' }">
       <p v-if="!api" role="status">Inicia sesión para acceder a tu perfil.</p>
       <p v-else-if="carga.ocupado" role="status">Cargando perfil…</p>
@@ -248,6 +247,7 @@ function fecha(iso: string) {
                 <p class="ayuda">Usa solo letras y espacios.</p>
                 <details>
                   <summary>Actualizar documento (opcional)</summary>
+                  <p class="ayuda">Completa el tipo y el número juntos para guardar el documento.</p>
                   <label>Tipo de documento<select v-model="datos.tipo" name="tipoDocumento"><option value="">Seleccionar</option><option value="RUT">RUT</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro</option></select></label>
                   <label>Número de documento<input v-model="datos.numero" name="numeroDocumento" maxlength="30" /></label>
                 </details>
@@ -306,8 +306,6 @@ function fecha(iso: string) {
 
 <style scoped>
 .rf5 { --azul: #005be7; --oscuro: #06234b; min-height: 100vh; color: var(--oscuro); background: #d9d9d9; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; text-align: left; letter-spacing: normal; }
-.marca { box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; padding: 16px clamp(20px, 4vw, 72px); background: white; color: #002854; }
-.marca span { border: 1px solid #8ba9d4; border-radius: 20px; padding: 5px 18px; }
 .contenedor { box-sizing: border-box; width: min(100%, 1450px); margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; }
 .contenedor-editor { display: grid; justify-items: center; }
 h1, h2, p, dl, dt, dd { margin: 0; }
