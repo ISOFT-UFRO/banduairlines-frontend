@@ -106,6 +106,31 @@ const descripcion = computed(() => {
     'No fue posible confirmar el resultado de la operación. Revisa tu historial antes de iniciar otro canje.'
 })
 
+const tituloActualizacion = computed(() => {
+  if (props.actualizando) {
+    return 'Actualizando saldo e historial'
+  }
+
+  if (!props.actualizacion) {
+    return 'Actualización pendiente'
+  }
+
+  const resumenActualizado =
+    props.actualizacion.resumen !== null
+  const historialActualizado =
+    props.actualizacion.historial !== null
+
+  if (resumenActualizado && historialActualizado) {
+    return 'Actualización completa'
+  }
+
+  if (resumenActualizado || historialActualizado) {
+    return 'Actualización parcial'
+  }
+
+  return 'No se pudieron actualizar el saldo ni el historial'
+})
+
 function formatearPuntos(cantidad: number): string {
   return formateador.format(cantidad)
 }
@@ -178,7 +203,7 @@ function formatearPuntos(cantidad: number): string {
         aria-labelledby="titulo-actualizacion"
       >
         <h2 id="titulo-actualizacion">
-          Saldo e historial actualizados
+          {{ tituloActualizacion }}
         </h2>
 
         <p
@@ -434,7 +459,7 @@ h1 {
 .boton-reintentar,
 .boton-historial {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   padding: 10px 14px;
   border-radius: 6px;
   font-family: inherit;
