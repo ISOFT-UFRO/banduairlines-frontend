@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { Beneficio } from '../types/beneficio'
 
 const props = withDefaults(defineProps<{
@@ -15,6 +15,12 @@ const emit = defineEmits<{
   confirmar: []
   cancelar: []
 }>()
+
+const dialogo = ref<HTMLElement | null>(null)
+
+onMounted(() => {
+  dialogo.value?.focus()
+})
 
 const formateador = new Intl.NumberFormat('es-CL')
 
@@ -51,6 +57,38 @@ const mensajeRestriccion = computed(() => {
   return ''
 })
 
+function mantenerFoco(event: KeyboardEvent) {
+  const contenedor = dialogo.value
+  if (!contenedor) return
+
+  const botones = Array.from(
+    contenedor.querySelectorAll<HTMLButtonElement>(
+      'button:not(:disabled)'
+    )
+  )
+  const primero = botones[0]
+  const ultimo = botones[botones.length - 1]
+
+  if (!primero || !ultimo) return
+
+  if (
+    event.shiftKey &&
+    (
+      document.activeElement === primero ||
+      document.activeElement === contenedor
+    )
+  ) {
+    event.preventDefault()
+    ultimo.focus()
+    return
+  }
+
+  if (!event.shiftKey && document.activeElement === ultimo) {
+    event.preventDefault()
+    primero.focus()
+  }
+}
+
 function confirmarCanje() {
   if (!puedeConfirmar.value) return
   emit('confirmar')
@@ -66,11 +104,14 @@ function cancelarCanje() {
   <div class="confirmacion-contenedor">
     <section
       class="confirmacion-tarjeta"
+      ref="dialogo"
+      tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-confirmacion"
       aria-describedby="descripcion-confirmacion"
       @keydown.esc="cancelarCanje"
+      @keydown.tab="mantenerFoco"
     >
       <span class="etiqueta">
         BANDUAIRLINES
@@ -241,7 +282,7 @@ h1 {
 
 .acciones button {
   width: 100%;
-  min-height: 33px;
+  min-height: 44px;
   padding: 9px 14px;
   border-radius: 6px;
   font-family: inherit;
