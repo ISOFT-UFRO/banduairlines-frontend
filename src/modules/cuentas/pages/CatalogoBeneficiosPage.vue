@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import CatalogoBeneficiosView from '../views/CatalogoBeneficiosView.vue'
 import ConfirmacionCanje from '../components/ConfirmacionCanje.vue'
@@ -158,9 +158,11 @@ async function reintentarSaldo() {
   }
 }
 
-function volverCatalogo() {
+async function volverCatalogo() {
   canje.volverCatalogo()
-  void cargarCatalogo()
+  await cargarCatalogo()
+  await nextTick()
+  document.getElementById('catalogo-beneficios-titulo')?.focus()
 }
 
 onMounted(() => {
