@@ -7,7 +7,7 @@ import {
 
 import CatalogoBeneficiosView from '../views/CatalogoBeneficiosView.vue'
 
-import { obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
 import { ErrorApi } from '../services/httpClient'
 
 import {
@@ -77,7 +77,8 @@ async function cargarCatalogo() {
     ) return
 
     if (error instanceof ErrorApi) {
-      if (error.status === 401) {
+      if (error.status === 401 || error.code === 'NO_AUTENTICADO') {
+        limpiarSesionLocal()
         estado.value = 'sin-sesion'
       } else if (error.status === 403) {
         estado.value = 'sin-permiso'
@@ -94,6 +95,7 @@ async function cargarCatalogo() {
       const sesionActual = obtenerSesion()
 
       if (!sesionActual) {
+        limpiarSesionLocal()
         estado.value = 'sin-sesion'
       } else {
         estado.value = 'error'

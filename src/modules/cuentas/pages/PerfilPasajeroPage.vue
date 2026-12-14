@@ -231,8 +231,8 @@ function fecha(iso: string) {
               <button type="button" @click="abrir('clave')">Cambiar contraseña</button>
             </section>
             <section class="tarjeta baja" v-if="perfil.rol === 'PASAJERO' && locationDisponible">
-              <div><h2>Eliminar cuenta</h2><p>Puedes eliminar tu cuenta de forma definitiva.</p></div>
-              <button type="button" class="peligro" @click="ruta('/cuentas/baja')">Eliminar cuenta</button>
+              <div><h2>Dar de baja mi cuenta</h2><p>La cuenta se desactivará y tus datos personales se anonimizarán. Los registros asociados se conservarán.</p></div>
+              <button type="button" class="peligro" @click="ruta('/cuentas/baja')">Solicitar baja</button>
             </section>
           </div>
         </template>
