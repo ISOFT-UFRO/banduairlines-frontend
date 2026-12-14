@@ -46,10 +46,17 @@ function verTarjetas(reserva: ReservaCheckin) {
   })
 }
 
+// Gaspar, RF-05/RF-08: la pantalla de cancelación recibe el PNR en la ruta, igual que tarjetas.
+function cancelarReserva(reserva: ReservaCheckin) {
+  router.push({
+    name: 'checkin-cancelar-reserva',
+    params: { codigo: reserva.codigo_pnr },
+  })
+}
+
 // Pantallas de compañeros del módulo. Reciben la reserva por ?codigo=PNR.
 const PANTALLAS = {
   realizarCheckin: '/checkin/checkin', // Fernando, RF-06
-  cancelarReserva: '/checkin/cancelacion', // Gaspar, RF-08 (ruta por confirmar)
   modificarReserva: '/checkin/cambio/asiento',
 } as const
 
@@ -88,7 +95,7 @@ function irAPantalla(path: string, reserva: ReservaCheckin) {
           :reserva="reserva"
           @ver-tarjetas="verTarjetas"
           @realizar-checkin="irAPantalla(PANTALLAS.realizarCheckin, $event)"
-          @cancelar="irAPantalla(PANTALLAS.cancelarReserva, $event)"
+          @cancelar="cancelarReserva"
           @modificar="irAPantalla(PANTALLAS.modificarReserva, $event)"
         />
       </div>
