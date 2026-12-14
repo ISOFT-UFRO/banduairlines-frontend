@@ -1,10 +1,13 @@
 export default [
   {
-    path: '/reportes',
-    name: 'reportes-historial',
-    component: () => import('./views/HistorialReportesView.vue'),
+    path: '/reportes/:codigo',
+    name: 'reportes-detalle',
+    component: () => import('./views/VerReporteView.vue'),
+    props: (route) => ({
+      codigo: Number(route.params.codigo),
+    }),
     meta: {
-      title: 'Historial de Reportes',
+      title: 'Detalle de Reporte',
     },
   },
 ]
