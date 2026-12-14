@@ -8,6 +8,17 @@ import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
 import { rutaProgramaFrecuente } from './fidelizacionRoutes'
 import CambioCorreoPage from './pages/CambioCorreoPage.vue'
 import { protegerVista } from './protegerVista'
+import { defineComponent, h } from 'vue'
+import type { Component } from 'vue'
+import CuentasLayout from './components/CuentasLayout.vue'
+
+function conBarra(vista: Component): Component {
+  return defineComponent({
+    name: 'RutaCuentasConBarra',
+    inheritAttrs: false,
+    setup: () => () => h(CuentasLayout, { vista }),
+  })
+}
 
 const routes = [
   {
@@ -58,4 +69,4 @@ const routes = [
   },
 ]
 
-export default routes
+export default routes.map(ruta => ({ ...ruta, component: conBarra(ruta.component) }))
