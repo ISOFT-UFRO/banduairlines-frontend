@@ -28,7 +28,7 @@ function enviar() {
 <template>
   <main class="inicio">
     <section aria-labelledby="titulo-baja">
-      <strong>BANDUAIRLINES · CUENTAS</strong>
+      <strong>BANDUAIRLINES</strong>
       <template v-if="completada">
         <h1 id="titulo-baja">Cuenta desactivada</h1>
         <p role="status">La cuenta fue desactivada y los datos personales fueron anonimizados. Los registros asociados se conservarán.</p>

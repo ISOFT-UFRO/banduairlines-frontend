@@ -68,7 +68,7 @@ function fechaExpiracion(fecha: string | undefined) {
 <template>
   <main class="cambio-correo">
     <section class="cambio-correo-card" aria-labelledby="titulo-cambio-correo" :aria-busy="enviando || confirmando || cancelando">
-      <p class="cambio-correo-marca">BANDUAIRLINES · CUENTAS</p>
+      <p class="cambio-correo-marca">BANDUAIRLINES</p>
       <h1 id="titulo-cambio-correo">
         {{ estado === 'codigo' ? 'Confirma tu nuevo correo' : estado === 'actualizado' ? 'Correo actualizado' : 'Actualizar correo' }}
       </h1>

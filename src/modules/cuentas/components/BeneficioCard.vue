@@ -54,7 +54,7 @@ const mensajeBloqueo = computed(() => {
     <div class="contenido">
 
       <span class="etiqueta">
-        BANDUAIRLINES · CUENTAS
+        BANDUAIRLINES
       </span>
 
       <h2 class="nombre">

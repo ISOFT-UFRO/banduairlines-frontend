@@ -92,7 +92,7 @@ watch(() => props.mensajeExito, (mensaje) => {
     <section class="admin-panel" aria-labelledby="titulo-administradores">
       <header class="admin-encabezado">
         <div>
-          <p class="admin-etiqueta">BANDUAIRLINES · CUENTAS</p>
+          <p class="admin-etiqueta">BANDUAIRLINES</p>
           <h1 id="titulo-administradores">Administrar cuentas</h1>
           <p class="admin-descripcion">Crea, consulta y desactiva cuentas de administrador.</p>
         </div>
