@@ -105,14 +105,14 @@ const mensajeBloqueo = computed(() => {
       </div>
     </div>
 
-    <!-- La funcionalidad del botón corresponde a RF8 -->
+    <!-- El canje se gestiona en un flujo separado del catálogo. -->
     <button
       type="button"
       class="boton-canje"
       disabled
       :title="
         beneficio.disponible
-          ? 'La función de canje se implementará en RF8'
+          ? 'El canje se realiza desde su flujo correspondiente.'
           : mensajeBloqueo
       "
     >
