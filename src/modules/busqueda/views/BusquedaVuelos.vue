@@ -7,6 +7,7 @@ import SelectorPasajeros from '../components/SelectorPasajeros.vue'
 import { PASAJEROS_INICIALES } from '../constants/pasajeros'
 import { buscarAlternativas, listarAeropuertos } from '../services/vuelos'
 import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { SeleccionTarifa } from '../types/tarifas'
 import { errorPasajeros, resumenPasajeros, totalPasajeros } from '../utils/pasajeros'
 import type { Aeropuerto, AlternativaVuelo } from '../services/vuelos'
 import { diaDeViaje, fechaDeViaje, precioClp } from '../utils/formato'
@@ -46,6 +47,7 @@ const buscando = ref(false)
 const errorBusqueda = ref('')
 const busqueda = ref<Busqueda | null>(null)
 const tramoActivo = ref<Tramo>('ida')
+const seleccionTarifas = ref<Partial<Record<Tramo, SeleccionTarifa>>>({})
 const popupPasajeros = ref<HTMLDetailsElement>()
 const tituloResultados = ref<HTMLElement>()
 let catalogo: AbortController | undefined
@@ -137,6 +139,7 @@ function limpiarResultados() {
   errorBusqueda.value = ''
   busqueda.value = null
   tramoActivo.value = 'ida'
+  seleccionTarifas.value = {}
 }
 
 async function buscar() {
@@ -352,7 +355,15 @@ onUnmounted(() => {
           :key="tramoActivo"
           :vuelos="tramoActivo === 'regreso' ? busqueda.vuelosRegreso : busqueda.vuelosIda"
           :fecha="tramoActivo === 'regreso' && busqueda.regreso ? busqueda.regreso : busqueda.ida"
+          :pasajeros="busqueda.pasajeros"
+          :seleccion-tarifa="seleccionTarifas[tramoActivo]"
+          @seleccionar-tarifa="seleccionTarifas[tramoActivo] = $event"
         />
+        <p v-if="seleccionTarifas[tramoActivo]" class="seleccion-tarifa" role="status">
+          Tarifa {{ seleccionTarifas[tramoActivo]!.tarifa.pack.nombre }} seleccionada para el vuelo de
+          {{ tramoActivo === 'regreso' ? 'regreso' : 'ida' }} ·
+          {{ precioClp(seleccionTarifas[tramoActivo]!.tarifa.precioTotalTarifas) }} en total
+        </p>
       </section>
 
       <section id="destinos" class="destinos" aria-labelledby="destinos-titulo">

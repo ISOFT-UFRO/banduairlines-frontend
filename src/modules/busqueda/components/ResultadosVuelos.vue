@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { AlternativaVuelo } from '../services/vuelos'
+import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { SeleccionTarifa } from '../types/tarifas'
 import { duracion, escalas, fechaDeViaje, horaLocal, precioClp } from '../utils/formato'
 import IconoBusqueda from './IconoBusqueda.vue'
+import TarifasVuelo from './TarifasVuelo.vue'
 
 const props = defineProps<{
   vuelos: AlternativaVuelo[]
   fecha: string
+  pasajeros: PasajerosBusqueda
+  seleccionTarifa?: SeleccionTarifa | null
+}>()
+
+const emit = defineEmits<{
+  seleccionarTarifa: [seleccion: SeleccionTarifa]
 }>()
 
 const criterios = [
@@ -132,6 +141,13 @@ const vuelosOrdenados = computed(() => [...props.vuelos].sort((a, b) => {
             </li>
           </ol>
         </details>
+
+        <TarifasVuelo
+          :vuelo-ids="vuelo.tramos.map(tramo => tramo.id)"
+          :pasajeros="pasajeros"
+          :seleccionada="seleccionTarifa"
+          @seleccionar="emit('seleccionarTarifa', $event)"
+        />
       </li>
     </ul>
 
