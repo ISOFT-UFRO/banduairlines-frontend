@@ -10,14 +10,16 @@ const props = defineProps<{
   beneficio: Beneficio
 }>()
 
-// Formato de puntos: 1000 -> 1.000
-const costoFormateado = computed(() => {
-  return new Intl.NumberFormat('es-CL').format(
+const emit = defineEmits<{
+  seleccionar: [beneficio: Beneficio]
+}>()
+
+const costoFormateado = computed(() =>
+  new Intl.NumberFormat('es-CL').format(
     props.beneficio.costoPuntos
   )
-})
+)
 
-// Nombre visible del nivel exigido por el backend
 const nombreNivel = computed(() => {
   const niveles: Record<NivelFidelizacion, string> = {
     BASICO: 'Básico',
@@ -44,7 +46,6 @@ const mensajeBloqueo = computed(() => {
 
     NIVEL_INSUFICIENTE:
       'Tu nivel actual no cumple los requisitos para este beneficio.',
-
     PUNTOS_INSUFICIENTES:
       'No tienes suficientes puntos para canjear este beneficio.'
   }
@@ -74,7 +75,6 @@ const mensajeBloqueo = computed(() => {
       <div class="detalles">
         <div class="detalle">
           <span>Costo del beneficio</span>
-
           <strong>
             {{ costoFormateado }} puntos
           </strong>
@@ -82,10 +82,7 @@ const mensajeBloqueo = computed(() => {
 
         <div class="detalle">
           <span>Nivel requerido</span>
-
-          <strong>
-            {{ nombreNivel }}
-          </strong>
+          <strong>{{ nombreNivel }}</strong>
         </div>
 
         <div class="detalle">
@@ -104,7 +101,6 @@ const mensajeBloqueo = computed(() => {
         Cumples los requisitos informados por el servidor.
       </p>
 
-      <!-- Bloqueo confirmado por el backend -->
       <div
         v-else
         class="bloqueo"
@@ -113,6 +109,24 @@ const mensajeBloqueo = computed(() => {
         {{ mensajeBloqueo }}
       </div>
     </div>
+
+    <button
+      type="button"
+      class="boton-canje"
+      :disabled="!beneficio.disponible"
+      :title="
+        beneficio.disponible
+          ? 'Seleccionar beneficio para canjear'
+          : mensajeBloqueo
+      "
+      @click="emit('seleccionar', beneficio)"
+    >
+      {{
+        beneficio.disponible
+          ? 'Canjear beneficio'
+          : 'No disponible'
+      }}
+    </button>
   </article>
 </template>
 
@@ -202,6 +216,35 @@ const mensajeBloqueo = computed(() => {
   color: #634b13;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.boton-canje {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #0062e6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.boton-canje:hover:not(:disabled) {
+  background: #0052c6;
+}
+
+.boton-canje:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.boton-canje:focus-visible {
+  outline: 2px solid #082a50;
+  outline-offset: 3px;
 }
 
 @media (max-width: 600px) {

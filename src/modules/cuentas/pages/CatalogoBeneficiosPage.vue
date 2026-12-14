@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import {
-  onMounted,
-  onUnmounted,
-  ref
-} from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import CatalogoBeneficiosView from '../views/CatalogoBeneficiosView.vue'
+import ConfirmacionCanje from '../components/ConfirmacionCanje.vue'
+import ResultadoCanje from '../components/ResultadoCanje.vue'
 
-import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
+import {
+  limpiarSesionLocal,
+  obtenerSesion
+} from '../services/inicioSesionService'
+
 import { ErrorApi } from '../services/httpClient'
 
 import {
@@ -15,15 +17,40 @@ import {
   ErrorContratoCatalogo
 } from '../services/beneficiosService'
 
+import {
+  navegarCuentas
+} from '../services/navegacionCuentas'
+
+import {
+  useCanjeBeneficio
+} from '../composables/useCanjeBeneficio'
+
 import type {
   Beneficio,
   EstadoCatalogo
 } from '../types/beneficio'
-import { navegarCuentas } from '../services/navegacionCuentas'
 
 const beneficios = ref<Beneficio[]>([])
 const estado = ref<EstadoCatalogo>('cargando')
 const mensajeError = ref('')
+
+const canje = useCanjeBeneficio()
+
+const {
+  vista,
+  beneficioSeleccionado,
+  saldoPuntos,
+  errorSaldo,
+  procesando,
+  estadoResultado,
+  respuestaCanje,
+  codigoRechazo,
+  mensajeResultado,
+  puedeReintentar,
+  nombreBeneficio,
+  actualizacionFidelizacion,
+  actualizandoFidelizacion
+} = canje
 
 let controlador: AbortController | null = null
 let numeroSolicitud = 0
@@ -57,7 +84,6 @@ async function cargarCatalogo() {
   controlador = nuevoControlador
 
   try {
-    // GET /api/v1/fidelizacion/beneficios
     const resultado = await obtenerCatalogoBeneficios(
       nuevoControlador.signal
     )
@@ -77,7 +103,10 @@ async function cargarCatalogo() {
     ) return
 
     if (error instanceof ErrorApi) {
-      if (error.status === 401 || error.code === 'NO_AUTENTICADO') {
+      if (
+        error.status === 401 ||
+        error.code === 'NO_AUTENTICADO'
+      ) {
         limpiarSesionLocal()
         estado.value = 'sin-sesion'
       } else if (error.status === 403) {
@@ -88,20 +117,18 @@ async function cargarCatalogo() {
           'No fue posible consultar los beneficios. ' +
           error.message
       }
-    } else if (error instanceof ErrorContratoCatalogo) {
+    } else if (
+      error instanceof ErrorContratoCatalogo
+    ) {
       estado.value = 'error'
       mensajeError.value = error.message
+    } else if (!obtenerSesion()) {
+      limpiarSesionLocal()
+      estado.value = 'sin-sesion'
     } else {
-      const sesionActual = obtenerSesion()
-
-      if (!sesionActual) {
-        limpiarSesionLocal()
-        estado.value = 'sin-sesion'
-      } else {
-        estado.value = 'error'
-        mensajeError.value =
-          'Ocurrió un error al consultar el catálogo.'
-      }
+      estado.value = 'error'
+      mensajeError.value =
+        'Ocurrió un error al consultar el catálogo.'
     }
   } finally {
     if (controlador === nuevoControlador) {
@@ -110,23 +137,208 @@ async function cargarCatalogo() {
   }
 }
 
+async function seleccionarBeneficio(
+  beneficio: Beneficio
+) {
+  await canje.seleccionarBeneficio(beneficio)
+
+  if (
+    vista.value === 'catalogo' &&
+    !obtenerSesion()
+  ) {
+    void cargarCatalogo()
+  }
+}
+
+async function reintentarSaldo() {
+  await canje.consultarSaldo()
+
+  if (vista.value === 'catalogo') {
+    void cargarCatalogo()
+  }
+}
+
+async function volverCatalogo() {
+  canje.volverCatalogo()
+  await cargarCatalogo()
+  await nextTick()
+  document.getElementById('catalogo-beneficios-titulo')?.focus()
+}
+
 onMounted(() => {
-  void cargarCatalogo()
+  canje.inicializar()
+
+  if (vista.value === 'catalogo') {
+    void cargarCatalogo()
+  }
 })
 
 onUnmounted(() => {
   desmontado = true
   numeroSolicitud++
   controlador?.abort()
+  canje.desmontar()
 })
 </script>
 
 <template>
   <CatalogoBeneficiosView
+    v-if="vista === 'catalogo'"
     :beneficios="beneficios"
     :estado="estado"
     :mensaje-error="mensajeError"
     @reintentar="cargarCatalogo"
-    @iniciar-sesion="navegarCuentas('/cuentas/inicio-sesion')"
+    @iniciar-sesion="
+      navegarCuentas('/cuentas/inicio-sesion')
+    "
+    @seleccionar="seleccionarBeneficio"
+  />
+
+  <main
+    v-else-if="vista === 'consultando-saldo'"
+    class="estado-intermedio"
+    role="status"
+  >
+    <section class="tarjeta-intermedia">
+      <h2>Consultando tus puntos</h2>
+      <p>
+        Estamos verificando tu saldo disponible.
+      </p>
+    </section>
+  </main>
+
+  <main
+    v-else-if="vista === 'error-saldo'"
+    class="estado-intermedio"
+  >
+    <section
+      class="tarjeta-intermedia"
+      role="alert"
+    >
+      <h2>No se pudo continuar</h2>
+
+      <p>{{ errorSaldo }}</p>
+
+      <button
+        type="button"
+        @click="reintentarSaldo"
+      >
+        Reintentar consulta
+      </button>
+
+      <button
+        type="button"
+        @click="volverCatalogo"
+      >
+        Volver al catálogo
+      </button>
+    </section>
+  </main>
+
+  <ConfirmacionCanje
+    v-else-if="
+      vista === 'confirmacion' &&
+      beneficioSeleccionado
+    "
+    :beneficio="beneficioSeleccionado"
+    :saldo-puntos="saldoPuntos"
+    :procesando="procesando"
+    @confirmar="canje.ejecutarCanje"
+    @cancelar="volverCatalogo"
+  />
+
+  <main
+    v-else-if="vista === 'procesando'"
+    class="estado-intermedio"
+    role="status"
+    aria-live="polite"
+  >
+    <section class="tarjeta-intermedia">
+      <h2>Procesando tu canje</h2>
+
+      <p>
+        Estamos esperando la confirmación del servidor.
+      </p>
+
+      <p>
+        No envíes otra solicitud mientras
+        se procesa el canje.
+      </p>
+    </section>
+  </main>
+
+  <ResultadoCanje
+    v-else-if="vista === 'resultado'"
+    :estado="estadoResultado"
+    :resultado="respuestaCanje"
+    :codigo-rechazo="codigoRechazo"
+    :mensaje="mensajeResultado"
+    :nombre-beneficio="nombreBeneficio"
+    :puede-reintentar="puedeReintentar"
+    :actualizacion="actualizacionFidelizacion"
+    :actualizando="actualizandoFidelizacion"
+    @volver="volverCatalogo"
+    @reintentar="canje.ejecutarCanje"
+    @ver-historial="
+      navegarCuentas('/cuentas/fidelizacion')
+    "
   />
 </template>
+
+<style scoped>
+.estado-intermedio {
+  min-height: calc(100vh - 56px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50px 20px;
+  box-sizing: border-box;
+  background: #d9d9d9;
+  color: #082a50;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.tarjeta-intermedia {
+  width: 100%;
+  max-width: 355px;
+  padding: 30px;
+  border-radius: 11px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.tarjeta-intermedia h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.tarjeta-intermedia p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tarjeta-intermedia button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #0062e6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0062c9;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tarjeta-intermedia button:first-of-type {
+  background: #0062e6;
+  color: #ffffff;
+}
+
+.tarjeta-intermedia button:focus-visible {
+  outline: 2px solid #082a50;
+  outline-offset: 3px;
+}
+</style>
