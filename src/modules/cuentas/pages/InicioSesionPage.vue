@@ -10,7 +10,6 @@ import {
 
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]
-  crearCuenta: []
 }>()
 const enviando = ref(false)
 const errorServidor = ref('')
@@ -95,7 +94,7 @@ function navegar(ruta: string) {
     :error-servidor="errorServidor"
     @acceder="acceder"
     @editar="errorServidor = ''; mostrarAviso = false"
-    @crear-cuenta="emit('crearCuenta')"
+    @crear-cuenta="navegar('/cuentas/registro')"
     @recuperar-contrasena="navegar('/cuentas/recuperar-contrasena')"
   >
     <template #titulo>{{ usuarioActual ? 'Hola, ' + usuarioActual.nombres : 'Bienvenido de nuevo' }}</template>
