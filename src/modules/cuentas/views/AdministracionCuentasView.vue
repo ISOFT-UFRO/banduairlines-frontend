@@ -236,7 +236,7 @@ h2 { margin-bottom: .75rem; color: #17375e; font-size: 1.25rem; }
 .admin-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .admin-campo { display: flex; flex-direction: column; gap: .4rem; }
 .admin-campo label { font-weight: 600; }
-.admin-campo input { min-height: 2.75rem; padding: .65rem .75rem; border: 1px solid #aab8c9; border-radius: .35rem; color: #233d5a; font: inherit; }
+.admin-campo input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.75rem; padding: .65rem .75rem; border: 1px solid #aab8c9; border-radius: .35rem; color: #233d5a; font: inherit; }
 .admin-campo input:focus-visible, button:focus-visible { outline: 3px solid #77aaff; outline-offset: 2px; }
 .admin-formulario-acciones { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; }
 .admin-boton { min-height: 2.6rem; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .4rem; font: inherit; font-weight: 600; cursor: pointer; }
