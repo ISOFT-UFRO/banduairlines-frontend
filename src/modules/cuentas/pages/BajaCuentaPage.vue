@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ErrorApi } from '../services/httpClient'
-import { limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
+import { limpiarSesionLocal, usuarioActual } from '../services/inicioSesionService'
+import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
 import { solicitarBajaCuenta } from '../services/bajaCuentaService'
 import BajaCuentaView from '../views/BajaCuentaView.vue'
 import AccesoCuentaView from '../views/AccesoCuentaView.vue'
 
 const enviando = ref(false)
 const completada = ref(false)
-const sesionVigente = ref(Boolean(obtenerSesion()))
+const sesionVigente = computed(() => Boolean(usuarioActual.value))
 const sesionExpirada = ref(false)
 const errorServidor = ref('')
 const errorContrasena = ref('')
 const emit = defineEmits<{ sesionTerminada: [] }>()
+usarRetornoPorSesion()
 
 async function confirmar(datos: { contrasenaActual: string }) {
   if (enviando.value || completada.value) return
-  if (!obtenerSesion()) {
-    limpiarSesionLocal()
-    sesionVigente.value = false
+  if (!usuarioActual.value) {
     sesionExpirada.value = true
     return
   }
@@ -31,9 +31,8 @@ async function confirmar(datos: { contrasenaActual: string }) {
     completada.value = true
     emit('sesionTerminada')
   } catch (error) {
-    if (!obtenerSesion() || (error instanceof ErrorApi && (error.status === 401 || error.code === 'NO_AUTENTICADO'))) {
-      limpiarSesionLocal()
-      sesionVigente.value = false
+    if (!usuarioActual.value || (error instanceof ErrorApi && (error.status === 401 || error.code === 'NO_AUTENTICADO'))) {
+      if (usuarioActual.value) limpiarSesionLocal()
       sesionExpirada.value = true
     } else if (error instanceof ErrorApi && error.code === 'CONTRASENA_ACTUAL_INCORRECTA') {
       errorContrasena.value = 'La contraseña actual no coincide.'
