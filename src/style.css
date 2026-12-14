@@ -1,7 +1,21 @@
+@font-face {
+  font-family: Inter;
+  src: url('/busqueda/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   font-family: Inter, 'Segoe UI', system-ui, sans-serif;
-  color: #142647;
-  background: #f6f8fc;
+  --tinta: #102e50;
+  --secundario: #506682;
+  --azul: #005bea;
+  --marino: #00368b;
+  --borde: #dce5ef;
+  --campo: #f1f5f9;
+  --sombra: 0 3px 10px rgb(17 46 81 / 5%);
+  color: var(--tinta);
+  background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

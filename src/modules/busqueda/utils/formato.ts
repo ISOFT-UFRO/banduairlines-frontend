@@ -1,3 +1,5 @@
+import type { PasajerosBusqueda } from '../types/pasajeros'
+
 const moneda = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' })
 const dia = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Santiago',
@@ -5,16 +7,14 @@ const dia = new Intl.DateTimeFormat('en-CA', {
   month: '2-digit',
   day: '2-digit',
 })
-const fechaLarga = new Intl.DateTimeFormat('es-CL', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-})
+const diaMes = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short' })
+const diaSemana = new Intl.DateTimeFormat('es-CL', { weekday: 'short', day: 'numeric', month: 'short' })
 
 export const precioClp = (precio: number) => moneda.format(precio)
 
-export function fechaDeViaje(fecha: string) {
-  return fechaLarga.format(new Date(fecha + 'T12:00:00'))
+export function etiquetaPasajeros({ cantidadAdultos, cantidadNinos, cantidadBebes }: PasajerosBusqueda) {
+  if (cantidadNinos || cantidadBebes) return (cantidadAdultos + cantidadNinos + cantidadBebes) + ' pasajeros'
+  return cantidadAdultos === 1 ? '1 adulto' : cantidadAdultos + ' adultos'
 }
 
 export function diaDeViaje(diasDesdeHoy = 0) {
@@ -36,7 +36,8 @@ export function duracion(minutos: number) {
   return partes.filter(Boolean).join(' ') || '0 min'
 }
 
-export function escalas(cantidad: number) {
-  if (cantidad === 0) return 'Directo'
-  return cantidad === 1 ? '1 escala' : cantidad + ' escalas'
+export function fechaCorta(fecha: string, conDia = true) {
+  const partes = (conDia ? diaSemana : diaMes).formatToParts(new Date(fecha + 'T12:00:00'))
+  const texto = partes.filter(p => p.type !== 'literal').map(p => p.value.replace('.', '')).join(' ')
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
 }

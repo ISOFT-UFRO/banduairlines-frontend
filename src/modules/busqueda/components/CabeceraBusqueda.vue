@@ -29,7 +29,7 @@ function mostrarAviso(seccion: string) {
 <template>
   <header class="cabecera">
     <div class="barra" @keydown.esc="cerrarMenu">
-      <a href="#" class="inicio" aria-label="Inicio de BanduAirlines" @click="menuAbierto = false">
+      <a href="#" class="inicio" aria-label="Inicio de BanduAirlines" @click.prevent="volverAlBuscador">
         <img src="/busqueda/logo-banduairlines.png" alt="BanduAirlines" width="260" height="73" />
       </a>
 
@@ -43,7 +43,7 @@ function mostrarAviso(seccion: string) {
       </button>
 
       <nav id="menu-principal" aria-label="Navegación principal" :class="{ abierto: menuAbierto }">
-        <a href="#" aria-current="page" @click="volverAlBuscador">Comprar Vuelos</a>
+        <a href="#" aria-current="page" @click.prevent="volverAlBuscador">Comprar Vuelos</a>
         <button v-for="seccion in secciones" :key="seccion" type="button"
           aria-haspopup="dialog" @click="mostrarAviso(seccion)">
           {{ seccion }}
@@ -62,7 +62,7 @@ function mostrarAviso(seccion: string) {
         </div>
         <button type="button" class="viajes" aria-haspopup="dialog" @click="mostrarAviso('Mis Viajes')">
           <IconoBusqueda nombre="origen" />
-          Mis Viajes
+          <span>Mis Viajes</span>
         </button>
         <button type="button" class="perfil" aria-label="Mi cuenta" aria-haspopup="dialog"
           @click="mostrarAviso('Mi cuenta')">
@@ -85,143 +85,103 @@ function mostrarAviso(seccion: string) {
 </template>
 
 <style scoped>
-.cabecera {
-  --azul: #083e91;
-  background: #fff;
-  border-bottom: 1px solid #e6ebf4;
-}
-
 .barra {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
-  gap: clamp(1.5rem, 2.6vw, 3rem);
-  width: min(86rem, calc(100% - 5vw));
-  min-height: 5.25rem;
+  gap: clamp(18px, 2.1vw, 40px);
+  width: min(96%, 1680px);
+  min-height: clamp(78px, 5.8vw, 96px);
   margin-inline: auto;
-  color: #182d50;
-  font-size: .9rem;
-  font-weight: 600;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 500;
+  color: #141922;
 }
 
-.inicio img {
-  display: block;
-  width: clamp(9rem, 12vw, 11.5rem);
-  height: auto;
-}
-
-.barra button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-
+.inicio { margin-right: auto; }
+.inicio img { display: block; width: clamp(142px, 11.6vw, 202px); height: auto; }
+.barra button { padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 .barra .boton-menu { display: none; }
-.barra svg { width: 1.25rem; height: 1.25rem; }
+.barra svg { width: 1.3em; height: 1.3em; }
 
 nav {
   display: flex;
-  align-self: stretch;
-  justify-content: space-evenly;
-  gap: clamp(.875rem, 1.6vw, 1.75rem);
-}
-
-nav > * {
-  position: relative;
-  display: grid;
   align-items: center;
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-  text-wrap: balance;
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 44px);
 }
 
-nav [aria-current], .barra nav button:hover { color: #1052c1; }
+nav > * { max-width: 5.3em; line-height: 1.25; text-decoration: none; }
+nav > :nth-child(2) { max-width: 4.6em; }
+nav > :nth-child(4) { max-width: 6.6em; }
+nav [aria-current], .barra nav button:hover { color: #0644b7; }
 nav [aria-current] { font-weight: 750; }
 
-nav [aria-current]::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: currentColor;
-  border-radius: 3px 3px 0 0;
-  content: '';
-}
-
-.accesos, .sesion, .barra .viajes, .barra .perfil {
+.accesos, .barra .viajes, .barra .perfil {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .625rem;
+  gap: .55em;
+}
+.accesos { color: var(--marino); font-size: .96em; font-weight: 550; }
+.sesion {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-content: center;
+  gap: 0 .26em;
+  width: 12.5em;
+  min-height: 4em;
+  border: 1px solid #1155c4;
+  border-radius: 99px;
   white-space: nowrap;
 }
-
-.accesos { color: var(--azul); font-size: .86rem; }
-
-.sesion {
-  gap: .3rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--azul);
-  border-radius: 99px;
-}
-
-.sesion span { opacity: .6; }
-.sesion button { min-height: 2.625rem; }
 .sesion:hover { background: #f1f6ff; }
 .sesion button:hover { text-decoration: underline; text-underline-offset: 3px; }
-
 .barra .viajes, .barra .perfil {
-  min-height: 2.75rem;
+  min-height: 4em;
   border-radius: 99px;
-  background: var(--azul);
+  background: var(--marino);
   color: #fff;
 }
-
-.barra .viajes { gap: .5rem; padding-inline: 1.125rem; }
-.barra .perfil { width: 2.75rem; }
+.barra .viajes { padding-inline: 1.1em; }
+.viajes span { max-width: 3em; }
+.barra .perfil { width: 2.35em; min-height: 2.35em; }
 .barra :is(.viajes, .perfil):hover { background: #1052c1; }
-
 dialog {
   width: min(24rem, calc(100% - 2rem));
   padding: 1.5rem;
   border: 0;
   border-radius: 1rem;
-  color: #142647;
+  color: var(--tinta);
 }
-
 dialog::backdrop { background: rgb(11 24 51 / .5); }
 dialog h2 { margin: 0; font-size: 1.25rem; }
-dialog p { color: #526482; line-height: 1.5; }
+dialog p { color: var(--secundario); line-height: 1.5; }
 dialog form { text-align: right; }
 
-@media (68rem < width <= 87rem) {
-  .barra { gap: 1.5rem; }
-  nav > * { max-width: 6.2rem; }
-  .sesion { padding-inline: .875rem; }
-  .barra .viajes { padding-inline: .875rem; }
+@media (max-width: 1110px) {
+  .barra { gap: 14px; }
+  nav { gap: 14px; }
+  .sesion { width: 10.5em; }
+  .barra .viajes { padding-inline: .9em; }
 }
-
-@media (max-width: 68rem) {
-  .barra {
-    grid-template-columns: 1fr auto;
-    gap: 0;
-    padding-top: .875rem;
-    min-height: auto;
-  }
-  .inicio { justify-self: start; }
-  nav { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; }
-  nav > * { min-height: 3.5rem; }
+@media (max-width: 960px) {
+  .barra { flex-wrap: wrap; padding-top: .875rem; width: 92%; }
+  nav { order: 1; width: 100%; padding-block: .45rem .75rem; }
+  nav > :is(a,button), .viajes span { max-width: none; }
+  .sesion { display: flex; width: auto; padding-inline: 1.15em; align-items: center; }
+  .sesion, .barra .viajes { min-height: 3.25em; }
 }
-
-@media (max-width: 45rem) {
+@media (max-width: 720px) {
   .barra {
+    display: grid;
     grid-template-columns: 1fr auto auto;
     padding-block: .625rem;
-    column-gap: .5rem;
-    width: calc(100% - 1.75rem);
+    gap: 0 .5rem;
+    min-height: auto;
+    width: calc(100% - 2rem);
+    font-size: .875rem;
   }
-
   .inicio img { width: clamp(7rem, 32vw, 9rem); }
   .barra .boton-menu {
     display: grid;
@@ -230,20 +190,20 @@ dialog form { text-align: right; }
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    color: var(--azul);
+    color: var(--marino);
   }
   .boton-menu[aria-expanded="true"] { background: #edf4ff; }
   .accesos { display: contents; }
   .barra .viajes { grid-area: 1 / 2; min-height: 2.5rem; padding-inline: .875rem; }
   .barra .perfil { grid-area: 3 / 3; width: 2.5rem; min-height: 2.5rem; }
-  .sesion { grid-area: 3 / 1 / 4 / 3; }
+  .sesion { grid-area: 3 / 1 / 4 / 3; justify-content: center; }
   nav:not(.abierto), nav:not(.abierto) + .accesos :is(.sesion, .perfil) { display: none; }
-  nav { flex-direction: column; gap: 0; margin-block: .625rem 1rem; }
+  nav { grid-area: 2 / 1 / 3 / -1; flex-direction: column; align-items: stretch; gap: 0; }
   .barra nav > :is(a, button) {
+    display: flex;
+    align-items: center;
     min-height: 2.875rem;
-    border-bottom: 1px solid #e6ebf4;
-    text-align: left;
+    border-bottom: 1px solid var(--borde);
   }
-  nav [aria-current]::after { display: none; }
 }
 </style>

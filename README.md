@@ -2,6 +2,13 @@
 
 BanduAirlines es una plataforma web para buscar, reservar, pagar y gestionar pasajes de una aerolínea nacional de bajo costo, desarrollada como proyecto semestral de Ingeniería de Software (ICC712), 2° semestre 2026, en la Universidad de La Frontera. Este repositorio contiene la aplicación web, desarrollada en Vue.js.
 
+## Puesta en marcha local
+
+1. Inicia el backend desde una rama con los endpoints `/api/v1/busqueda/aeropuertos` y `/api/v1/busqueda/itinerario`, como `develop`. La base de datos debe tener aeropuertos, vuelos programados, asientos y tarifas para obtener resultados.
+2. En este repositorio, ejecuta `npm ci` y `npm run dev`.
+
+El servidor de Vite reenvía las consultas de búsqueda a `http://localhost:8080`. Si el backend está en otro puerto, configura `VITE_API_URL` en `.env.local` y reinicia Vite. En producción, la aplicación solicita `/api/v1/busqueda` en el mismo dominio que sirve el frontend.
+
 # Guía de Arquitectura y Trabajo
 
 Este repositorio utiliza una arquitectura modular diseñada para que los múltiples equipos puedan trabajar en paralelo sobre el mismo cliente Vue.js sin generar conflictos masivos de código. 
