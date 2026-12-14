@@ -23,6 +23,7 @@ const routes = [
     path: '/cuentas/beneficios',
     name: 'cuentas-beneficios',
     component: CatalogoBeneficiosPage,
+  },
   rutaPerfilPasajero,
   {
     path: '/cuentas/baja',
