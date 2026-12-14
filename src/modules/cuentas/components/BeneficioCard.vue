@@ -10,14 +10,16 @@ const props = defineProps<{
   beneficio: Beneficio
 }>()
 
-// Formato de puntos: 1000 -> 1.000
-const costoFormateado = computed(() => {
-  return new Intl.NumberFormat('es-CL').format(
+const emit = defineEmits<{
+  seleccionar: [beneficio: Beneficio]
+}>()
+
+const costoFormateado = computed(() =>
+  new Intl.NumberFormat('es-CL').format(
     props.beneficio.costoPuntos
   )
-})
+)
 
-// Nombre visible del nivel exigido por el backend
 const nombreNivel = computed(() => {
   const niveles: Record<NivelFidelizacion, string> = {
     BASICO: 'Básico',
@@ -28,15 +30,12 @@ const nombreNivel = computed(() => {
   return niveles[props.beneficio.nivelRequerido]
 })
 
-// Traducción de los motivos que puede entregar la API
 const mensajeBloqueo = computed(() => {
   const mensajes: Record<MotivoBloqueo, string> = {
     BENEFICIO_AGOTADO:
       'Este beneficio se encuentra agotado.',
-
     NIVEL_INSUFICIENTE:
       'Tu nivel actual no cumple los requisitos para este beneficio.',
-
     PUNTOS_INSUFICIENTES:
       'No tienes suficientes puntos para canjear este beneficio.'
   }
@@ -52,7 +51,6 @@ const mensajeBloqueo = computed(() => {
 <template>
   <article class="beneficio-card">
     <div class="contenido">
-
       <span class="etiqueta">
         BANDUAIRLINES
       </span>
@@ -71,7 +69,6 @@ const mensajeBloqueo = computed(() => {
       <div class="detalles">
         <div class="detalle">
           <span>Costo del beneficio</span>
-
           <strong>
             {{ costoFormateado }} puntos
           </strong>
@@ -79,14 +76,10 @@ const mensajeBloqueo = computed(() => {
 
         <div class="detalle">
           <span>Nivel requerido</span>
-
-          <strong>
-            {{ nombreNivel }}
-          </strong>
+          <strong>{{ nombreNivel }}</strong>
         </div>
       </div>
 
-      <!-- Disponibilidad confirmada por el backend -->
       <p
         v-if="beneficio.disponible"
         class="disponible"
@@ -95,7 +88,6 @@ const mensajeBloqueo = computed(() => {
         Beneficio disponible
       </p>
 
-      <!-- Bloqueo confirmado por el backend -->
       <div
         v-else
         class="bloqueo"
@@ -105,16 +97,16 @@ const mensajeBloqueo = computed(() => {
       </div>
     </div>
 
-    <!-- El canje se gestiona en un flujo separado del catálogo. -->
     <button
       type="button"
       class="boton-canje"
-      disabled
+      :disabled="!beneficio.disponible"
       :title="
         beneficio.disponible
-          ? 'El canje se realiza desde su flujo correspondiente.'
+          ? 'Seleccionar beneficio para canjear'
           : mensajeBloqueo
       "
+      @click="emit('seleccionar', beneficio)"
     >
       {{
         beneficio.disponible
@@ -220,11 +212,21 @@ const mensajeBloqueo = computed(() => {
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+}
+
+.boton-canje:hover:not(:disabled) {
+  background: #0052c6;
 }
 
 .boton-canje:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.boton-canje:focus-visible {
+  outline: 2px solid #082a50;
+  outline-offset: 3px;
 }
 
 @media (max-width: 600px) {

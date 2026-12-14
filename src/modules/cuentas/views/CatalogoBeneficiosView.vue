@@ -15,14 +15,13 @@ defineProps<{
 const emit = defineEmits<{
   reintentar: []
   iniciarSesion: []
+  seleccionar: [beneficio: Beneficio]
 }>()
 </script>
 
 <template>
   <main class="catalogo">
     <div class="contenedor">
-
-      <!-- Encabezado -->
       <header class="encabezado">
         <span class="etiqueta">
           BANDUAIRLINES
@@ -36,7 +35,6 @@ const emit = defineEmits<{
         </p>
       </header>
 
-      <!-- Usuario sin sesión -->
       <section
         v-if="estado === 'sin-sesion'"
         class="panel-estado"
@@ -58,7 +56,6 @@ const emit = defineEmits<{
         </button>
       </section>
 
-      <!-- Usuario sin permisos -->
       <section
         v-else-if="estado === 'sin-permiso'"
         class="panel-estado"
@@ -72,7 +69,6 @@ const emit = defineEmits<{
         </p>
       </section>
 
-      <!-- Cargando -->
       <section
         v-else-if="estado === 'cargando'"
         class="panel-estado"
@@ -87,7 +83,6 @@ const emit = defineEmits<{
         </p>
       </section>
 
-      <!-- Error del servidor -->
       <section
         v-else-if="estado === 'error'"
         class="panel-estado"
@@ -106,7 +101,6 @@ const emit = defineEmits<{
         </button>
       </section>
 
-      <!-- Catálogo vacío -->
       <section
         v-else-if="beneficios.length === 0"
         class="panel-estado"
@@ -128,7 +122,6 @@ const emit = defineEmits<{
         </button>
       </section>
 
-      <!-- Catálogo obtenido desde la API -->
       <section
         v-else
         class="seccion-beneficios"
@@ -158,10 +151,10 @@ const emit = defineEmits<{
             v-for="beneficio in beneficios"
             :key="beneficio.idBeneficio"
             :beneficio="beneficio"
+            @seleccionar="emit('seleccionar', beneficio)"
           />
         </div>
       </section>
-
     </div>
   </main>
 </template>

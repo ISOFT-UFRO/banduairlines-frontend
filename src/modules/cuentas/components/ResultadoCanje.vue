@@ -18,15 +18,18 @@ const props = withDefaults(defineProps<{
   codigoRechazo?: CodigoRechazoCanje | null
   mensaje?: string | null
   nombreBeneficio?: string | null
+  puedeReintentar?: boolean
 }>(), {
   resultado: null,
   codigoRechazo: null,
   mensaje: null,
-  nombreBeneficio: null
+  nombreBeneficio: null,
+  puedeReintentar: false
 })
 
 const emit = defineEmits<{
   volver: []
+  reintentar: []
 }>()
 
 const formateador = new Intl.NumberFormat('es-CL')
@@ -34,31 +37,25 @@ const formateador = new Intl.NumberFormat('es-CL')
 const mensajesRechazo: Record<CodigoRechazoCanje, string> = {
   BENEFICIO_AGOTADO:
     'Este beneficio se encuentra agotado o no está habilitado.',
-
   BENEFICIO_NO_ENCONTRADO:
     'El beneficio seleccionado no existe.',
-
   NIVEL_INSUFICIENTE:
     'Tu nivel actual no permite canjear este beneficio.',
-
   PUNTOS_INSUFICIENTES:
     'No tienes suficientes puntos para realizar este canje.',
-
   CANJE_DUPLICADO:
     'La clave de esta solicitud ya fue utilizada para otro beneficio.',
-
   CUENTA_NO_ENCONTRADA:
     'No se pudo encontrar tu cuenta de pasajero.',
-
   MILLAS_NO_DISPONIBLES:
     'El servicio de millas no está disponible.',
-
   MOVIMIENTOS_NO_DISPONIBLES:
     'El servicio de movimientos no está disponible.'
 }
 
 const canjeConfirmado = computed(() =>
-  props.estado === 'exito' && props.resultado !== null
+  props.estado === 'exito' &&
+  props.resultado !== null
 )
 
 const canjeRechazado = computed(() =>
@@ -91,7 +88,8 @@ const descripcion = computed(() => {
       'El servidor rechazó la solicitud de canje.'
   }
 
-  return 'No fue posible confirmar el resultado de la operación. Revisa tu historial antes de intentar otro canje.'
+  return props.mensaje?.trim() ||
+    'No fue posible confirmar el resultado de la operación. Revisa tu historial antes de iniciar otro canje.'
 })
 
 function formatearPuntos(cantidad: number): string {
@@ -171,17 +169,28 @@ function formatearPuntos(cantidad: number): string {
         v-else-if="!canjeRechazado"
         class="nota"
       >
-        No realices otra solicitud con una clave
-        diferente sin comprobar primero el resultado.
+        No inicies otro canje con una clave diferente
+        mientras desconozcas el resultado de este.
       </p>
 
-      <button
-        type="button"
-        class="boton-volver"
-        @click="emit('volver')"
-      >
-        Volver a beneficios
-      </button>
+      <div class="acciones">
+        <button
+          v-if="estado === 'error' && puedeReintentar"
+          type="button"
+          class="boton-reintentar"
+          @click="emit('reintentar')"
+        >
+          Reintentar el mismo canje
+        </button>
+
+        <button
+          type="button"
+          class="boton-volver"
+          @click="emit('volver')"
+        >
+          Volver a beneficios
+        </button>
+      </div>
     </section>
   </main>
 </template>
@@ -269,24 +278,44 @@ h1 {
   line-height: 1.5;
 }
 
-.boton-volver {
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.boton-volver,
+.boton-reintentar {
   width: 100%;
   min-height: 36px;
   padding: 10px 14px;
-  border: 0;
   border-radius: 6px;
-  background: #0062e6;
-  color: #ffffff;
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.boton-volver {
+  border: 0;
+  background: #0062e6;
+  color: #ffffff;
+}
+
+.boton-reintentar {
+  border: 1px solid #0062e6;
+  background: #ffffff;
+  color: #0062c9;
 }
 
 .boton-volver:hover {
   background: #0052c6;
 }
 
-.boton-volver:focus-visible {
+.boton-reintentar:hover {
+  background: #edf4ff;
+}
+
+button:focus-visible {
   outline: 2px solid #082a50;
   outline-offset: 3px;
 }
