@@ -1,6 +1,7 @@
 import InicioSesionPage from './pages/InicioSesionPage.vue'
 import { rutaPerfilPasajero } from './perfilRoutes'
 import RegistroPasajeroPage from './pages/RegistroPasajeroPage.vue'
+import CatalogoBeneficiosPage from './pages/CatalogoBeneficiosPage.vue'
 import BajaCuentaPage from './pages/BajaCuentaPage.vue'
 import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
 import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
@@ -17,6 +18,11 @@ const routes = [
     path: '/cuentas/registro',
     name: 'cuentas-registro',
     component: RegistroPasajeroPage,
+  },
+  {
+    path: '/cuentas/beneficios',
+    name: 'cuentas-beneficios',
+    component: CatalogoBeneficiosPage,
   },
   rutaPerfilPasajero,
   {

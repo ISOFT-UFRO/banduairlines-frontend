@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, ref, shallowRef, useId } from 'vue'
 import ListaMovimientosPuntos from '../views/ListaMovimientosPuntos.vue'
+import { navegarCuentas } from '../services/navegacionCuentas'
 import { crearServicioFidelizacion, mensajeFidelizacion, solicitudFidelizacionKey,
   type NivelFidelizacion, type PaginaMovimientos, type ResumenFidelizacion,
   type SolicitudFidelizacion } from '../services/fidelizacionResumenService'
@@ -162,6 +163,7 @@ onMounted(() => {
             <p>{{ formatear.format(beneficio.costoPuntos) }} puntos · Nivel {{ nivel[beneficio.nivelRequerido] }}</p>
           </li>
         </ul>
+        <button type="button" @click="navegarCuentas('/cuentas/beneficios')">Ver catálogo completo</button>
       </section>
       <section :aria-labelledby="id + '-recientes'" class="tarjeta">
         <h2 :id="id + '-recientes'">Movimientos recientes</h2>
