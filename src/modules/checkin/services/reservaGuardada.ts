@@ -11,6 +11,15 @@ export function guardarReserva(reserva: ReservaCheckin): void {
   }
 }
 
+// Al cancelar la reserva (RF-08), la copia guardada queda desactualizada y se descarta.
+export function borrarReserva(codigoPnr: string): void {
+  try {
+    if (obtenerReserva()?.codigo_pnr === codigoPnr) sessionStorage.removeItem(CLAVE_RESERVA)
+  } catch {
+    // sessionStorage no disponible (modo privado, etc.)
+  }
+}
+
 export function obtenerReserva(): ReservaCheckin | null {
   try {
     const guardada = sessionStorage.getItem(CLAVE_RESERVA)
