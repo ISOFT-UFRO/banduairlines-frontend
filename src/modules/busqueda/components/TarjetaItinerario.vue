@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Itinerario, TarifaItinerario } from '../types/itinerarios'
+import type { Itinerario, PasajerosItinerario, TarifaItinerario } from '../types/itinerarios'
+import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import {
   diaDe, duracion, etiquetaCabina, fechaDeViaje, horaLocal, precioClp, textoEscalas,
 } from '../utils/formatoItinerario'
 
 const props = defineProps<{
   itinerario: Itinerario
+  pasajeros: PasajerosItinerario
 }>()
 
 const emit = defineEmits<{
+
   seleccionar: [itinerario: Itinerario, tarifa: TarifaItinerario]
 }>()
 
@@ -98,6 +101,10 @@ function nombreCabinas(tarifa: TarifaItinerario) {
             · {{ duracion(tramo.duracionMinutos) }}
             <template v-if="tramo.aeronaveModelo">· {{ tramo.aeronaveModelo }}</template>
           </span>
+          <details class="itinerario__cabinas">
+            <summary>Ver disponibilidad por cabina</summary>
+            <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" />
+          </details>
         </li>
       </ol>
     </details>
@@ -128,6 +135,7 @@ function nombreCabinas(tarifa: TarifaItinerario) {
 .tarifa__beneficios { margin: 4px 0 8px; padding-left: 18px; font-size: .85rem; color: #33415f; }
 .boton-primario { border: 0; border-radius: 10px; background: #2b6de8; color: #fff; font-weight: 600; padding: 10px 14px; }
 .boton-primario:hover { background: #1f57c2; }
+.itinerario__cabinas summary { font-size: .85rem; color: #2b6de8; }
 .itinerario__detalle ol, .itinerario__detalle li { text-align: left; }
 .itinerario__detalle summary { font-weight: 600; color: #2b6de8; }
 .itinerario__detalle ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }

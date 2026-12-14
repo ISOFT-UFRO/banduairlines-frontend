@@ -9,9 +9,8 @@ import { etiquetaPasajeros, fechaDeViaje } from '../utils/formatoItinerario'
 const props = defineProps<{ criterios: CriteriosItinerario }>()
 
 const emit = defineEmits<{
- 
   modificar: []
- 
+  
   seleccionar: [itinerario: Itinerario, tarifa: TarifaItinerario]
 }>()
 
@@ -83,6 +82,7 @@ onUnmounted(() => consulta?.abort())
           v-for="itinerario in ordenados"
           :key="itinerario.tramos.map(t => t.vueloId).join('-')"
           :itinerario="itinerario"
+          :pasajeros="criterios.pasajeros"
           @seleccionar="(i, t) => emit('seleccionar', i, t)"
         />
       </div>
