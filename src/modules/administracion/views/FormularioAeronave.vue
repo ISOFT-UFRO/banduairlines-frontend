@@ -11,7 +11,7 @@ import { sesionAdministracion, mensajeError } from '../services/api'
 import { crearAeronave, obtenerAeronave, recordarAeronave } from '../services/aeronaves'
 import { mapaAsientosPredeterminado } from '../services/mapaAsientos'
 import { validarId } from '../services/tarifas'
-import line from '../assets/campo-aeronave.svg'
+import line from '../assets/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

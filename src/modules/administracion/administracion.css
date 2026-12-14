@@ -6,7 +6,7 @@
   --admin-muted: #74777e;
   --admin-border: #e5e7eb;
   position: relative;
-  grid-template-rows: 94px 1fr auto;
+  grid-template-rows: auto 1fr auto;
   display: grid;
   min-height: 100vh;
   min-width: 0;
@@ -25,31 +25,42 @@
 .admin-shell :disabled { cursor: default; }
 .admin-shell :focus-visible { outline: 2px solid var(--admin-blue); outline-offset: 3px; }
 
-.admin-topbar { position: relative; min-width: 0; }
-.admin-top-logo { position: absolute; top: 21px; left: 26px; width: 229px; height: 65px; overflow: hidden; }
-.admin-top-logo img { position: absolute; width: 229px; top: -31.6px; }
-.admin-profile { position: absolute; z-index: 2; top: 10px; right: 25px; }
+/* Misma barra que la cabecera pública (busqueda/CabeceraBusqueda.vue): logo, menú y cuenta en una fila. */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.5vw, 40px);
+  min-width: 0;
+  min-height: clamp(78px, 5.8vw, 96px);
+  padding-inline: clamp(24px, 3.472vw, 60px);
+  color: #141922;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 500;
+}
+.admin-top-logo { flex: none; margin-right: auto; width: clamp(142px, 11.6vw, 202px); aspect-ratio: 229 / 65; overflow: hidden; }
+.admin-top-logo img { display: block; width: 100%; margin-top: -13.8%; }
+.admin-profile { flex: none; }
 .admin-profile-trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: .55em;
   padding: 0;
   border: 0;
   background: #fff;
 }
 .admin-profile-label {
-  position: relative;
   display: flex;
-  width: 224px;
-  min-height: 50px;
+  min-height: 4em;
   align-items: center;
-  padding: 0 30px;
-  border: 1px solid var(--admin-navy);
-  border-radius: 40px;
+  padding: 0 1.3em;
+  border: 1px solid #1155c4;
+  border-radius: 99px;
   color: var(--admin-navy);
-  font: 500 18px/22px 'Inter Variable', Inter, sans-serif;
+  font-size: .96em;
+  font-weight: 550;
+  white-space: nowrap;
 }
-.admin-profile-label img { position: absolute; right: -23px; top: 27px; }
+.admin-profile-trigger:hover .admin-profile-label { background: #f1f6ff; }
 .admin-profile-menu {
   position: absolute;
   right: 27px;
@@ -76,26 +87,31 @@
 }
 .admin-nav {
   display: flex;
-  gap: 22px;
-  min-height: 36px;
+  align-items: center;
+  gap: clamp(12px, 1vw, 24px);
+  font-size: clamp(13px, .9vw, 16px);
+  min-width: 0;
   overflow-x: auto;
-  padding: 0 0 10px;
   scrollbar-width: thin;
 }
 .admin-nav a, .admin-nav button {
   flex: none;
-  padding: 0 0 6px;
+  padding: 6px 0;
   border: 0;
-  border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--admin-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
 }
-.admin-nav a.selected { color: var(--admin-blue); border-bottom-color: var(--admin-blue); }
-.admin-nav a:hover, .admin-nav button:hover { color: var(--admin-blue); }
+.admin-nav a.selected { color: #0644b7; font-weight: 750; }
+.admin-nav a:hover, .admin-nav button:hover { color: #0644b7; }
 .admin-nav :focus-visible { outline-offset: -2px; }
+/* Cuando el menú deja de caber junto al logo pasa a una segunda fila, como la cabecera pública. */
+@media (max-width: 1439px) {
+  .admin-topbar { flex-wrap: wrap; row-gap: 0; padding-top: .875rem; }
+  .admin-nav { order: 1; width: 100%; padding-block: .45rem .75rem; }
+}
 .admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 82px; }
 .admin-page-header > div { align-self: start; }
 .admin-shell .admin-configuration { width: 194px; padding-inline: 6px; }
@@ -239,13 +255,9 @@
 }
 
 @media (max-width: 600px) {
-  .admin-shell { grid-template-rows: 76px 1fr auto; }
   .admin-main { padding-inline: 16px; }
-  .admin-top-logo { left: 8px; top: 14px; width: 160px; height: 50px; }
-  .admin-top-logo img { width: 160px; top: -20px; }
-  .admin-profile { right: 12px; }
-  .admin-profile-label { min-height: 40px; width: auto; padding: 0 12px; font-size: 14px; }
-  .admin-profile-label img { display: none; }
+  .admin-topbar { padding-inline: 16px; }
+  .admin-profile-label { min-height: 2.75em; padding: 0 1em; }
   .admin-page-header { flex-wrap: wrap; align-items: flex-start; min-height: 0; }
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .admin-card { padding: 16px; }
