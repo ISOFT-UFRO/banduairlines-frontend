@@ -14,7 +14,13 @@ import {
   realizarCanje,
   ErrorContratoCanje
 } from '../services/canjesService'
+import {
+  actualizarFidelizacionTrasCanje
+} from '../services/actualizacionFidelizacionService'
 
+import type {
+  ActualizacionFidelizacion
+} from '../services/actualizacionFidelizacionService'
 import type { Beneficio } from '../types/beneficio'
 import type {
   CodigoRechazoCanje,
@@ -125,20 +131,25 @@ export function useCanjeBeneficio() {
   const intentoActivo =
     ref<IntentoPendiente | null>(null)
 
+  const actualizacionFidelizacion =
+    ref<ActualizacionFidelizacion | null>(null)
+
+  const actualizandoFidelizacion = ref(false)
+
   let serieSaldo = 0
+  let serieActualizacion = 0
   let desmontado = false
 
   const puedeReintentar = computed(() => {
     const sesion = obtenerSesion()
-    const intento = intentoActivo.value
 
     return (
       !procesando.value &&
       estadoResultado.value === 'error' &&
-      intento !== null &&
-      sesion !== null &&
-      sesion.usuario.rol === 'PASAJERO' &&
-      sesion.usuario.idUsuario === intento.idUsuario
+      intentoActivo.value !== null &&
+      sesion?.usuario.rol === 'PASAJERO' &&
+      sesion.usuario.idUsuario ===
+        intentoActivo.value.idUsuario
     )
   })
 
@@ -148,7 +159,7 @@ export function useCanjeBeneficio() {
     null
   )
 
-  function claveUsuario(idUsuario: number): string {
+  function claveUsuario(idUsuario: number) {
     return PREFIJO_ALMACENAMIENTO + idUsuario
   }
 
@@ -193,7 +204,6 @@ export function useCanjeBeneficio() {
       )
 
       intentoActivo.value = intento
-
       return true
     } catch {
       return false
@@ -372,6 +382,58 @@ export function useCanjeBeneficio() {
     }
   }
 
+  async function refrescarFidelizacion(
+    idUsuario: number
+  ) {
+    const consulta = ++serieActualizacion
+
+    actualizandoFidelizacion.value = true
+    actualizacionFidelizacion.value = null
+
+    try {
+      const datos =
+        await actualizarFidelizacionTrasCanje()
+
+      if (
+        desmontado ||
+        consulta !== serieActualizacion
+      ) return
+
+      if (
+        obtenerSesion()?.usuario.idUsuario !==
+        idUsuario
+      ) return
+
+      actualizacionFidelizacion.value = datos
+    } catch {
+      if (
+        desmontado ||
+        consulta !== serieActualizacion
+      ) return
+
+      if (
+        obtenerSesion()?.usuario.idUsuario !==
+        idUsuario
+      ) return
+
+      actualizacionFidelizacion.value = {
+        resumen: null,
+        historial: null,
+        errorResumen:
+          'No fue posible actualizar tu saldo de puntos.',
+        errorHistorial:
+          'No fue posible actualizar tu historial de movimientos.'
+      }
+    } finally {
+      if (
+        !desmontado &&
+        consulta === serieActualizacion
+      ) {
+        actualizandoFidelizacion.value = false
+      }
+    }
+  }
+
   async function ejecutarCanje() {
     if (procesando.value) return
 
@@ -416,8 +478,7 @@ export function useCanjeBeneficio() {
         !beneficio ||
         !beneficio.disponible ||
         saldoPuntos.value === null ||
-        saldoPuntos.value <
-          beneficio.costoPuntos
+        saldoPuntos.value < beneficio.costoPuntos
       ) return
 
       intento = {
@@ -444,6 +505,10 @@ export function useCanjeBeneficio() {
     codigoRechazo.value = null
     mensajeResultado.value = null
 
+    serieActualizacion++
+    actualizacionFidelizacion.value = null
+    actualizandoFidelizacion.value = false
+
     try {
       const respuesta = await realizarCanje(
         { idBeneficio: intento.idBeneficio },
@@ -460,6 +525,8 @@ export function useCanjeBeneficio() {
 
       respuestaCanje.value = respuesta
       estadoResultado.value = 'exito'
+
+      void refrescarFidelizacion(idUsuario)
     } catch (error: unknown) {
       const definitivo =
         error instanceof ErrorApi &&
@@ -471,13 +538,13 @@ export function useCanjeBeneficio() {
         limpiarIntento()
       }
 
-      if (desmontado) return
-
-      const sesionActual = obtenerSesion()
-
       if (
-        sesionActual &&
-        sesionActual.usuario.idUsuario !== idUsuario
+        desmontado ||
+        (
+          obtenerSesion() &&
+          obtenerSesion()?.usuario.idUsuario !==
+            idUsuario
+        )
       ) return
 
       estadoResultado.value =
@@ -525,13 +592,13 @@ export function useCanjeBeneficio() {
     serieSaldo++
     beneficioSeleccionado.value = null
     saldoPuntos.value = null
-
     vista.value = 'catalogo'
   }
 
   function desmontar() {
     desmontado = true
     serieSaldo++
+    serieActualizacion++
   }
 
   return {
@@ -544,6 +611,8 @@ export function useCanjeBeneficio() {
     respuestaCanje,
     codigoRechazo,
     mensajeResultado,
+    actualizacionFidelizacion,
+    actualizandoFidelizacion,
     puedeReintentar,
     nombreBeneficio,
     inicializar,
