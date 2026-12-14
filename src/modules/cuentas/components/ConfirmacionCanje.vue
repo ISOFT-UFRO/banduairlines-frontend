@@ -196,7 +196,7 @@ function cancelarCanje() {
   box-sizing: border-box;
   padding: 50px 20px;
   background: #d9d9d9;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .confirmacion-tarjeta {
