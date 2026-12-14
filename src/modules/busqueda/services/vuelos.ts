@@ -35,7 +35,7 @@ export interface CriteriosVuelo {
 const apiUrl = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : ''))
   .replace(/\/+$/, '')
 
-async function consultar<T>(ruta: string, signal?: AbortSignal): Promise<T> {
+export async function consultar<T>(ruta: string, signal?: AbortSignal): Promise<T> {
   const respuesta = await fetch(apiUrl + '/api/v1/busqueda/' + ruta, {
     headers: { Accept: 'application/json' },
     signal,
