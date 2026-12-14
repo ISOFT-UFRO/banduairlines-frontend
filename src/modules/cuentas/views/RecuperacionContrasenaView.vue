@@ -65,7 +65,7 @@ function enviar(evento: SubmitEvent) {
 <template>
   <main class="recuperacion">
     <section aria-labelledby="titulo-recuperacion" :aria-busy="ocupado">
-      <strong>BANDUAIRLINES · CUENTAS</strong>
+      <strong>BANDUAIRLINES</strong>
       <h1 id="titulo-recuperacion" aria-live="polite">{{ titulos[estado] }}</h1>
 
       <form v-if="estado === 'solicitud' || estado === 'nueva'" :key="estado"

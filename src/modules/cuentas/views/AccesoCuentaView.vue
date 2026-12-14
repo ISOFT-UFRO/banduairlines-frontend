@@ -16,7 +16,7 @@ function continuar() {
 <template>
   <main class="acceso-cuenta">
     <section aria-labelledby="titulo-acceso-cuenta">
-      <strong>BANDUAIRLINES · CUENTAS</strong>
+      <strong>BANDUAIRLINES</strong>
       <h1 id="titulo-acceso-cuenta">{{ titulo }}</h1>
       <p role="status">{{ mensaje }}</p>
       <button type="button" @click="continuar">{{ accion }}</button>

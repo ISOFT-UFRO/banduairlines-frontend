@@ -237,7 +237,7 @@ function fecha(iso: string) {
           </div>
         </template>
         <section v-else class="tarjeta editor" :aria-labelledby="id + '-titulo'">
-          <strong class="sobrelinea">BANDUAIRLINES · CUENTAS</strong>
+          <strong class="sobrelinea">BANDUAIRLINES</strong>
           <template v-if="pantalla === 'datos'">
             <h1 :id="id + '-titulo'" ref="tituloVista" tabindex="-1">Modifica tus datos</h1>
             <p>Actualiza los nombres y apellidos de tu cuenta.</p>

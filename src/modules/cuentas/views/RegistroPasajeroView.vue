@@ -171,7 +171,7 @@ watch(
   <main class="registro-pasajero">
     <section class="registro-card" aria-labelledby="registro-titulo">
       <header class="registro-header">
-        <p class="registro-marca">BANDUAIRLINES · CUENTAS</p>
+        <p class="registro-marca">BANDUAIRLINES</p>
         <h1 id="registro-titulo" class="registro-titulo">Crea tu cuenta</h1>
         <p class="registro-descripcion">
           Comienza en nivel Básico y disfruta de tus próximos viajes.

@@ -25,7 +25,7 @@ const emit = defineEmits<{
       <!-- Encabezado -->
       <header class="encabezado">
         <span class="etiqueta">
-          BANDUAIRLINES · CUENTAS
+          BANDUAIRLINES
         </span>
 
         <h1>Catálogo de beneficios</h1>
