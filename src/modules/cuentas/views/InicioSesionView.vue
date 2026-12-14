@@ -15,7 +15,10 @@ const contrasena = ref('')
 const errorCorreo = ref('')
 const errorClave = ref('')
 
-watch(() => props.autenticado, () => { contrasena.value = '' })
+watch(() => props.autenticado, () => {
+  correo.value = ''
+  contrasena.value = ''
+})
 
 function enviar() {
   if (props.enviando) return
@@ -32,8 +35,9 @@ function enviar() {
   <main class="inicio">
     <section aria-labelledby="titulo">
       <strong>BANDUAIRLINES</strong>
-      <h1 id="titulo">Bienvenido de nuevo</h1>
-      <p v-if="autenticado" role="status">Has iniciado sesión correctamente.</p>
+      <h1 id="titulo"><slot name="titulo">Bienvenido de nuevo</slot></h1>
+      <slot name="aviso" />
+      <slot v-if="autenticado" name="sesion" />
       <template v-else>
         <p>Ingresa a tu cuenta para consultar tus puntos y beneficios.</p>
         <form novalidate :aria-busy="enviando" @submit.prevent="enviar" @input="emit('editar')">
@@ -67,6 +71,7 @@ function enviar() {
 
 <style scoped>
 .inicio {
+  color-scheme: light;
   --azul: #005be7;
   display: grid;
   justify-items: center;
@@ -143,10 +148,7 @@ button.recuperar:hover:enabled { background: white; color: #00378a; text-decorat
 :focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
 [role="alert"] { color: #a11b29; font-size: 15px; }
 input[aria-invalid="true"] { border-color: #a11b29; }
-input[type="email"]:-webkit-autofill,
-input[type="email"]:-webkit-autofill:hover,
-input[type="email"]:-webkit-autofill:focus,
-input[type="email"]:-webkit-autofill:active {
+input:-webkit-autofill {
   -webkit-text-fill-color: #161616;
   caret-color: #161616;
   -webkit-box-shadow: 0 0 0 1000px #fff inset;
