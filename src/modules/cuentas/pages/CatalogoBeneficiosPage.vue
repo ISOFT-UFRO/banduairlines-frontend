@@ -19,10 +19,7 @@ import type {
   Beneficio,
   EstadoCatalogo
 } from '../types/beneficio'
-
-const emit = defineEmits<{
-  iniciarSesion: []
-}>()
+import { navegarCuentas } from '../services/navegacionCuentas'
 
 const beneficios = ref<Beneficio[]>([])
 const estado = ref<EstadoCatalogo>('cargando')
@@ -128,6 +125,6 @@ onUnmounted(() => {
     :estado="estado"
     :mensaje-error="mensajeError"
     @reintentar="cargarCatalogo"
-    @iniciar-sesion="emit('iniciarSesion')"
+    @iniciar-sesion="navegarCuentas('/cuentas/inicio-sesion')"
   />
 </template>
