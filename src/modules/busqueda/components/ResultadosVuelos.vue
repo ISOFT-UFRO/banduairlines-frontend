@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { cabinas } from '../services/vuelos'
-import type { Cabina, Itinerario } from '../services/vuelos'
+import { CLASES_CABINA } from '../constants/tarifas'
+import type { Itinerario } from '../types/itinerarios'
+import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { ClaseCabina } from '../types/tarifas'
 import { fechaCorta, precioClp } from '../utils/formato'
-import { nombreVuelo, opcionesPorCabina } from '../utils/tarifas'
+import { etiquetaCabina, nombreVuelo, opcionesPorCabina } from '../utils/tarifas'
 import type { OpcionVuelo } from '../utils/tarifas'
 import ComparacionVuelos from './ComparacionVuelos.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
@@ -12,12 +14,13 @@ import './resultados.css'
 
 const props = defineProps<{
   vuelos: Itinerario[]
+  pasajeros: PasajerosBusqueda
   fecha: string
   origen: string
   destino: string
   vuelta: boolean
 }>()
-const cabina = defineModel<Cabina>('cabina', { required: true })
+const cabina = defineModel<ClaseCabina>('cabina', { required: true })
 const emit = defineEmits<{ modificar: [], seleccionar: [opcion: OpcionVuelo] }>()
 const orden = ref('precio')
 const escalas = ref([0, 1])
@@ -127,19 +130,19 @@ async function volver() {
           </label>
           <fieldset>
             <legend>Clase de cabina</legend>
-            <label v-for="(nombre, id) in cabinas" :key="id">
-              <input v-model="cabina" type="radio" name="cabina" :value="id" />{{ nombre }}
+            <label v-for="{ clase, etiqueta } in CLASES_CABINA" :key="clase">
+              <input v-model="cabina" type="radio" name="cabina" :value="clase" />{{ etiqueta }}
             </label>
           </fieldset>
         </aside>
         <div class="alternativas">
           <ul v-if="filtradas.length" class="resultados__lista" aria-label="Alternativas de vuelo">
             <TarjetaVuelo v-for="opcion in filtradas.slice(0, visibles)" :key="opcion.id"
-              v-model="seleccionados" :opcion="opcion" :limite="limite" :bloqueado="marcadas.length === 2"
+              v-model="seleccionados" :opcion="opcion" :pasajeros="pasajeros" :limite="limite" :bloqueado="marcadas.length === 2"
               @seleccionar="emit('seleccionar', $event)" />
           </ul>
           <div v-else-if="!opciones.length" class="sin-filtros" role="status">
-            <h2>No hay vuelos disponibles en {{ cabinas[cabina] }}</h2>
+            <h2>No hay vuelos disponibles en {{ etiquetaCabina(cabina) }}</h2>
             <p>Elige otra clase de cabina para ver las alternativas.</p>
           </div>
           <div v-else class="sin-filtros" role="status">

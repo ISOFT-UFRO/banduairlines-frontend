@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { OpcionVuelo } from '../utils/tarifas'
-import { equipaje, llegada, nombreVuelo } from '../utils/tarifas'
+import { claveCabina, equipaje, etiquetaCabina, llegada, nombreVuelo } from '../utils/tarifas'
 import { duracion, horaLocal, precioClp } from '../utils/formato'
-import { cabinas } from '../services/vuelos'
 import IconoBusqueda from './IconoBusqueda.vue'
 
 const props = defineProps<{ opciones: OpcionVuelo[] }>()
@@ -12,7 +11,7 @@ const filas = [
   { titulo: 'Horario', valor: ({ vuelo }) => horaLocal(vuelo.horarioSalida) + ' → ' + llegada(vuelo) },
   { titulo: 'Duración total', valor: ({ vuelo }) => duracion(vuelo.duracionTotalMinutos) },
   { titulo: 'Escalas', valor: ({ vuelo }) => vuelo.cantidadEscalas ? '1 conexión (vía ' + vuelo.aeropuertoEscalaIata + ')' : 'Directo' },
-  { titulo: 'Clase de cabina', valor: ({ tarifa }) => cabinas[tarifa.tramos[0]!.claseCabina] },
+  { titulo: 'Clase de cabina', valor: ({ tarifa }) => etiquetaCabina(claveCabina(tarifa)) },
   { titulo: 'Tarifa', valor: ({ tarifa }) => tarifa.pack.nombre },
   { titulo: 'Equipaje incluido', valor: ({ tarifa }) => equipaje(tarifa.pack) },
   { titulo: 'Precio total', valor: ({ tarifa }) => precioClp(tarifa.precioTotalTarifas) },

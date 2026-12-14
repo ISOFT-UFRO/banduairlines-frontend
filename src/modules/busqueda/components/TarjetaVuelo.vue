@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import type { PasajerosBusqueda } from '../types/pasajeros'
 import type { OpcionVuelo } from '../utils/tarifas'
-import { beneficios, equipaje, nombreVuelo } from '../utils/tarifas'
+import { beneficiosPack, claveCabina, etiquetaCabina, nombreVuelo } from '../utils/tarifas'
 import { duracion, fechaCorta, horaLocal, precioClp } from '../utils/formato'
+import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 
-const props = defineProps<{ opcion: OpcionVuelo, limite: number, bloqueado: boolean }>()
+const props = defineProps<{ opcion: OpcionVuelo, pasajeros: PasajerosBusqueda, limite: number, bloqueado: boolean }>()
 const emit = defineEmits<{ seleccionar: [opcion: OpcionVuelo] }>()
 const seleccionados = defineModel<string[]>({ required: true })
+const detalleAbierto = ref(false)
 const vuelo = computed(() => props.opcion.vuelo)
 const seleccionada = computed(() => seleccionados.value.includes(props.opcion.id))
 const nombres = ['Light', 'Plus', 'Top']
 const columnas = computed(() => {
-  const packs = new Set([...nombres, ...props.opcion.tarifas.map(t => t.pack.nombre)])
-  return [...packs].map(nombre => ({
-    nombre,
-    tarifa: props.opcion.tarifas.find(t => t.pack.nombre === nombre),
-  }))
+  const tarifas = props.opcion.tarifas
+  const nombresExtra = tarifas.map(t => t.pack.nombre.trim()).filter(nombre =>
+    !nombres.some(base => base.toLowerCase() === nombre.toLowerCase()))
+  return [...new Set([...nombres, ...nombresExtra])].map(nombre => {
+    const tarifa = tarifas.find(t => t.pack.nombre.trim().toLowerCase() === nombre.toLowerCase())
+    const clave = tarifa ? claveCabina(tarifa) : ''
+    return { nombre, tarifa, cabinasMixtas: clave.includes('+') ? etiquetaCabina(clave) : '' }
+  })
 })
 const fechaSalida = computed(() => vuelo.value.horarioSalida.slice(0, 10))
 const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
@@ -25,8 +31,8 @@ const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
 <template>
   <li class="itinerario" :class="{ marcado: seleccionada }">
     <div class="itinerario__resumen">
-      <details>
-        <summary title="Ver itinerario">
+      <details @toggle="detalleAbierto = ($event.currentTarget as HTMLDetailsElement).open">
+        <summary title="Ver itinerario y disponibilidad">
           <span class="horario">
             <time :datetime="vuelo.horarioSalida">{{ horaLocal(vuelo.horarioSalida) }}</time>
             {{ vuelo.tramos[0]?.origenCodigoIata }}
@@ -43,13 +49,26 @@ const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
           <span class="insignia" :class="{ conexion: vuelo.cantidadEscalas }">
             {{ vuelo.cantidadEscalas ? '1 conexión' : 'Directo' }}
           </span>
-          <span class="solo-lectores">Ver itinerario</span>
+          <span class="solo-lectores">Ver itinerario y disponibilidad</span>
         </summary>
-        <div v-for="tramo in vuelo.tramos" :key="tramo.vueloId" class="tramo">
-          <strong>{{ tramo.codigoVuelo }}</strong>
-          <span>{{ tramo.origenCodigoIata }} {{ fechaCorta(tramo.salidaProgramada.slice(0, 10)) }} {{ horaLocal(tramo.salidaProgramada) }}
-            → {{ tramo.destinoCodigoIata }} {{ fechaCorta(tramo.llegadaProgramada.slice(0, 10)) }} {{ horaLocal(tramo.llegadaProgramada) }}</span>
-        </div>
+        <template v-if="detalleAbierto">
+          <div v-for="(tramo, indice) in vuelo.tramos" :key="tramo.vueloId" class="tramo">
+            <div class="tramo__horario">
+              <strong>{{ tramo.codigoVuelo }}</strong>
+              <span>{{ tramo.origenCiudad }} ({{ tramo.origenCodigoIata }}) → {{ tramo.destinoCiudad }} ({{ tramo.destinoCodigoIata }})</span>
+              <span>
+                {{ fechaCorta(tramo.salidaProgramada.slice(0, 10)) }} {{ horaLocal(tramo.salidaProgramada) }}
+                → {{ fechaCorta(tramo.llegadaProgramada.slice(0, 10)) }} {{ horaLocal(tramo.llegadaProgramada) }}
+                · {{ duracion(tramo.duracionMinutos) }}
+                <template v-if="tramo.aeronaveModelo"> · {{ tramo.aeronaveModelo }}</template>
+              </span>
+            </div>
+            <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" />
+            <p v-if="indice === 0 && vuelo.tiempoEscalaMinutos != null && vuelo.aeropuertoEscalaIata">
+              Conexión en {{ vuelo.ciudadEscala || vuelo.aeropuertoEscalaIata }} · {{ duracion(vuelo.tiempoEscalaMinutos) }}
+            </p>
+          </div>
+        </template>
       </details>
       <label class="comparar">
         <input v-model="seleccionados" type="checkbox" :value="opcion.id" :disabled="bloqueado && !seleccionada"
@@ -58,13 +77,15 @@ const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
       </label>
     </div>
     <div class="tarifas">
-      <div v-for="{ nombre, tarifa } in columnas" :key="nombre" class="tarifa" :class="{ agotada: !tarifa }">
+      <div v-for="{ nombre, tarifa, cabinasMixtas } in columnas" :key="nombre" class="tarifa" :class="{ agotada: !tarifa }">
         <span>{{ nombre }}</span>
         <template v-if="tarifa">
           <strong>{{ precioClp(tarifa.precioPorPasajero) }}</strong>
+          <p v-if="cabinasMixtas" class="tarifa__cabinas">{{ cabinasMixtas }}</p>
           <ul>
-            <li>{{ equipaje(tarifa.pack) }}</li>
-            <li v-for="beneficio in beneficios(tarifa.pack)" :key="beneficio">{{ beneficio }}</li>
+            <li v-for="{ incluido, texto } in beneficiosPack(tarifa.pack)" :key="texto" :class="{ 'tarifa__beneficio--no': !incluido }">
+              {{ texto }}
+            </li>
           </ul>
           <button type="button" class="boton-primario" :disabled="tarifa.precioPorPasajero > limite"
             :aria-label="'Seleccionar ' + nombre + ', ' + nombreVuelo(vuelo)"

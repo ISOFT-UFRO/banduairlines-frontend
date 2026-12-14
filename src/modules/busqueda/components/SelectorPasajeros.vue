@@ -82,7 +82,7 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #0f172a;
+  color: #0a2540;
 }
 
 .selector-pasajeros__caja {
@@ -109,12 +109,12 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
 .selector-pasajeros__etiqueta {
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: #0a2540;
 }
 
 .selector-pasajeros__descripcion {
   font-size: 11px;
-  color: #64748b;
+  color: #4a5d78;
 }
 
 .selector-pasajeros__ayuda {
@@ -124,7 +124,7 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   margin: 0;
   padding: 12px 0 14px;
   font-size: 10px;
-  color: #475569;
+  color: #4a5d78;
 }
 
 .selector-pasajeros__icono {
@@ -133,7 +133,7 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   justify-content: center;
   width: 13px;
   height: 13px;
-  border: 1px solid #475569;
+  border: 1px solid #4a5d78;
   border-radius: 50%;
   font-size: 9px;
   font-weight: 700;

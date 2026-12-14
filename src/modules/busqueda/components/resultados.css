@@ -74,7 +74,7 @@
   align-items: baseline;
   border-bottom: 1px solid var(--borde);
 }
-.itinerario details { flex: 1; }
+.itinerario details { flex: 1; min-width: 0; }
 .itinerario summary, .horario { display: flex; align-items: center; gap: 14px; }
 .itinerario summary { min-height: clamp(54px, 3.8vw, 65px); }
 .horario { width: 52%; color: var(--secundario); font-weight: 550; font-size: .92em; }
@@ -83,7 +83,8 @@
 .linea { height: 1px; flex: 1; background: var(--borde); display: grid; place-content: center; }
 .linea svg { color: var(--azul); transform: rotate(90deg); background: white; width: 16px; height: 16px; }
 .duracion { margin-left: auto; color: var(--secundario); font-size: .95em; text-align: right; }
-.tramo { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: .95em; padding-bottom: 11px; }
+.tramo { font-size: .95em; padding-bottom: 11px; }
+.tramo__horario { display: flex; flex-wrap: wrap; gap: 3px 12px; }
 .insignia {
   display: inline-block;
   white-space: nowrap;
@@ -126,6 +127,8 @@
 }
 .tarifa li { display: flex; gap: 4px; margin-bottom: 2px; }
 .tarifa li::before { content: '✓'; color: #327c61; }
+.tarifa .tarifa__beneficio--no::before { content: '×'; color: var(--secundario); }
+.tarifa .tarifa__cabinas { margin: 2px 0 0; }
 .tarifa.agotada, .tarifa.agotada strong { color: var(--secundario); }
 .tarifa .boton-primario { width: 100%; margin-top: auto; min-height: 32px; padding: 6px; font-size: 1.03em; }
 .mas { justify-self: center; }

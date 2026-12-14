@@ -5,16 +5,22 @@ import FormularioVuelos from '../components/FormularioVuelos.vue'
 import IconoBusqueda from '../components/IconoBusqueda.vue'
 import ResultadosVuelos from '../components/ResultadosVuelos.vue'
 import { PASAJEROS_INICIALES } from '../constants/pasajeros'
-import { buscarAlternativas, cabinas, listarAeropuertos } from '../services/vuelos'
-import type { Aeropuerto, Cabina, Itinerario } from '../services/vuelos'
-import { diaDeViaje, duracion, etiquetaPasajeros, fechaCorta, precioClp } from '../utils/formato'
-import { llegada, nombreVuelo, opcionesPorCabina } from '../utils/tarifas'
+import { buscarItinerarios } from '../services/itinerarios'
+import { listarAeropuertos } from '../services/vuelos'
+import type { Aeropuerto } from '../services/vuelos'
+import type { Itinerario } from '../types/itinerarios'
+import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { ClaseCabina } from '../types/tarifas'
+import { diaDeViaje, duracion, fechaCorta, precioClp } from '../utils/formato'
+import { errorPasajeros, resumenPasajeros, totalPasajeros } from '../utils/pasajeros'
+import { claveCabina, etiquetaCabina, llegada, nombreVuelo, opcionesPorCabina } from '../utils/tarifas'
 import type { OpcionVuelo } from '../utils/tarifas'
 import './busqueda.css'
 
 interface Busqueda {
   ida: Itinerario[]
   vuelta: Itinerario[]
+  pasajeros: PasajerosBusqueda
 }
 
 const destinos = [
@@ -33,7 +39,7 @@ const fechaRecomendaciones = diaDeViaje(2)
 const ida = ref(fechaRecomendaciones)
 const vuelta = ref('')
 const pasajeros = ref({ ...PASAJEROS_INICIALES })
-const cabina = ref<Cabina>('ECONOMY')
+const cabina = ref<ClaseCabina>('ECONOMY')
 const ofertas = ref<Record<string, OpcionVuelo>>({})
 const recomendaciones = computed(() => destinos.map(lugar => ({ ...lugar, oferta: ofertas.value[lugar.iata] })))
 const buscando = ref(false)
@@ -48,7 +54,7 @@ let consulta: AbortController | undefined
 
 const aeropuerto = (iata: string) => aeropuertos.value.find(a => a.codigoIata === iata)
 const textoRuta = (iata: string) => aeropuerto(iata)?.ciudad + ' (' + iata + ')'
-const textoPasajeros = computed(() => etiquetaPasajeros(pasajeros.value))
+const textoPasajeros = computed(() => resumenPasajeros(busqueda.value?.pasajeros ?? pasajeros.value))
 const eligiendoVuelta = computed(() => redondo.value && !!seleccionIda.value)
 const vuelos = computed(() => {
   if (!busqueda.value) return []
@@ -85,7 +91,7 @@ async function cargarAeropuertos() {
     if (!aeropuerto('ZCO')) return
     void Promise.allSettled(destinos.map(async ({ iata }) => {
       if (!aeropuerto(iata)) return
-      const candidatos = await buscarAlternativas({
+      const candidatos = await buscarItinerarios({
         origen: 'ZCO', destino: iata, fecha: fechaRecomendaciones, pasajeros: PASAJEROS_INICIALES,
       }, actual.signal)
       const [mejor] = opcionesPorCabina(candidatos, 'ECONOMY')
@@ -137,21 +143,27 @@ async function buscar() {
     error.value = 'Elige una fecha de vuelta igual o posterior a la ida.'
     return
   }
+  const errorGrupo = errorPasajeros(pasajeros.value)
+  if (errorGrupo) {
+    error.value = errorGrupo
+    return
+  }
 
   const actual = new AbortController()
   consulta = actual
   buscando.value = true
   error.value = ''
-  const criterios = { origen: origen.value, destino: destino.value, fecha: ida.value, pasajeros: pasajeros.value }
+  const grupo = { ...pasajeros.value }
+  const criterios = { origen: origen.value, destino: destino.value, fecha: ida.value, pasajeros: grupo }
   try {
     const [salidas, regresos] = await Promise.all([
-      buscarAlternativas(criterios, actual.signal),
-      redondo.value ? buscarAlternativas({
+      buscarItinerarios(criterios, actual.signal),
+      redondo.value ? buscarItinerarios({
         ...criterios, origen: destino.value, destino: origen.value, fecha: vuelta.value,
       }, actual.signal) : [],
     ])
     if (actual.signal.aborted) return
-    busqueda.value = { ida: salidas, vuelta: regresos }
+    busqueda.value = { ida: salidas, vuelta: regresos, pasajeros: grupo }
     await alInicio()
   } catch (err) {
     if (!actual.signal.aborted) error.value = mensajeError(err)
@@ -237,8 +249,8 @@ onUnmounted(() => {
         <div><small>{{ redondo ? 'Fechas' : 'Fecha' }}</small>
           <strong>{{ fechaCorta(ida) }}{{ redondo ? ' – ' + fechaCorta(vuelta) : '' }}</strong>
         </div>
-        <div><small>{{ pasajeros.cantidadAdultos + pasajeros.cantidadNinos + pasajeros.cantidadBebes === 1 ? 'Pasajero' : 'Pasajeros' }}</small>
-          <strong>{{ textoPasajeros }} · {{ cabinas[cabina] }}</strong>
+        <div><small>{{ totalPasajeros(busqueda.pasajeros) === 1 ? 'Pasajero' : 'Pasajeros' }}</small>
+          <strong>{{ textoPasajeros }} · {{ etiquetaCabina(cabina) }}</strong>
         </div>
         <button type="button" class="boton-secundario" @click="modificar">Modificar búsqueda</button>
       </section>
@@ -247,7 +259,7 @@ onUnmounted(() => {
         <button type="button" class="boton-enlace" @click="cambiarIda">Cambiar ida</button>
       </div>
       <ResultadosVuelos :key="eligiendoVuelta ? 'vuelta' : 'ida'" v-model:cabina="cabina"
-        :vuelos="vuelos" :vuelta="eligiendoVuelta" :fecha="eligiendoVuelta ? vuelta : ida"
+        :vuelos="vuelos" :pasajeros="busqueda.pasajeros" :vuelta="eligiendoVuelta" :fecha="eligiendoVuelta ? vuelta : ida"
         :origen="aeropuerto(eligiendoVuelta ? destino : origen)!.ciudad"
         :destino="aeropuerto(eligiendoVuelta ? origen : destino)!.ciudad"
         @modificar="modificar" @seleccionar="seleccionar" />
@@ -255,7 +267,7 @@ onUnmounted(() => {
         <h2 id="titulo-seleccion">{{ redondo ? 'Vuelos seleccionados' : 'Vuelo seleccionado' }}</h2>
         <div v-for="item in seleccion" :key="item.id" class="seleccion">
           <strong>{{ fechaCorta(item.vuelo.horarioSalida.slice(0, 10)) }} · {{ nombreVuelo(item.vuelo) }}</strong>
-          <p>Llegada {{ llegada(item.vuelo) }} · {{ cabinas[item.tarifa.tramos[0]!.claseCabina] }} ·
+          <p>Llegada {{ llegada(item.vuelo) }} · {{ etiquetaCabina(claveCabina(item.tarifa)) }} ·
             {{ item.tarifa.pack.nombre }} · {{ precioClp(item.tarifa.precioTotalTarifas) }}</p>
         </div>
         <strong>Total de tarifas · {{ textoPasajeros }} · {{ precioClp(total) }} CLP</strong>

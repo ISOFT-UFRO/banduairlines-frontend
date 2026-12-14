@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { cabinas } from '../services/vuelos'
-import type { Aeropuerto, Cabina } from '../services/vuelos'
+import { CLASES_CABINA } from '../constants/tarifas'
+import type { Aeropuerto } from '../services/vuelos'
 import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { ClaseCabina } from '../types/tarifas'
 import { diaDeViaje, etiquetaPasajeros, fechaCorta } from '../utils/formato'
+import { resumenPasajeros } from '../utils/pasajeros'
 import IconoBusqueda from './IconoBusqueda.vue'
 import SelectorPasajeros from './SelectorPasajeros.vue'
 
@@ -21,7 +23,7 @@ const ida = defineModel<string>('ida', { required: true })
 const vuelta = defineModel<string>('vuelta', { required: true })
 const redondo = defineModel<boolean>('redondo', { required: true })
 const pasajeros = defineModel<PasajerosBusqueda>('pasajeros', { required: true })
-const cabina = defineModel<Cabina>('cabina', { required: true })
+const cabina = defineModel<ClaseCabina>('cabina', { required: true })
 const panel = ref<HTMLDetailsElement>()
 const aviso = ref<HTMLDialogElement>()
 const disponible = computed(() => props.aeropuertos.length >= 2)
@@ -136,13 +138,13 @@ onUnmounted(() => {
       <details class="pasajeros" name="panel" @toggle="alAbrir">
         <summary class="campo">
           <span>Pasajeros</span>
-          <span class="control">{{ etiquetaPasajeros(pasajeros) }}<IconoBusqueda nombre="chevron" /></span>
+          <span class="control" :title="resumenPasajeros(pasajeros)">{{ etiquetaPasajeros(pasajeros) }}<IconoBusqueda nombre="chevron" /></span>
         </summary>
         <div class="panel">
           <SelectorPasajeros v-model="pasajeros" @update:model-value="emit('editar')" />
           <label class="campo">Clase de cabina
             <select v-model="cabina">
-              <option v-for="(nombre, id) in cabinas" :key="id" :value="id">{{ nombre }}</option>
+              <option v-for="{ clase, etiqueta } in CLASES_CABINA" :key="clase" :value="clase">{{ etiqueta }}</option>
             </select>
           </label>
           <button class="boton-primario" type="button" @click="cerrar(true)">Listo</button>

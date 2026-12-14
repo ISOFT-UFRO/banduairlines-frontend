@@ -7,7 +7,7 @@ BanduAirlines es una plataforma web para buscar, reservar, pagar y gestionar pas
 1. Inicia el backend desde una rama con los endpoints `/api/v1/busqueda/aeropuertos` y `/api/v1/busqueda/itinerario`, como `develop`. La base de datos debe tener aeropuertos, vuelos programados, asientos y tarifas para obtener resultados.
 2. En este repositorio, ejecuta `npm ci` y `npm run dev`.
 
-El servidor de Vite reenvía las consultas de búsqueda a `http://localhost:8080`. Si el backend está en otro puerto, configura `VITE_API_URL` en `.env.local` y reinicia Vite. En producción, la aplicación solicita `/api/v1/busqueda` en el mismo dominio que sirve el frontend.
+El servidor de Vite reenvía las consultas de búsqueda a `http://localhost:8080`. Si el backend está en otro puerto, configura `VITE_API_URL` en `.env.local` y reinicia Vite. Para producción, configura `VITE_API_URL` al compilar si el backend se sirve en otro dominio. Por defecto, la aplicación solicita `/api/v1/busqueda` en el mismo dominio que sirve el frontend.
 
 # Guía de Arquitectura y Trabajo
 
