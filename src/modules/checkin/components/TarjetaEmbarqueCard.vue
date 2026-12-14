@@ -135,15 +135,6 @@ async function imprimir() {
         </div>
 
         <section class="codigo">
-          <!-- PLACEHOLDER: QR ilustrativo, no escaneable. Reemplazar por un QR real generado con numero_ticket. -->
-          <div class="qr" role="img" aria-label="Código QR pendiente">
-            <svg viewBox="0 0 21 21" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true">
-              <path fill="currentColor" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" />
-              <path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z" />
-              <path fill="currentColor" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z" />
-              <path fill="currentColor" d="M8 0h2v2H8zM11 1h2v3h-2zM8 4h3v2H8zM9 8h3v2H9zM0 8h2v2H0zM3 9h3v2H3zM13 8h2v3h-2zM16 8h3v2h-3zM19 11h2v2h-2zM8 12h2v3H8zM11 12h3v2h-3zM15 13h2v3h-2zM8 17h3v2H8zM12 16h2v2h-2zM18 15h3v2h-3zM12 19h4v2h-4zM17 18h2v3h-2z" />
-            </svg>
-          </div>
           <p class="codigo-reserva">{{ tarjeta.codigo_pnr }}</p>
           <p class="numero-ticket">{{ tarjeta.numero_ticket }}</p>
         </section>
@@ -304,17 +295,8 @@ dd {
   background: #d9d9d9;
 }
 
-.qr {
-  box-sizing: border-box;
-  width: 124px;
-  height: 124px;
-  padding: 8px;
-  background: #fff;
-  color: #111;
-}
-
 .codigo-reserva {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.5px;
