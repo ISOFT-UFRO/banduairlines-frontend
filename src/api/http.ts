@@ -4,7 +4,8 @@ import { crearError, esApiError } from './errores'
 import type { FuenteTracking } from './fuente'
 
 const PREFIJO = '/api/v1'
-const BASE = `${String(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}${PREFIJO}`
+// En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
+const BASE = `${import.meta.env.DEV ? '' : String(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}${PREFIJO}`
 const TIEMPO_MAXIMO_MS = 15000
 
 const MENSAJE_POR_STATUS: Record<number, string> = {

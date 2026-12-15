@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import IconoBusqueda from './IconoBusqueda.vue'
 
 const emit = defineEmits<{ volverAlBuscador: [] }>()
-const secciones = ['Check-in Online', 'Estado de Vuelo', 'Gestionar Mi Reserva', 'Servicios Adicionales']
+const router = useRouter()
+// `ruta` vacía = sección sin pantalla todavía (muestra el aviso).
+const secciones = [
+  { texto: 'Check-in Online', ruta: '/checkin' },
+  { texto: 'Estado de Vuelo', ruta: '/tracking' },
+  { texto: 'Gestionar Mi Reserva', ruta: '/checkin/reservas' },
+  { texto: 'Servicios Adicionales', ruta: '' },
+]
 const menuAbierto = ref(false)
 const botonMenu = ref<HTMLButtonElement>()
 const aviso = ref<HTMLDialogElement>()
@@ -23,6 +31,12 @@ function volverAlBuscador() {
 function mostrarAviso(seccion: string) {
   seccionPendiente.value = seccion
   aviso.value?.showModal()
+}
+
+function ir(ruta: string, seccion: string) {
+  cerrarMenu()
+  if (ruta) router.push(ruta)
+  else mostrarAviso(seccion)
 }
 </script>
 
@@ -44,28 +58,28 @@ function mostrarAviso(seccion: string) {
 
       <nav id="menu-principal" aria-label="Navegación principal" :class="{ abierto: menuAbierto }">
         <a href="#" aria-current="page" @click.prevent="volverAlBuscador">Comprar Vuelos</a>
-        <button v-for="seccion in secciones" :key="seccion" type="button"
-          aria-haspopup="dialog" @click="mostrarAviso(seccion)">
-          {{ seccion }}
+        <button v-for="seccion in secciones" :key="seccion.texto" type="button"
+          @click="ir(seccion.ruta, seccion.texto)">
+          {{ seccion.texto }}
         </button>
       </nav>
 
       <div class="accesos">
         <div class="sesion">
-          <button type="button" aria-haspopup="dialog" @click="mostrarAviso('Iniciar Sesión')">
+          <button type="button" @click="ir('/cuentas/inicio-sesion', 'Iniciar Sesión')">
             Iniciar Sesión
           </button>
           <span aria-hidden="true">/</span>
-          <button type="button" aria-haspopup="dialog" @click="mostrarAviso('Registrarse')">
+          <button type="button" @click="ir('/cuentas/registro', 'Registrarse')">
             Registrarse
           </button>
         </div>
-        <button type="button" class="viajes" aria-haspopup="dialog" @click="mostrarAviso('Mis Viajes')">
+        <button type="button" class="viajes" @click="ir('/checkin/reservas', 'Mis Viajes')">
           <IconoBusqueda nombre="origen" />
           <span>Mis Viajes</span>
         </button>
-        <button type="button" class="perfil" aria-label="Mi cuenta" aria-haspopup="dialog"
-          @click="mostrarAviso('Mi cuenta')">
+        <button type="button" class="perfil" aria-label="Mi cuenta"
+          @click="ir('/cuentas/perfil', 'Mi cuenta')">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <circle cx="12" cy="8" r="4" />
             <path d="M4.5 20a7.5 6.5 0 0 1 15 0Z" />

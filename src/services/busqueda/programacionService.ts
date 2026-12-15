@@ -3,7 +3,8 @@ import type {
   AeronaveAdmin, AeropuertoAdmin, DatosProgramacion, RutaAdmin, VueloEncontrado, VueloProgramado,
 } from '../../types/busqueda/programacion'
 
-const apiUrl = ((import.meta.env.VITE_API_URL ?? '').trim() || (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/+$/, '')
+// En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
+const apiUrl = (import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL ?? '').trim()).replace(/\/+$/, '')
 const servicioNoDisponible = 'El servicio no está disponible. Intenta nuevamente.'
 
 async function solicitar<T>(ruta: string, init: RequestInit = {}, conCredencial = true): Promise<T> {
