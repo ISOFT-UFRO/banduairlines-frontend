@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="545" height="44" viewBox="0 0 545 44" role="img">
+  <g fill="#0a2148" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">
+    <text x="45" y="17">Comprar<tspan x="45" dy="15">Vuelos</tspan></text>
+    <text x="152" y="17">Check-in<tspan x="152" dy="15">Online</tspan></text>
+    <text x="267" y="17">Estado de<tspan x="267" dy="15">Vuelo</tspan></text>
+    <text x="386" y="17">Gestionar Mi<tspan x="386" dy="15">Reserva</tspan></text>
+    <text x="501" y="17">Servicios<tspan x="501" dy="15">Adicionales</tspan></text>
+  </g>
+</svg>

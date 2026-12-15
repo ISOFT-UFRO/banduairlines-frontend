@@ -1,0 +1,72 @@
+import InicioSesionPage from './pages/InicioSesionPage.vue'
+import { rutaPerfilPasajero } from './perfilRoutes'
+import RegistroPasajeroPage from './pages/RegistroPasajeroPage.vue'
+import CatalogoBeneficiosPage from './pages/CatalogoBeneficiosPage.vue'
+import BajaCuentaPage from './pages/BajaCuentaPage.vue'
+import AdministracionCuentasPage from './pages/AdministracionCuentasPage.vue'
+import RecuperacionContrasenaPage from './pages/RecuperacionContrasenaPage.vue'
+import { rutaProgramaFrecuente } from './fidelizacionRoutes'
+import CambioCorreoPage from './pages/CambioCorreoPage.vue'
+import { protegerVista } from './protegerVista'
+import { defineComponent, h } from 'vue'
+import type { Component } from 'vue'
+import CuentasLayout from './components/CuentasLayout.vue'
+
+function conBarra(vista: Component): Component {
+  return defineComponent({
+    name: 'RutaCuentasConBarra',
+    inheritAttrs: false,
+    setup: () => () => h(CuentasLayout, { vista }),
+  })
+}
+
+const routes = [
+  {
+    path: '/cuentas/inicio-sesion',
+    name: 'cuentas-inicio-sesion',
+    component: InicioSesionPage,
+  },
+  {
+    path: '/cuentas/registro',
+    name: 'cuentas-registro',
+    component: RegistroPasajeroPage,
+  },
+  {
+    path: '/cuentas/beneficios',
+    name: 'cuentas-beneficios',
+    component: CatalogoBeneficiosPage,
+  },
+  rutaPerfilPasajero,
+  {
+    path: '/cuentas/baja',
+    name: 'cuentas-baja',
+    component: protegerVista(BajaCuentaPage),
+  },
+  {
+    path: '/cuentas/administradores',
+    name: 'cuentas-administradores',
+    component: protegerVista(AdministracionCuentasPage),
+  },
+  rutaProgramaFrecuente,
+  {
+    path: '/cuentas/cambio-correo',
+    name: 'cuentas-cambio-correo',
+    component: protegerVista(CambioCorreoPage),
+  },
+  {
+    path: '/cuentas/recuperar-contrasena',
+    name: 'cuentas-recuperar-contrasena',
+    component: RecuperacionContrasenaPage,
+    props: { codigo: null },
+  },
+  {
+    path: '/restablecer-contrasena',
+    name: 'cuentas-restablecer-contrasena',
+    component: RecuperacionContrasenaPage,
+    props: ({ query }: { query: Record<string, unknown> }) => ({
+      codigo: typeof query.codigoRecuperacion === 'string' ? query.codigoRecuperacion : '',
+    }),
+  },
+]
+
+export default routes.map(ruta => ({ ...ruta, component: conBarra(ruta.component) }))
