@@ -18,6 +18,7 @@ const sesion = usarSesion()
 const datos = shallowRef<SeguimientoVuelo | null>(null)
 const error = shallowRef<ApiError | null>(null)
 const ahora = ref(new Date())
+const raiz = ref<HTMLElement | null>(null)
 
 let consulta = 0
 let intervalo: number | undefined
@@ -124,13 +125,30 @@ const motivo = computed(() => {
   }
 })
 
+const ID_IMPRESION = 'itinerario-impresion'
+const CLASE_IMPRESION = 'imprimiendo-itinerario'
+
+function terminarImpresion() {
+  document.getElementById(ID_IMPRESION)?.remove()
+  document.body.classList.remove(CLASE_IMPRESION)
+}
+
+// Se imprime una copia del inspector: la página y el modal que lo rodean quedan fuera de la hoja.
 function imprimir() {
+  if (!raiz.value) return
+  terminarImpresion()
+  const copia = raiz.value.cloneNode(true) as HTMLElement
+  copia.id = ID_IMPRESION
+  copia.querySelector('.inspector__imprimir')?.remove()
+  document.body.append(copia)
+  document.body.classList.add(CLASE_IMPRESION)
+  window.addEventListener('afterprint', terminarImpresion, { once: true })
   window.print()
 }
 </script>
 
 <template>
-  <article v-if="vueloId !== null" class="inspector">
+  <article v-if="vueloId !== null" ref="raiz" class="inspector">
     <MensajeError :error="error" />
     <p v-if="!vista && !error" class="inspector__aviso" role="status">Cargando vuelo…</p>
 
@@ -406,5 +424,30 @@ dialog .inspector {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+</style>
+
+<style>
+/* La copia vive en <body>, fuera del componente: por eso este bloque no es scoped. */
+#itinerario-impresion {
+  display: none;
+}
+@media print {
+  body.imprimiendo-itinerario {
+    background: #fff !important;
+  }
+  body.imprimiendo-itinerario > :not(#itinerario-impresion) {
+    display: none !important;
+  }
+  body.imprimiendo-itinerario > #itinerario-impresion {
+    display: grid;
+    padding: 0;
+    background: #fff;
+  }
+  #itinerario-impresion,
+  #itinerario-impresion * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 </style>
