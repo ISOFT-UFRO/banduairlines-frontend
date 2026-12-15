@@ -4,7 +4,7 @@ import type {
   Beneficio,
   NivelFidelizacion,
   MotivoBloqueo
-} from '../types/beneficio'
+} from '../../types/cuentas/beneficio'
 
 const RUTA_BENEFICIOS =
   '/api/v1/fidelizacion/beneficios'

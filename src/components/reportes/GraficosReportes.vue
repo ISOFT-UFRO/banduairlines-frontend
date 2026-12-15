@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { EstadisticasComercialesResponse } from '../types/reportes.types';
+import type { EstadisticasComercialesResponse } from '../../types/reportes/reportes.types.ts';
 
 const props = defineProps<{ datos: EstadisticasComercialesResponse | null }>();
 

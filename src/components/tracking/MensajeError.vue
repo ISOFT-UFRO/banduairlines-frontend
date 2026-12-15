@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { obtenerToken, solicitarInicioSesion } from '../sesion'
-import type { ApiError } from '../tipos'
+import { obtenerToken, solicitarInicioSesion } from '../../composables/tracking/sesion'
+import type { ApiError } from '../../types/tracking/tracking'
 
 const props = defineProps<{ error: ApiError | null; textoSinSesion?: string }>()
 

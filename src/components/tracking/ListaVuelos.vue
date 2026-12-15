@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { ESTADOS, ETIQUETA_ESTADO } from '../dominio/estados'
-import { fechaChile } from '../dominio/tiempo'
-import type { EstadoVuelo, ResumenVuelo } from '../tipos'
+import { ESTADOS, ETIQUETA_ESTADO } from '../../utils/tracking/estados'
+import { fechaChile } from '../../utils/tracking/tiempo'
+import type { EstadoVuelo, ResumenVuelo } from '../../types/tracking/tracking'
 import TarjetaVuelo from './TarjetaVuelo.vue'
 
 const props = defineProps<{ vuelos: ResumenVuelo[]; seleccionado: number | null }>()

@@ -1,5 +1,5 @@
-import type { ClaseCabinaDisponibilidad } from '../types/disponibilidad'
-import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { ClaseCabinaDisponibilidad } from '../../types/busqueda/disponibilidad'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 import { consultarBusqueda } from './apiBusqueda'
 
 export function obtenerDisponibilidad(vueloId: number, pasajeros: PasajerosBusqueda, signal?: AbortSignal) {

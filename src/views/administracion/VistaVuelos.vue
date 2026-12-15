@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import DialogoCriteriosVuelo from '../components/DialogoCriteriosVuelo.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion } from '../services/api'
-import { buscarVuelos } from '../services/tarifas'
-import { consultaCriterios, fechaVuelo, estadoVuelo, estadosVuelo, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda, type CriteriosVuelo } from '../services/vuelos'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import DialogoCriteriosVuelo from '../../components/administracion/DialogoCriteriosVuelo.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { buscarVuelos } from '../../services/administracion/tarifas'
+import { consultaCriterios, fechaVuelo, estadoVuelo, estadosVuelo, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda, type CriteriosVuelo } from '../../services/administracion/vuelos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

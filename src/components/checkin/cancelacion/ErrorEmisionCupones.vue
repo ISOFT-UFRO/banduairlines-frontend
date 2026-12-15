@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { IntentoFallido } from '../../types/cancelacion'
-import type { DestinoNavegacion } from '../../types/navegacion'
-import { formatearFechaHora } from '../../utils/fechas'
+import type { IntentoFallido } from '../../../types/checkin/cancelacion'
+import type { DestinoNavegacion } from '../../../types/checkin/navegacion'
+import { formatearFechaHora } from '../../../utils/checkin/fechas'
 import AvisoResultado from '../base/AvisoResultado.vue'
 import BotonAccion from '../base/BotonAccion.vue'
 import FilaDato from '../base/FilaDato.vue'

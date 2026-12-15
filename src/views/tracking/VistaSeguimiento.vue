@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { asegurarAeropuertos, fuente } from '../api/fuente'
-import BuscadorVuelo from '../componentes/BuscadorVuelo.vue'
-import InspectorVuelo from '../componentes/InspectorVuelo.vue'
-import ListaVuelos from '../componentes/ListaVuelos.vue'
-import MensajeError from '../componentes/MensajeError.vue'
-import { usarSesion } from '../sesion'
-import type { ApiError, ResumenVuelo, SeguimientoVuelo } from '../tipos'
+import { asegurarAeropuertos, fuente } from '../../api/fuente'
+import BuscadorVuelo from '../../components/tracking/BuscadorVuelo.vue'
+import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
+import ListaVuelos from '../../components/tracking/ListaVuelos.vue'
+import MensajeError from '../../components/tracking/MensajeError.vue'
+import { usarSesion } from '../../composables/tracking/sesion'
+import type { ApiError, ResumenVuelo, SeguimientoVuelo } from '../../types/tracking/tracking'
 
 const props = defineProps<{ vueloId?: number }>()
 

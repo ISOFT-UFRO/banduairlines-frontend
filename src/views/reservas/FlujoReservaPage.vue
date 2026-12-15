@@ -4,15 +4,15 @@
 
 import { computed, watch } from 'vue'
 
-import '../estilos/reserva.css'
-import { NUMERO_PASO, PASOS, irAPaso, leerQuery, pasoEnUrl, type Paso } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
-import { seleccionDesdeQuery } from '../utils/seleccion'
-import AsientosView from '../views/AsientosView.vue'
-import EquipajeView from '../views/EquipajeView.vue'
-import PasajerosView from '../views/PasajerosView.vue'
-import ResumenView from '../views/ResumenView.vue'
-import RevisarVueloView from '../views/RevisarVueloView.vue'
+import '../../styles/reserva.css'
+import { NUMERO_PASO, PASOS, irAPaso, leerQuery, pasoEnUrl, type Paso } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import { seleccionDesdeQuery } from '../../utils/reservas/seleccion'
+import AsientosView from './AsientosView.vue'
+import EquipajeView from './EquipajeView.vue'
+import PasajerosView from './PasajerosView.vue'
+import ResumenView from './ResumenView.vue'
+import RevisarVueloView from './RevisarVueloView.vue'
 
 const reserva = useReservaStore()
 

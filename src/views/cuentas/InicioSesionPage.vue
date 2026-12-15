@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { listarAdministradores } from '../services/administracionCuentasService'
-import InicioSesionView from '../views/InicioSesionView.vue'
-import { ErrorApi } from '../services/httpClient'
+import { listarAdministradores } from '../../services/cuentas/administracionCuentasService'
+import InicioSesionView from './InicioSesionView.vue'
+import { ErrorApi } from '../../services/cuentas/httpClient'
 import {
   iniciarSesion, cerrarSesion, usuarioActual, avisoSesion, cerrandoSesion, renovandoSesion,
   type SolicitudInicioSesion, type UsuarioSesion,
-} from '../services/inicioSesionService'
+} from '../../services/cuentas/inicioSesionService'
 
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]

@@ -1,7 +1,7 @@
 // Si cambian estas rutas, actualizar también "rutas" en estado/navegacion.ts.
 
-import ConfirmacionPage from './pages/ConfirmacionPage.vue'
-import FlujoReservaPage from './pages/FlujoReservaPage.vue'
+import ConfirmacionPage from '../../views/reservas/ConfirmacionPage.vue'
+import FlujoReservaPage from '../../views/reservas/FlujoReservaPage.vue'
 
 const routes = [
   {

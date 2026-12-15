@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
-import VolviendoBanduAirlinesView from '../views/VolviendoBanduAirlinesView.vue'
+import VolviendoBanduAirlinesView from '../../views/pagos/VolviendoBanduAirlinesView.vue'
 
 it('emite completado al finalizar la espera configurada', async () => {
   vi.useFakeTimers()

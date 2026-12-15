@@ -4,10 +4,10 @@ import {
   CONDICIONES_CUPON,
   MESES_VIGENCIA_CUPON,
   PORCENTAJE_DESCUENTO_CUPON,
-} from '../../constants/cancelacion'
-import type { PackTarifario } from '../../types/reserva'
-import { pluralizar } from '../../utils/cancelacion'
-import { formatearFecha } from '../../utils/fechas'
+} from '../../../constants/checkin/cancelacion'
+import type { PackTarifario } from '../../../types/checkin/reserva'
+import { pluralizar } from '../../../utils/checkin/cancelacion'
+import { formatearFecha } from '../../../utils/checkin/fechas'
 import AlertaAviso from '../base/AlertaAviso.vue'
 import FilaDato from '../base/FilaDato.vue'
 import TarjetaSeccion from '../base/TarjetaSeccion.vue'

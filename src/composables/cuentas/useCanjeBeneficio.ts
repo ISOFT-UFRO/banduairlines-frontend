@@ -1,31 +1,31 @@
 import { computed, ref } from 'vue'
-import { ErrorApi } from '../services/httpClient'
+import { ErrorApi } from '../../services/cuentas/httpClient'
 import {
   limpiarSesionLocal,
   obtenerSesion,
   solicitarConSesion
-} from '../services/inicioSesionService'
+} from '../../services/cuentas/inicioSesionService'
 import {
   crearServicioFidelizacion,
   mensajeFidelizacion
-} from '../services/fidelizacionResumenService'
+} from '../../services/cuentas/fidelizacionResumenService'
 import {
   generarClaveCanje,
   realizarCanje,
   ErrorContratoCanje
-} from '../services/canjesService'
+} from '../../services/cuentas/canjesService'
 import {
   actualizarFidelizacionTrasCanje
-} from '../services/actualizacionFidelizacionService'
+} from '../../services/cuentas/actualizacionFidelizacionService'
 
 import type {
   ActualizacionFidelizacion
-} from '../services/actualizacionFidelizacionService'
-import type { Beneficio } from '../types/beneficio'
+} from '../../services/cuentas/actualizacionFidelizacionService'
+import type { Beneficio } from '../../types/cuentas/beneficio'
 import type {
   CodigoRechazoCanje,
   RespuestaCanje
-} from '../types/canje'
+} from '../../types/cuentas/canje'
 
 type VistaCanje =
   | 'catalogo'

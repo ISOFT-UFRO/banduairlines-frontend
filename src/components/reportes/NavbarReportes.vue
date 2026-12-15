@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import logoOriginal from '../assets/logo-banduairlines.png';
+import logoOriginal from '../../assets/reportes/logo-banduairlines.png';
 const props = defineProps<{ destinos?: Record<string, string>; logo?: string }>();
 const secciones = ['Inicio', 'Aeronaves', 'Aeropuertos', 'Rutas', 'Viajes', 'Vuelos', 'Tarifas', 'Equipaje', 'Servicios', 'Promociones', 'Configuración', 'Reportes'];
 </script>

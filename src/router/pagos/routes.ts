@@ -9,33 +9,33 @@ const pagosRoutes: ModuloRouteRecord[] = [
     {
         path: '/pago/redireccionando',
         name: 'pago-redireccionando',
-        component: () => import('./views/RedireccionandoFlowView.vue'),
+        component: () => import('../../views/pagos/RedireccionandoFlowView.vue'),
     },
     {
         path: '/pago/resultado',
         name: 'pago-resultado',
-        component: () => import('./views/VolviendoBanduAirlinesView.vue'),
+        component: () => import('../../views/pagos/VolviendoBanduAirlinesView.vue'),
     },
     {
         path: '/pago/error',
         name: 'pago-error',
-        component: () => import('./views/ErrorPagoView.vue'),
+        component: () => import('../../views/pagos/ErrorPagoView.vue'),
         props: {
-            tipo: 'error_procesamiento',
+            tipo: 'procesamiento',
         },
     },
     {
         path: '/pago/tiempo-agotado',
         name: 'pago-tiempo-agotado',
-        component: () => import('./views/ErrorPagoView.vue'),
+        component: () => import('../../views/pagos/ErrorPagoView.vue'),
         props: {
-            tipo: 'tiempo_agotado',
+            tipo: 'tiempo-agotado',
         },
     },
     {
         path: '/pago/boleta',
         name: 'pago-boleta',
-        component: () => import('./views/BoletaView.vue'),
+        component: () => import('../../views/pagos/BoletaView.vue'),
     },
 ];
 

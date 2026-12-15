@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import FormularioProgramacion from './FormularioProgramacion.vue'
-import type { VueloProgramado } from './tipos'
+import FormularioProgramacion from '../../../components/busqueda/FormularioProgramacion.vue'
+import type { VueloProgramado } from '../../../types/busqueda/programacion'
 
 const emit = defineEmits<{ volver: [] }>()
 const creado = ref<VueloProgramado>()

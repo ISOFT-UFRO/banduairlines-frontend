@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { tiposDescuento, tiposServicio } from '../services/catalogos'
-import { clasesCabina } from '../services/tarifas'
-import { estadosVuelo } from '../services/vuelos'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { tiposDescuento, tiposServicio } from '../../services/administracion/catalogos'
+import { clasesCabina } from '../../services/administracion/tarifas'
+import { estadosVuelo } from '../../services/administracion/vuelos'
 
 const route = useRoute()
 const types = computed(() => route.name === 'admin-tipos')

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import ConsultaAeronave from '../components/ConsultaAeronave.vue'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion } from '../services/api'
-import { aeronavesConocidas, recuperarAeronavesRecientes } from '../services/aeronaves'
-import { validarId } from '../services/tarifas'
+import ConsultaAeronave from '../../components/administracion/ConsultaAeronave.vue'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { aeronavesConocidas, recuperarAeronavesRecientes } from '../../services/administracion/aeronaves'
+import { validarId } from '../../services/administracion/tarifas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

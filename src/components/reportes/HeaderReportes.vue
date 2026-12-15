@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import logoBanduAirlines from '../assets/logo-banduairlines.png'
+import logoBanduAirlines from '../../assets/reportes/logo-banduairlines.png'
 
 withDefaults(
   defineProps<{

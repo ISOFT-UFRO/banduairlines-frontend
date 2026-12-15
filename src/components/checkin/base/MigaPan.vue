@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DestinoNavegacion, ElementoMigaPan } from '../../types/navegacion'
+import type { DestinoNavegacion, ElementoMigaPan } from '../../../types/checkin/navegacion'
 
 defineProps<{
   elementos: ElementoMigaPan[]

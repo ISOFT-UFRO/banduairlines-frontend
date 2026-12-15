@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import BarraCuentas from './BarraCuentas.vue'
-import { navegarCuentas } from '../services/navegacionCuentas'
+import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
 
 defineProps<{ vista: Component }>()
 </script>

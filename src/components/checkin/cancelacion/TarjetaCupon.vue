@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import { PORCENTAJE_DESCUENTO_CUPON } from '../../constants/cancelacion'
+import { PORCENTAJE_DESCUENTO_CUPON } from '../../../constants/checkin/cancelacion'
 import BotonAccion from '../base/BotonAccion.vue'
 
 const props = withDefaults(

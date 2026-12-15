@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida } from '../services/perfilService.ts'
+import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida } from '../../services/cuentas/perfilService.ts'
 
 test('usa los métodos y cuerpos RF5, conservando ceros al enviar el código', async () => {
   const solicitudes = []

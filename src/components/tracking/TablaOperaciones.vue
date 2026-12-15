@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
-import { ruta } from '../dominio/aeropuertos'
-import { ESTADOS, ETIQUETA_ESTADO } from '../dominio/estados'
-import { formatearDia, formatearHora, haceCuanto } from '../dominio/tiempo'
-import type { EstadoVuelo, ResumenVuelo } from '../tipos'
+import { ruta } from '../../utils/tracking/aeropuertos'
+import { ESTADOS, ETIQUETA_ESTADO } from '../../utils/tracking/estados'
+import { formatearDia, formatearHora, haceCuanto } from '../../utils/tracking/tiempo'
+import type { EstadoVuelo, ResumenVuelo } from '../../types/tracking/tracking'
 import EstadoBadge from './EstadoBadge.vue'
 
 const props = defineProps<{ vuelos: ResumenVuelo[]; fecha: string; estado: EstadoVuelo | null; cargando: boolean }>()

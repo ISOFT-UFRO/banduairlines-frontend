@@ -14,7 +14,7 @@ import type {
   SolicitudCrearReserva,
   SolicitudPasajero,
   Total,
-} from '../types/reserva'
+} from '../../types/reservas/reserva'
 import { api, descargarArchivo } from './httpClient'
 
 // Contratos de RESERVA (ReservaController y afines, /api/v1/reservas).

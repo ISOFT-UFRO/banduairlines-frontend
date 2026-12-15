@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import active from '../assets/interruptor-activo.svg'
-import inactive from '../assets/interruptor-inactivo.svg'
+import active from '../../assets/administracion/interruptor-activo.svg'
+import inactive from '../../assets/administracion/interruptor-inactivo.svg'
 
 defineProps<{ label: string; disabled?: boolean }>()
 const value = defineModel<boolean>({ required: true })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { NuevaContrasena } from '../services/recuperacionService'
+import type { NuevaContrasena } from '../../services/cuentas/recuperacionService'
 
 const titulos = {
   solicitud: 'Recupera tu contraseña',

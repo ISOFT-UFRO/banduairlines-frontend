@@ -1,6 +1,6 @@
-import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE, PORCENTAJE_DESCUENTO_CUPON } from '../constants/cancelacion'
-import type { CuponReembolso, ResultadoCancelacion, SolicitudCancelacion } from '../types/cancelacion'
-import type { Reserva } from '../types/reserva'
+import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE, PORCENTAJE_DESCUENTO_CUPON } from '../../constants/checkin/cancelacion'
+import type { CuponReembolso, ResultadoCancelacion, SolicitudCancelacion } from '../../types/checkin/cancelacion'
+import type { Reserva } from '../../types/checkin/reserva'
 import {
   codigoCupon,
   motivoNoCancelable,
@@ -8,8 +8,8 @@ import {
   nombreCompleto,
   pasajerosConCupon,
   puedeCancelarOnline,
-} from '../utils/cancelacion'
-import { sumarMeses } from '../utils/fechas'
+} from '../../utils/checkin/cancelacion'
+import { sumarMeses } from '../../utils/checkin/fechas'
 import { ErrorCancelacion, type CancelacionService } from './cancelacionService'
 
 export type EscenarioCancelacion =

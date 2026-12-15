@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import DialogoCriteriosVuelo from '../components/DialogoCriteriosVuelo.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarResultadosViajes } from '../composables/usarResultadosViajes'
-import { sesionAdministracion } from '../services/api'
-import { claveViaje } from '../services/viajes'
-import { consultaCriterios, interpretarCriterios, type CriteriosVuelo } from '../services/vuelos'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import DialogoCriteriosVuelo from '../../components/administracion/DialogoCriteriosVuelo.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarResultadosViajes } from '../../composables/administracion/usarResultadosViajes'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { claveViaje } from '../../services/administracion/viajes'
+import { consultaCriterios, interpretarCriterios, type CriteriosVuelo } from '../../services/administracion/vuelos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

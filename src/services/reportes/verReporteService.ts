@@ -1,4 +1,4 @@
-import type { ReporteDetalle } from '../types/verReporte'
+import type { ReporteDetalle } from '../../types/reportes/verReporte'
 
 const DETALLE_REPORTE_BASE: ReporteDetalle = {
   codigo: 45,

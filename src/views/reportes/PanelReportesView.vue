@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import FooterReportes from '../components/FooterReportes.vue'
-import HeaderReportes from '../components/HeaderReportes.vue'
+import FooterReportes from '../../components/reportes/FooterReportes.vue'
+import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
 
 interface MetricaMes {
   vuelosOperados: string

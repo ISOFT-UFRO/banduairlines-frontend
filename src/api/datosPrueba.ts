@@ -1,5 +1,5 @@
-import { fechaChile, sumarMinutos } from '../dominio/tiempo'
-import type { Aeropuerto, EstadoVuelo, EventoEstado, OrigenEvento, SeguimientoVuelo } from '../tipos'
+import { fechaChile, sumarMinutos } from '../utils/tracking/tiempo'
+import type { Aeropuerto, EstadoVuelo, EventoEstado, OrigenEvento, SeguimientoVuelo } from '../types/tracking/tracking'
 
 export const AEROPUERTOS: Aeropuerto[] = [
   { id: 1, codigoIata: 'SCL', nombre: 'Aeropuerto Internacional Arturo Merino Benítez', ciudad: 'Santiago', pais: 'Chile', zonaHoraria: 'America/Santiago' },

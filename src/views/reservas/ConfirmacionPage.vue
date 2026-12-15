@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import '../estilos/reserva.css'
-import { leerIdConfirmacion, rutas } from '../estado/navegacion'
+import '../../styles/reserva.css'
+import { leerIdConfirmacion, rutas } from '../../composables/reservas/navegacion'
 
-import { ErrorApi } from '../services/httpClient'
-import { reservaApi } from '../services/reservaApi'
-import { leerTokenCompra, useReservaStore } from '../estado/reserva'
-import { obtenerUsuarioSesion } from '../services/sesion'
-import type { Reserva, ServicioIncluido } from '../types/reserva'
-import { formatearClp, formatearFechaLarga, formatearHora } from '../utils/formato'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { reservaApi } from '../../services/reservas/reservaApi'
+import { leerTokenCompra, useReservaStore } from '../../composables/reservas/reserva'
+import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
+import type { Reserva, ServicioIncluido } from '../../types/reservas/reserva'
+import { formatearClp, formatearFechaLarga, formatearHora } from '../../utils/reservas/formato'
 
 const usuario = obtenerUsuarioSesion()
 const almacen = useReservaStore()

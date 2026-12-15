@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import type { ReporteResumen } from '../types/reportes'
+import type { ReporteResumen } from '../../types/reportes/reportes'
 
 const props = withDefaults(
   defineProps<{

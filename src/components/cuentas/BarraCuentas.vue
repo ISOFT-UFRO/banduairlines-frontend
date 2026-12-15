@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { usuarioActual } from '../services/inicioSesionService'
-import { navegarCuentas } from '../services/navegacionCuentas'
-import navegacionOtrosModulos from '../assets/navegacion-otros-modulos.svg'
-import imagenMisViajes from '../assets/mis-viajes.svg'
+import { usuarioActual } from '../../services/cuentas/inicioSesionService'
+import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
+import navegacionOtrosModulos from '../../assets/cuentas/navegacion-otros-modulos.svg'
+import imagenMisViajes from '../../assets/cuentas/mis-viajes.svg'
 const rutaActual = window.location.pathname
 </script>
 

@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { expect, it, vi } from 'vitest'
-import rutasPagos from '../routes'
-import RedireccionandoFlowView from '../views/RedireccionandoFlowView.vue'
-import VolviendoBanduAirlinesView from '../views/VolviendoBanduAirlinesView.vue'
-import ErrorPagoView from '../views/ErrorPagoView.vue'
+import rutasPagos from '../../router/pagos/routes'
+import RedireccionandoFlowView from '../../views/pagos/RedireccionandoFlowView.vue'
+import VolviendoBanduAirlinesView from '../../views/pagos/VolviendoBanduAirlinesView.vue'
+import ErrorPagoView from '../../views/pagos/ErrorPagoView.vue'
 
 async function abrirRuta(url) {
   const router = createRouter({ history: createMemoryHistory(), routes: rutasPagos })

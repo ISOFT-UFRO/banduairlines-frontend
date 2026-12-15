@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion } from '../services/api'
-import { listarAeropuertos } from '../services/rutas'
-import { validarId } from '../services/tarifas'
-import line from '../assets/linea-campo-doble.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { listarAeropuertos } from '../../services/administracion/rutas'
+import { validarId } from '../../services/administracion/tarifas'
+import line from '../../assets/administracion/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

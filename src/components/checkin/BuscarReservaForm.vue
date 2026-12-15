@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { buscarReserva, type ReservaCheckin } from '../services/reservasService'
+import { buscarReserva, type ReservaCheckin } from '../../services/checkin/reservasService'
 
 const emit = defineEmits<{ (e: 'encontrada', reserva: ReservaCheckin): void }>()
 

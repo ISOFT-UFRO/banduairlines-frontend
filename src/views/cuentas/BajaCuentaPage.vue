@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ErrorApi } from '../services/httpClient'
-import { limpiarSesionLocal, usuarioActual } from '../services/inicioSesionService'
-import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
-import { solicitarBajaCuenta } from '../services/bajaCuentaService'
-import BajaCuentaView from '../views/BajaCuentaView.vue'
-import AccesoCuentaView from '../views/AccesoCuentaView.vue'
+import { ErrorApi } from '../../services/cuentas/httpClient'
+import { limpiarSesionLocal, usuarioActual } from '../../services/cuentas/inicioSesionService'
+import { usarRetornoPorSesion } from '../../composables/cuentas/usarRetornoPorSesion'
+import { solicitarBajaCuenta } from '../../services/cuentas/bajaCuentaService'
+import BajaCuentaView from './BajaCuentaView.vue'
+import AccesoCuentaView from './AccesoCuentaView.vue'
 
 const enviando = ref(false)
 const completada = ref(false)

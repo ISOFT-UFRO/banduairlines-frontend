@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SolicitudCambioCorreo } from '../services/cambioCorreoService'
+import type { SolicitudCambioCorreo } from '../../services/cuentas/cambioCorreoService'
 
 interface Props {
   estado: 'correo' | 'codigo' | 'actualizado'

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { ErrorApi } from '../services/httpClient'
-import { reservaApi } from '../services/reservaApi'
-import MapaAsientosVista from '../components/MapaAsientos.vue'
-import PasosReserva from '../components/PasosReserva.vue'
-import ResumenViaje from '../components/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
-import type { AsientoMapa, MapaAsientos } from '../types/reserva'
-import { sonContiguos } from '../utils/asientos'
-import { formatearPeso, iniciales } from '../utils/formato'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { reservaApi } from '../../services/reservas/reservaApi'
+import MapaAsientosVista from '../../components/reservas/MapaAsientos.vue'
+import PasosReserva from '../../components/reservas/PasosReserva.vue'
+import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
+import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import type { AsientoMapa, MapaAsientos } from '../../types/reservas/reserva'
+import { sonContiguos } from '../../utils/reservas/asientos'
+import { formatearPeso, iniciales } from '../../utils/reservas/formato'
 
 const reserva = useReservaStore()
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { OPCIONES_MOTIVO } from '../../constants/cancelacion'
-import type { MotivoCancelacion } from '../../types/cancelacion'
+import { OPCIONES_MOTIVO } from '../../../constants/checkin/cancelacion'
+import type { MotivoCancelacion } from '../../../types/checkin/cancelacion'
 import BotonAccion from '../base/BotonAccion.vue'
 import CasillaConfirmacion from '../base/CasillaConfirmacion.vue'
 import TarjetaSeccion from '../base/TarjetaSeccion.vue'

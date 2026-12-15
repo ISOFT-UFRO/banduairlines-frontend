@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import ListaMovimientosPuntos from '../views/ListaMovimientosPuntos.vue'
+import ListaMovimientosPuntos from '../../views/cuentas/ListaMovimientosPuntos.vue'
 
 import type {
   ActualizacionFidelizacion
-} from '../services/actualizacionFidelizacionService'
+} from '../../services/cuentas/actualizacionFidelizacionService'
 
 import type {
   CodigoRechazoCanje,
   EstadoCanje,
   RespuestaCanje
-} from '../types/canje'
+} from '../../types/cuentas/canje'
 
 type EstadoResultado = Extract<
   EstadoCanje,

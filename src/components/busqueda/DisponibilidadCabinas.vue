@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
-import { obtenerDisponibilidad } from '../services/disponibilidad'
-import type { ClaseCabinaDisponibilidad } from '../types/disponibilidad'
-import type { PasajerosBusqueda } from '../types/pasajeros'
-import { etiquetaCabina, precioClp } from '../utils/formatoItinerario'
+import { obtenerDisponibilidad } from '../../services/busqueda/disponibilidad'
+import type { ClaseCabinaDisponibilidad } from '../../types/busqueda/disponibilidad'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import { etiquetaCabina, precioClp } from '../../utils/busqueda/formatoItinerario'
 
 const props = defineProps<{
   vueloId: number

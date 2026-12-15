@@ -1,4 +1,4 @@
-import type { PasajerosBusqueda, TipoPasajero } from '../types/pasajeros'
+import type { PasajerosBusqueda, TipoPasajero } from '../../types/busqueda/pasajeros'
 
 export const PASAJEROS_INICIALES: PasajerosBusqueda = {
   cantidadAdultos: 1,

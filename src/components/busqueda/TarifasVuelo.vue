@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { consultarTarifas } from '../services/tarifas'
-import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { SeleccionTarifa, TarifaItinerario } from '../types/tarifas'
-import { precioClp } from '../utils/formato'
-import { resumenPasajeros, totalPasajeros } from '../utils/pasajeros'
-import { beneficiosPack, cabinasDisponibles, clasesDeTarifa, claveCabina, tarifasDeCabina } from '../utils/tarifas'
+import { consultarTarifas } from '../../services/busqueda/tarifas'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import type { SeleccionTarifa, TarifaItinerario } from '../../types/busqueda/tarifas'
+import { precioClp } from '../../utils/busqueda/formato'
+import { resumenPasajeros, totalPasajeros } from '../../utils/busqueda/pasajeros'
+import { beneficiosPack, cabinasDisponibles, clasesDeTarifa, claveCabina, tarifasDeCabina } from '../../utils/busqueda/tarifas'
 
 const props = defineProps<{
   vueloIds: number[]

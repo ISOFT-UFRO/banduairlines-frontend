@@ -1,4 +1,4 @@
-import type { CodigoErrorCancelacion } from '../types/cancelacion'
+import type { CodigoErrorCancelacion } from '../../types/checkin/cancelacion'
 import { ErrorCancelacion } from './cancelacionService'
 
 export interface RespuestaErrorApi {

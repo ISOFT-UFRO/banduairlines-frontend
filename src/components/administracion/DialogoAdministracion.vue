@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId, useTemplateRef, watch } from 'vue'
-import confirmation from '../assets/confirmacion-dialogo.svg'
-import warning from '../assets/advertencia.svg'
+import confirmation from '../../assets/administracion/confirmacion-dialogo.svg'
+import warning from '../../assets/administracion/advertencia.svg'
 
 const props = defineProps<{ open: boolean; title: string; warning?: boolean; busy?: boolean }>()
 const emit = defineEmits<{ dismiss: [] }>()

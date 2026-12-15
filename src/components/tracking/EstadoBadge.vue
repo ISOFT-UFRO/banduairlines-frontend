@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ETIQUETA_ESTADO } from '../dominio/estados'
-import type { EstadoVuelo } from '../tipos'
+import { ETIQUETA_ESTADO } from '../../utils/tracking/estados'
+import type { EstadoVuelo } from '../../types/tracking/tracking'
 
 withDefaults(defineProps<{ estado: EstadoVuelo; tamano?: 'normal' | 'grande' }>(), { tamano: 'normal' })
 

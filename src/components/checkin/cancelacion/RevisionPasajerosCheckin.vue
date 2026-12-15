@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PORCENTAJE_DESCUENTO_CUPON } from '../../constants/cancelacion'
-import type { PasajeroReserva, Reserva } from '../../types/reserva'
-import { nombreCompleto, pluralizar, unirNombres } from '../../utils/cancelacion'
+import { PORCENTAJE_DESCUENTO_CUPON } from '../../../constants/checkin/cancelacion'
+import type { PasajeroReserva, Reserva } from '../../../types/checkin/reserva'
+import { nombreCompleto, pluralizar, unirNombres } from '../../../utils/checkin/cancelacion'
 import AlertaAviso from '../base/AlertaAviso.vue'
 import BotonAccion from '../base/BotonAccion.vue'
 import CasillaConfirmacion from '../base/CasillaConfirmacion.vue'

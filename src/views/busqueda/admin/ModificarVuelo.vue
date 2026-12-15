@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import FormularioProgramacion from './FormularioProgramacion.vue'
-import { buscarVuelosProgramados, listarAeropuertos } from './servicio'
-import type { AeropuertoAdmin, BorradorProgramacion, VueloEncontrado, VueloProgramado } from './tipos'
+import FormularioProgramacion from '../../../components/busqueda/FormularioProgramacion.vue'
+import { buscarVuelosProgramados, listarAeropuertos } from '../../../services/busqueda/programacionService'
+import type { AeropuertoAdmin, BorradorProgramacion, VueloEncontrado, VueloProgramado } from '../../../types/busqueda/programacion'
 
 const emit = defineEmits<{ volver: [] }>()
 

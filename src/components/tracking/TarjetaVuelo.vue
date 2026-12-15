@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ciudad } from '../dominio/aeropuertos'
-import { formatearDia, formatearHora, haceCuanto } from '../dominio/tiempo'
-import type { ResumenVuelo } from '../tipos'
+import { ciudad } from '../../utils/tracking/aeropuertos'
+import { formatearDia, formatearHora, haceCuanto } from '../../utils/tracking/tiempo'
+import type { ResumenVuelo } from '../../types/tracking/tracking'
 import EstadoBadge from './EstadoBadge.vue'
 
 const props = defineProps<{ vuelo: ResumenVuelo; activo: boolean }>()

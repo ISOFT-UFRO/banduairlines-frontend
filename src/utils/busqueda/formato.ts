@@ -1,4 +1,4 @@
-import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 
 const moneda = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' })
 const dia = new Intl.DateTimeFormat('en-CA', {

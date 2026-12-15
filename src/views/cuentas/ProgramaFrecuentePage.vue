@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, ref, shallowRef, useId } from 'vue'
-import ListaMovimientosPuntos from '../views/ListaMovimientosPuntos.vue'
-import { navegarCuentas } from '../services/navegacionCuentas'
+import ListaMovimientosPuntos from './ListaMovimientosPuntos.vue'
+import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
 import { crearServicioFidelizacion, mensajeFidelizacion, solicitudFidelizacionKey,
   type NivelFidelizacion, type PaginaMovimientos, type ResumenFidelizacion,
-  type SolicitudFidelizacion } from '../services/fidelizacionResumenService'
-import { limpiarSesionLocal } from '../services/inicioSesionService'
+  type SolicitudFidelizacion } from '../../services/cuentas/fidelizacionResumenService'
+import { limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
 
 const props = defineProps<{ solicitar?: SolicitudFidelizacion }>()
 const solicitar = props.solicitar ?? inject(solicitudFidelizacionKey)

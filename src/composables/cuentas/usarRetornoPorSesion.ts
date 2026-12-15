@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { avisoSesion } from '../services/inicioSesionService'
+import { avisoSesion } from '../../services/cuentas/inicioSesionService'
 
 // La baja exitosa limpia la sesión sin aviso y conserva su propia confirmación.
 export function usarRetornoPorSesion() {

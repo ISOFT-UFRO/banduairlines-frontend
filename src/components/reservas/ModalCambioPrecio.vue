@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { formatearClp, formatearPeso } from '../utils/formato'
+import { formatearClp, formatearPeso } from '../../utils/reservas/formato'
 
 const props = defineProps<{
   cambio: {

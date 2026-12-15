@@ -1,4 +1,4 @@
-import type { MotivoCancelacion } from '../types/cancelacion'
+import type { MotivoCancelacion } from '../../types/checkin/cancelacion'
 
 export const NOMBRE_AEROLINEA = 'Araucanía Air'
 

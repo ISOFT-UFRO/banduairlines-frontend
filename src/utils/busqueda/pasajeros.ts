@@ -1,4 +1,4 @@
-import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 
 const NOMBRES: [keyof PasajerosBusqueda, string, string][] = [
   ['cantidadAdultos', 'adulto', 'adultos'],

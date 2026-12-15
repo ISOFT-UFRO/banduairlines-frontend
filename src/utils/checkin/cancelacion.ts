@@ -1,4 +1,4 @@
-import type { PasajeroReserva, Reserva, TramoReserva } from '../types/reserva'
+import type { PasajeroReserva, Reserva, TramoReserva } from '../../types/checkin/reserva'
 
 
 export const MS_POR_MINUTO = 60_000

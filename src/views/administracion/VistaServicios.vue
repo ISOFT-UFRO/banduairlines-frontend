@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ListaCatalogo from '../components/ListaCatalogo.vue'
-import { extras, tiposServicio, formatoMoneda, type Servicio } from '../services/catalogos'
+import ListaCatalogo from '../../components/administracion/ListaCatalogo.vue'
+import { extras, tiposServicio, formatoMoneda, type Servicio } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const searchText = (row: Servicio) => row.nombre + ' ' + tiposServicio[row.tipo]

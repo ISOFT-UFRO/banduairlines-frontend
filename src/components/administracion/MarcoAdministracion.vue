@@ -8,7 +8,7 @@ import account from '../../assets/administracion/cuenta.svg'
 import copyright from '../../assets/administracion/derechos-autor.svg'
 import ufro from '../../assets/administracion/ufro.png'
 import corner from '../../assets/administracion/esquina-pie.svg'
-import '../../administracion.css'
+import '../../styles/administracion.css'
 
 const navigation = [
   'Inicio', 'Aeronaves', 'Aeropuertos', 'Rutas', 'Viajes', 'Vuelos', 'Tracking', 'Packs y tarifas',

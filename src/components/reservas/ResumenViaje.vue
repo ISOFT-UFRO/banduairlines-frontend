@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useReservaStore } from '../estado/reserva'
+import { useReservaStore } from '../../composables/reservas/reserva'
 import {
   formatearClp,
   formatearFechaCorta,
   formatearHora,
   formatearPeso,
   textoPasajeros,
-} from '../utils/formato'
+} from '../../utils/reservas/formato'
 
 const reserva = useReservaStore()
 

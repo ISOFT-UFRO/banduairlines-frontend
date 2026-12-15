@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { ErrorApi } from '../services/httpClient'
-import ModalCambioPrecio from '../components/ModalCambioPrecio.vue'
-import PasosReserva from '../components/PasosReserva.vue'
-import { hrefPaso, irAConfirmacion, irAPaso, rutas } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import ModalCambioPrecio from '../../components/reservas/ModalCambioPrecio.vue'
+import PasosReserva from '../../components/reservas/PasosReserva.vue'
+import { hrefPaso, irAConfirmacion, irAPaso, rutas } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
 import {
   formatearClp,
   formatearFechaLarga,
   formatearHora,
   formatearPeso,
-} from '../utils/formato'
+} from '../../utils/reservas/formato'
 
 const reserva = useReservaStore()
 

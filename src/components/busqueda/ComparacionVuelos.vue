@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { OpcionVuelo } from '../utils/tarifas'
-import { claveCabina, equipaje, etiquetaCabina, llegada, nombreVuelo } from '../utils/tarifas'
-import { duracion, horaLocal, precioClp } from '../utils/formato'
+import type { OpcionVuelo } from '../../utils/busqueda/tarifas'
+import { claveCabina, equipaje, etiquetaCabina, llegada, nombreVuelo } from '../../utils/busqueda/tarifas'
+import { duracion, horaLocal, precioClp } from '../../utils/busqueda/formato'
 import IconoBusqueda from './IconoBusqueda.vue'
 
 const props = defineProps<{ opciones: OpcionVuelo[] }>()

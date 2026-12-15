@@ -1,4 +1,4 @@
-import type { ClaseCabina } from '../types/tarifas'
+import type { ClaseCabina } from '../../types/busqueda/tarifas'
 
 export const CLASES_CABINA: { clase: ClaseCabina; etiqueta: string }[] = [
   { clase: 'ECONOMY', etiqueta: 'Economy' },

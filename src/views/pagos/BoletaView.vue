@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import BoletaElectronica, { type DatosBoleta } from '../components/BoletaElectronica.vue';
+import BoletaElectronica, { type DatosBoleta } from '../../components/pagos/BoletaElectronica.vue';
 
 const datosBoleta = ref<DatosBoleta>({
   rutEmisor: '76.543.210-8',

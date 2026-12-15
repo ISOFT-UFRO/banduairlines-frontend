@@ -2,8 +2,8 @@ import type {
   CodigoErrorCancelacion,
   ResultadoCancelacion,
   SolicitudCancelacion,
-} from '../types/cancelacion'
-import type { Reserva } from '../types/reserva'
+} from '../../types/checkin/cancelacion'
+import type { Reserva } from '../../types/checkin/reserva'
 
 export interface CancelacionService {
   obtenerReserva(pnr: string): Promise<Reserva>

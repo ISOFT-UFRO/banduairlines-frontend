@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
-import SinResultados from '../components/SinResultados.vue'
-import TarjetaItinerario from '../components/TarjetaItinerario.vue'
-import { buscarItinerarios } from '../services/itinerarios'
-import type { CriteriosItinerario, Itinerario, TarifaItinerario } from '../types/itinerarios'
-import { fechaCorta, resumenPasajeros } from '../utils/formatoItinerario'
+import SinResultados from '../../components/busqueda/SinResultados.vue'
+import TarjetaItinerario from '../../components/busqueda/TarjetaItinerario.vue'
+import { buscarItinerarios } from '../../services/busqueda/itinerarios'
+import type { CriteriosItinerario, Itinerario, TarifaItinerario } from '../../types/busqueda/itinerarios'
+import { fechaCorta, resumenPasajeros } from '../../utils/busqueda/formatoItinerario'
 
 const props = withDefaults(defineProps<{
   criterios: CriteriosItinerario

@@ -1,4 +1,4 @@
-import type { EstadoVuelo } from '../tipos'
+import type { EstadoVuelo } from '../../types/tracking/tracking'
 import { ETIQUETA_ESTADO } from './estados'
 
 // Copia de MaquinaEstadosVuelo (backend), solo para cambios manuales. El backend vuelve a validar.

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import { fuente } from '../api/fuente'
-import { hoyChile } from '../dominio/tiempo'
-import type { ApiError, SeguimientoVuelo } from '../tipos'
+import { fuente } from '../../api/fuente'
+import { hoyChile } from '../../utils/tracking/tiempo'
+import type { ApiError, SeguimientoVuelo } from '../../types/tracking/tracking'
 
 const emit = defineEmits<{ encontrado: [seg: SeguimientoVuelo]; error: [e: ApiError] }>()
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { consultaContextoTarifa, listarPacks } from '../services/tarifas'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { consultaContextoTarifa, listarPacks } from '../../services/administracion/tarifas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

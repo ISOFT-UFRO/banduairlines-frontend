@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
-import PagoProcesandoModal from '../components/PagoProcesandoModal.vue'
+import PagoProcesandoModal from '../../components/pagos/PagoProcesandoModal.vue'
 
 const dialogo = () => document.body.querySelector('[role="dialog"]')
 const tiempo = () => dialogo().querySelector('[aria-live]').textContent.trim()

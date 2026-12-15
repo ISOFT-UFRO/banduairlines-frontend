@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { EstadoCheckin, ReservaCheckin } from '../services/reservasService'
+import type { EstadoCheckin, ReservaCheckin } from '../../services/checkin/reservasService'
 
 const props = defineProps<{ reserva: ReservaCheckin }>()
 

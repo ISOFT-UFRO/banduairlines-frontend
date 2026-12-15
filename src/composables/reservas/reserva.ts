@@ -1,8 +1,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 
-import { ErrorApi } from '../services/httpClient'
-import { reservaApi } from '../services/reservaApi'
-import type { UsuarioSesion } from '../services/sesion'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { reservaApi } from '../../services/reservas/reservaApi'
+import type { UsuarioSesion } from '../../services/reservas/sesion'
 import type {
   AsientoMapa,
   CatalogoServicios,
@@ -17,7 +17,7 @@ import type {
   SolicitudPasajero,
   Total,
   TipoPasajero,
-} from '../types/reserva'
+} from '../../types/reservas/reserva'
 
 const CLAVE = 'bandu.reserva.borrador'
 const CLAVE_TOKEN = 'bandu.reserva.token.'

@@ -3,7 +3,7 @@ import { solicitarConSesion } from './inicioSesionService'
 import type {
   SolicitudCanje,
   RespuestaCanje
-} from '../types/canje'
+} from '../../types/cuentas/canje'
 
 const RUTA_CANJES = '/api/v1/fidelizacion/canjes'
 const FORMATO_CLAVE = /^[A-Za-z0-9-]{8,40}$/

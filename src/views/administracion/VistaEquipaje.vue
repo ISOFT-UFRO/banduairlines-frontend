@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import InterruptorAdministracion from '../components/InterruptorAdministracion.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoCambiosSinGuardar from '../components/DialogoCambiosSinGuardar.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion, mensajeError } from '../services/api'
-import { obtenerEquipaje, listarPacks, guardarEquipaje, validarId, type DatosEquipaje } from '../services/tarifas'
-import line from '../assets/campo-equipaje.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import InterruptorAdministracion from '../../components/administracion/InterruptorAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoCambiosSinGuardar from '../../components/administracion/DialogoCambiosSinGuardar.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
+import { obtenerEquipaje, listarPacks, guardarEquipaje, validarId, type DatosEquipaje } from '../../services/administracion/tarifas'
+import line from '../../assets/administracion/campo-equipaje.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

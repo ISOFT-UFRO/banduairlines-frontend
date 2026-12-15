@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Itinerario, TarifaItinerario } from '../types/itinerarios'
-import type { PasajerosBusqueda } from '../types/pasajeros'
+import type { Itinerario, TarifaItinerario } from '../../types/busqueda/itinerarios'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 import {
   diaDe, duracion, etiquetaCabina, horaLocal, precioClp, textoEscalas,
-} from '../utils/formatoItinerario'
-import { beneficiosPack } from '../utils/tarifas'
+} from '../../utils/busqueda/formatoItinerario'
+import { beneficiosPack } from '../../utils/busqueda/tarifas'
 import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 

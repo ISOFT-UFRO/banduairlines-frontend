@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import NavbarReportes from '../components/NavbarReportes.vue';
-import BotonRegresar from '../components/BotonRegresar.vue';
-import FiltrosReportes from '../components/FiltrosReportes.vue';
-import TarjetasMetricas from '../components/TarjetasMetricas.vue';
-import GraficosReportes from '../components/GraficosReportes.vue';
-import { obtenerEstadisticasComerciales } from '../services/reportes.service';
-import { fechaLocal, semana } from '../utils/fechas';
-import type { EstadisticasComercialesResponse, FiltroReportesParams } from '../types/reportes.types';
+import NavbarReportes from '../../components/reportes/NavbarReportes.vue';
+import BotonRegresar from '../../components/reportes/BotonRegresar.vue';
+import FiltrosReportes from '../../components/reportes/FiltrosReportes.vue';
+import TarjetasMetricas from '../../components/reportes/TarjetasMetricas.vue';
+import GraficosReportes from '../../components/reportes/GraficosReportes.vue';
+import { obtenerEstadisticasComerciales } from '../../services/reportes/reportes.service.ts';
+import { fechaLocal, semana } from '../../utils/reportes/fechas';
+import type { EstadisticasComercialesResponse, FiltroReportesParams } from '../../types/reportes/reportes.types.ts';
 
 const props = defineProps<{ token?: string; destinos?: Record<string, string>; logo?: string; destinoRegreso?: string }>();
 const emit = defineEmits<{ regresar: [] }>();

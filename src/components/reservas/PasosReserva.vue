@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useReservaStore } from '../estado/reserva'
-import { hrefPaso, rutas, type Paso } from '../estado/navegacion'
-import { formatearCuentaRegresiva } from '../utils/formato'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import { hrefPaso, rutas, type Paso } from '../../composables/reservas/navegacion'
+import { formatearCuentaRegresiva } from '../../utils/reservas/formato'
 
 /** `actual`: 1 a 4; 0 = todavía no se parte (pantalla "Revisa tu vuelo"). */
 const props = defineProps<{ actual: number }>()

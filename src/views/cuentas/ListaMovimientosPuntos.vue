@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MovimientoPuntos } from '../services/fidelizacionResumenService'
+import type { MovimientoPuntos } from '../../services/cuentas/fidelizacionResumenService'
 
 defineProps<{ movimientos: MovimientoPuntos[]; mensajeVacio: string }>()
 

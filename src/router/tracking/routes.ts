@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import type { Rol } from './tipos'
+import type { Rol } from '../../types/tracking/tracking'
 
 // Compatible con RouteRecordRaw de vue-router, sin importarlo (todavía no está instalado).
 export interface RutaTracking {
@@ -10,8 +10,8 @@ export interface RutaTracking {
   meta: { titulo: string; rol?: Rol }
 }
 
-const VistaSeguimiento = () => import('./vistas/VistaSeguimiento.vue')
-const VistaOperaciones = () => import('./vistas/VistaOperaciones.vue')
+const VistaSeguimiento = () => import('../../views/tracking/VistaSeguimiento.vue')
+const VistaOperaciones = () => import('../../views/tracking/VistaOperaciones.vue')
 
 function aVueloId(valor: string | string[] | undefined): number | undefined {
   return typeof valor === 'string' && /^\d{1,15}$/.test(valor) ? Number(valor) : undefined

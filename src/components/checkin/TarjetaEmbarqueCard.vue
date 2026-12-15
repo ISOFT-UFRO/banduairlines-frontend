@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import type { TarjetaEmbarque } from '../services/tarjetasService'
+import type { TarjetaEmbarque } from '../../services/checkin/tarjetasService'
 
 const props = defineProps<{ tarjeta: TarjetaEmbarque }>()
 

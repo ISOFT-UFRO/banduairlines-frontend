@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { SolicitudInicioSesion } from '../services/inicioSesionService'
+import type { SolicitudInicioSesion } from '../../services/cuentas/inicioSesionService'
 
 const props = defineProps<{ enviando: boolean; autenticado: boolean; errorServidor: string }>()
 const emit = defineEmits<{

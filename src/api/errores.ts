@@ -1,4 +1,4 @@
-import type { ApiError, DetalleError } from '../tipos'
+import type { ApiError, DetalleError } from '../types/tracking/tracking'
 
 export function crearError(
   status: number,

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import ReservaCard from '../components/ReservaCard.vue'
-import SinReservas from '../components/SinReservas.vue'
-import { obtenerReserva } from '../services/reservaGuardada'
-import { listarReservasUsuario, type ReservaCheckin } from '../services/reservasService'
-import { obtenerToken, SesionRequeridaError } from '../services/sesion'
+import ReservaCard from '../../components/checkin/ReservaCard.vue'
+import SinReservas from '../../components/checkin/SinReservas.vue'
+import { obtenerReserva } from '../../services/checkin/reservaGuardada'
+import { listarReservasUsuario, type ReservaCheckin } from '../../services/checkin/reservasService'
+import { obtenerToken, SesionRequeridaError } from '../../services/checkin/sesion'
 
 const router = useRouter()
 

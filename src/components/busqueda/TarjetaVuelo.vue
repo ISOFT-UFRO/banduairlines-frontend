@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { OpcionVuelo } from '../utils/tarifas'
-import { beneficiosPack, claveCabina, etiquetaCabina, nombreVuelo } from '../utils/tarifas'
-import { duracion, fechaCorta, horaLocal, precioClp } from '../utils/formato'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import type { OpcionVuelo } from '../../utils/busqueda/tarifas'
+import { beneficiosPack, claveCabina, etiquetaCabina, nombreVuelo } from '../../utils/busqueda/tarifas'
+import { duracion, fechaCorta, horaLocal, precioClp } from '../../utils/busqueda/formato'
 import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 

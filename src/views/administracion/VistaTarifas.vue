@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import SelectorVuelo from '../components/SelectorVuelo.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion } from '../services/api'
-import { formatoMoneda } from '../services/catalogos'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import SelectorVuelo from '../../components/administracion/SelectorVuelo.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { formatoMoneda } from '../../services/administracion/catalogos'
 import {
   clasesCabina, vueloDesdeConsulta, etiquetaVuelo, consultaVuelo, listarTarifas, listarPacks, interpretarClaseCabina,
   type SeleccionVuelo,
-} from '../services/tarifas'
+} from '../../services/administracion/tarifas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

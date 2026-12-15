@@ -1,7 +1,7 @@
-import { obtenerCredencial } from './autenticacion'
+import { obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
 import type {
   AeronaveAdmin, AeropuertoAdmin, DatosProgramacion, RutaAdmin, VueloEncontrado, VueloProgramado,
-} from './tipos'
+} from '../../types/busqueda/programacion'
 
 const apiUrl = ((import.meta.env.VITE_API_URL ?? '').trim() || (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/+$/, '')
 const servicioNoDisponible = 'El servicio no está disponible. Intenta nuevamente.'

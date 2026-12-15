@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ErrorApi } from '../services/httpClient'
-import { limpiarSesionLocal, usuarioActual } from '../services/inicioSesionService'
-import { usarRetornoPorSesion } from '../composables/usarRetornoPorSesion'
+import { ErrorApi } from '../../services/cuentas/httpClient'
+import { limpiarSesionLocal, usuarioActual } from '../../services/cuentas/inicioSesionService'
+import { usarRetornoPorSesion } from '../../composables/cuentas/usarRetornoPorSesion'
 import {
   crearAdministrador,
   desactivarAdministrador,
@@ -11,8 +11,8 @@ import {
   type Administrador,
   type AdministradoresPaginados,
   type SolicitudCrearAdministrador,
-} from '../services/administracionCuentasService'
-import AdministracionCuentasView from '../views/AdministracionCuentasView.vue'
+} from '../../services/cuentas/administracionCuentasService'
+import AdministracionCuentasView from './AdministracionCuentasView.vue'
 
 const paginado = ref<AdministradoresPaginados | null>(null)
 const pagina = ref(0)

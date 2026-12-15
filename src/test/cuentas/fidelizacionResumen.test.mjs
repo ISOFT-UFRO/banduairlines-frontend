@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crearServicioFidelizacion, mensajeFidelizacion } from '../services/fidelizacionResumenService.ts'
+import { crearServicioFidelizacion, mensajeFidelizacion } from '../../services/cuentas/fidelizacionResumenService.ts'
 
 test('consulta resumen e historial con los parámetros RF7, sin recalcular datos', async () => {
   const respuestas = [

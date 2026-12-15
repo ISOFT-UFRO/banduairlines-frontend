@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-import FooterReportes from '../components/FooterReportes.vue'
-import HeaderReportes from '../components/HeaderReportes.vue'
-import ModalEnviarReporte from '../components/ModalEnviarReporte.vue'
-import TablaHistorialReportes from '../components/TablaHistorialReportes.vue'
+import FooterReportes from '../../components/reportes/FooterReportes.vue'
+import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
+import ModalEnviarReporte from '../../components/reportes/ModalEnviarReporte.vue'
+import TablaHistorialReportes from '../../components/reportes/TablaHistorialReportes.vue'
 import {
   ErrorReporte,
   enviarReporte,
   obtenerHistorialReportes,
   verificarReporteDisponible,
-} from '../services/reportesService'
-import type { ReporteResumen } from '../types/reportes'
+} from '../../services/reportes/reportesService'
+import type { ReporteResumen } from '../../types/reportes/reportes'
 
 type TipoMensaje = 'exito' | 'info' | 'error'
 

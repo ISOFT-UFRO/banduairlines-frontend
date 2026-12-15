@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoAdministracion from '../components/DialogoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { listarRutas } from '../services/rutas'
-import { contarPromocionesVigentes } from '../services/panel'
-import { listarPacks } from '../services/tarifas'
-import { fechaVuelo, estadoVuelo, vuelosProgramados } from '../services/vuelos'
-import { aeronavesConocidas, recuperarAeronavesRecientes } from '../services/aeronaves'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { listarRutas } from '../../services/administracion/rutas'
+import { contarPromocionesVigentes } from '../../services/administracion/panel'
+import { listarPacks } from '../../services/administracion/tarifas'
+import { fechaVuelo, estadoVuelo, vuelosProgramados } from '../../services/administracion/vuelos'
+import { aeronavesConocidas, recuperarAeronavesRecientes } from '../../services/administracion/aeronaves'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()

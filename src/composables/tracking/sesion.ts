@@ -1,5 +1,5 @@
 import { computed, shallowRef, type ComputedRef } from 'vue'
-import type { Rol } from './tipos'
+import type { Rol } from '../../types/tracking/tracking'
 
 // Contrato con quien escriba la sesión (core/ de Integración; por ahora integracion_stub/):
 // guarda { token, rol, nombre } en sessionStorage y luego dispara EVENTO_SESION_CAMBIADA.

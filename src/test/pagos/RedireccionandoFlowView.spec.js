@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
-import RedireccionandoFlowView from '../views/RedireccionandoFlowView.vue'
+import RedireccionandoFlowView from '../../views/pagos/RedireccionandoFlowView.vue'
 
 // Un fragmento permite observar la navegación sin contactar a Flow.
 const destino = '#pasarela-simulada'

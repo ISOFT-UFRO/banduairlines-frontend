@@ -1,5 +1,5 @@
-import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { TarifasBusqueda } from '../types/tarifas'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import type { TarifasBusqueda } from '../../types/busqueda/tarifas'
 import { consultarBusqueda } from './apiBusqueda'
 
 /** Consulta los packs y precios de un itinerario de uno o dos vuelos (RF-05). */

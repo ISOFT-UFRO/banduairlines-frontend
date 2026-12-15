@@ -4,7 +4,7 @@ import type {
   Beneficio,
   MotivoBloqueo,
   NivelFidelizacion
-} from '../types/beneficio'
+} from '../../types/cuentas/beneficio'
 
 const props = defineProps<{
   beneficio: Beneficio

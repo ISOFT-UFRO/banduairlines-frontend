@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { ErrorApi } from '../services/httpClient'
-import { reservaApi } from '../services/reservaApi'
-import PasosReserva from '../components/PasosReserva.vue'
-import ResumenViaje from '../components/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
-import type { ServicioDisponible } from '../types/reserva'
-import { formatearPeso } from '../utils/formato'
-import { etiquetaIncluido } from '../utils/servicios'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { reservaApi } from '../../services/reservas/reservaApi'
+import PasosReserva from '../../components/reservas/PasosReserva.vue'
+import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
+import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import type { ServicioDisponible } from '../../types/reservas/reserva'
+import { formatearPeso } from '../../utils/reservas/formato'
+import { etiquetaIncluido } from '../../utils/reservas/servicios'
 
 const reserva = useReservaStore()
 

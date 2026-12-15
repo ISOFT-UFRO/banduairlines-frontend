@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { fechaLocal, semana } from '../utils/fechas';
-import type { FiltroReportesParams } from '../types/reportes.types';
+import { fechaLocal, semana } from '../../utils/reportes/fechas';
+import type { FiltroReportesParams } from '../../types/reportes/reportes.types.ts';
 defineProps<{ loading: boolean }>();
 const emit = defineEmits<{ apply: [filtros: FiltroReportesParams] }>();
 const fecha = ref(fechaLocal(new Date()));

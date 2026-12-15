@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ETIQUETA_ESTADO } from '../dominio/estados'
-import { formatearDia, formatearHora } from '../dominio/tiempo'
-import type { EventoEstado, OrigenEvento } from '../tipos'
+import { ETIQUETA_ESTADO } from '../../utils/tracking/estados'
+import { formatearDia, formatearHora } from '../../utils/tracking/tiempo'
+import type { EventoEstado, OrigenEvento } from '../../types/tracking/tracking'
 
 // El historial ya llega del más reciente al más antiguo.
 defineProps<{ historial: EventoEstado[] }>()

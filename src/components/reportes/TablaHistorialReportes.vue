@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ReporteResumen } from '../types/reportes'
+import type { ReporteResumen } from '../../types/reportes/reportes'
 
 withDefaults(
   defineProps<{

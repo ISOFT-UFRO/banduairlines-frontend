@@ -1,11 +1,11 @@
-import { registrarAeropuertos } from '../dominio/aeropuertos'
+import { registrarAeropuertos } from '../utils/tracking/aeropuertos'
 import type {
   ActualizarEstado,
   Aeropuerto,
   FiltroTablero,
   ResumenVuelo,
   SeguimientoVuelo,
-} from '../tipos'
+} from '../types/tracking/tracking'
 import { fuenteHttp } from './http'
 import { fuenteMock } from './mock'
 

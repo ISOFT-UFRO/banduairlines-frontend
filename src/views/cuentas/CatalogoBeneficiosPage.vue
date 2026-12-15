@@ -1,34 +1,34 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
-import CatalogoBeneficiosView from '../views/CatalogoBeneficiosView.vue'
-import ConfirmacionCanje from '../components/ConfirmacionCanje.vue'
-import ResultadoCanje from '../components/ResultadoCanje.vue'
+import CatalogoBeneficiosView from './CatalogoBeneficiosView.vue'
+import ConfirmacionCanje from '../../components/cuentas/ConfirmacionCanje.vue'
+import ResultadoCanje from '../../components/cuentas/ResultadoCanje.vue'
 
 import {
   limpiarSesionLocal,
   obtenerSesion
-} from '../services/inicioSesionService'
+} from '../../services/cuentas/inicioSesionService'
 
-import { ErrorApi } from '../services/httpClient'
+import { ErrorApi } from '../../services/cuentas/httpClient'
 
 import {
   obtenerCatalogoBeneficios,
   ErrorContratoCatalogo
-} from '../services/beneficiosService'
+} from '../../services/cuentas/beneficiosService'
 
 import {
   navegarCuentas
-} from '../services/navegacionCuentas'
+} from '../../services/cuentas/navegacionCuentas'
 
 import {
   useCanjeBeneficio
-} from '../composables/useCanjeBeneficio'
+} from '../../composables/cuentas/useCanjeBeneficio'
 
 import type {
   Beneficio,
   EstadoCatalogo
-} from '../types/beneficio'
+} from '../../types/cuentas/beneficio'
 
 const beneficios = ref<Beneficio[]>([])
 const estado = ref<EstadoCatalogo>('cargando')

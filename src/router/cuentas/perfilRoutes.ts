@@ -1,6 +1,6 @@
-import PerfilPasajeroPage from './pages/PerfilPasajeroPage.vue'
-import { solicitarConSesion } from './services/inicioSesionService'
-import { protegerVista } from './protegerVista'
+import PerfilPasajeroPage from '../../views/cuentas/PerfilPasajeroPage.vue'
+import { solicitarConSesion } from '../../services/cuentas/inicioSesionService'
+import { protegerVista } from '../../utils/cuentas/protegerVista'
 
 const VistaProtegida = protegerVista(PerfilPasajeroPage, {
   propsPagina: { solicitar: solicitarConSesion },

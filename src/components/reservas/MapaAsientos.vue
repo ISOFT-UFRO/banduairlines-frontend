@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { AsientoMapa, MapaAsientos, PasajeroForm } from '../types/reserva'
-import { formatearPeso, iniciales } from '../utils/formato'
+import type { AsientoMapa, MapaAsientos, PasajeroForm } from '../../types/reservas/reserva'
+import { formatearPeso, iniciales } from '../../utils/reservas/formato'
 
 const props = defineProps<{
   mapa: MapaAsientos

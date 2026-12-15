@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EstadisticasComercialesResponse } from '../types/reportes.types';
+import type { EstadisticasComercialesResponse } from '../../types/reportes/reportes.types.ts';
 
 defineProps<{ datos: EstadisticasComercialesResponse | null }>();
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { EstadoVuelo, ResumenVuelo } from '../tipos'
+import type { EstadoVuelo, ResumenVuelo } from '../../types/tracking/tracking'
 
 const props = defineProps<{ vuelos: ResumenVuelo[] }>()
 const emit = defineEmits<{ filtrar: [estado: EstadoVuelo | null] }>()

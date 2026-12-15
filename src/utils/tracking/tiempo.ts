@@ -1,4 +1,4 @@
-import type { SeguimientoVuelo } from '../tipos'
+import type { SeguimientoVuelo } from '../../types/tracking/tracking'
 import { ZONA_CHILE, zonaHoraria } from './aeropuertos'
 import { EN_AIRE } from './estados'
 

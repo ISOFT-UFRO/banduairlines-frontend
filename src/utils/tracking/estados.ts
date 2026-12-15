@@ -1,4 +1,4 @@
-import type { EstadoVuelo } from '../tipos'
+import type { EstadoVuelo } from '../../types/tracking/tracking'
 
 export const ESTADOS: readonly EstadoVuelo[] = [
   'PROGRAMADO',

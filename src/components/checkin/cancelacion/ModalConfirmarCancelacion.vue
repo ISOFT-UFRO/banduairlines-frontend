@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PORCENTAJE_DESCUENTO_CUPON } from '../../constants/cancelacion'
-import type { Reserva } from '../../types/reserva'
-import { pluralizar, primerTramo, rutaDelViaje } from '../../utils/cancelacion'
-import { formatearFechaConDia } from '../../utils/fechas'
+import { PORCENTAJE_DESCUENTO_CUPON } from '../../../constants/checkin/cancelacion'
+import type { Reserva } from '../../../types/checkin/reserva'
+import { pluralizar, primerTramo, rutaDelViaje } from '../../../utils/checkin/cancelacion'
+import { formatearFechaConDia } from '../../../utils/checkin/fechas'
 import AlertaAviso from '../base/AlertaAviso.vue'
 import BotonAccion from '../base/BotonAccion.vue'
 import FilaDato from '../base/FilaDato.vue'

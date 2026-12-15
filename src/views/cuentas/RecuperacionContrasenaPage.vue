@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import RecuperacionContrasenaView from '../views/RecuperacionContrasenaView.vue'
-import { ErrorApi } from '../services/httpClient'
+import RecuperacionContrasenaView from './RecuperacionContrasenaView.vue'
+import { ErrorApi } from '../../services/cuentas/httpClient'
 import {
   solicitarRecuperacion, validarEnlace, restablecerContrasena, type NuevaContrasena,
-} from '../services/recuperacionService'
+} from '../../services/cuentas/recuperacionService'
 
 const props = defineProps<{ codigo?: string | null }>()
 const emit = defineEmits<{ iniciarSesion: [] }>()

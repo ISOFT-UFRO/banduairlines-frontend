@@ -10,7 +10,7 @@ import { usarDatosAdministracion } from '../../composables/administracion/usarDa
 import { contarAsientosPorCabina, listarAsientos } from '../../services/administracion/aeronaves'
 import { clasesCabina, consultaVuelo, listarTarifas, buscarVuelos, validarId } from '../../services/administracion/tarifas'
 import { consultaCriterios, fechaVuelo, estadoVuelo, obtenerDisponibilidad, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda } from '../../services/administracion/vuelos'
-import line3 from '../../assets/campo-tarifa.svg'
+import line3 from '../../assets/administracion/campo-tarifa.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

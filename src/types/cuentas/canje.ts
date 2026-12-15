@@ -1,6 +1,6 @@
 import type {
   MovimientoPuntos
-} from '../services/fidelizacionResumenService'
+} from '../../services/cuentas/fidelizacionResumenService'
 
 export interface SolicitudCanje {
   idBeneficio: number

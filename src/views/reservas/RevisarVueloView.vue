@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import PasosReserva from '../components/PasosReserva.vue'
-import { irAPaso, leerQuery, limpiarSeleccionDeUrl, rutas, urlInicioSesion } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
-import { ErrorApi } from '../services/httpClient'
-import { obtenerUsuarioSesion } from '../services/sesion'
+import PasosReserva from '../../components/reservas/PasosReserva.vue'
+import { irAPaso, leerQuery, limpiarSeleccionDeUrl, rutas, urlInicioSesion } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
 import {
   formatearDuracion,
   formatearFechaLarga,
   formatearHora,
   minutosEntre,
   textoPasajeros,
-} from '../utils/formato'
-import { seleccionDesdeQuery } from '../utils/seleccion'
-import { etiquetaIncluido } from '../utils/servicios'
+} from '../../utils/reservas/formato'
+import { seleccionDesdeQuery } from '../../utils/reservas/seleccion'
+import { etiquetaIncluido } from '../../utils/reservas/servicios'
 
 const reserva = useReservaStore()
 const usuario = obtenerUsuarioSesion()

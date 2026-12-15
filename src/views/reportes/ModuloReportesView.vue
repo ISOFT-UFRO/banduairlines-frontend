@@ -4,7 +4,7 @@ import PanelReportesView from './PanelReportesView.vue'
 import ReportesView from './ReportesView.vue'
 import HistorialReportesView from './HistorialReportesView.vue'
 import VerReporteView from './VerReporteView.vue'
-import type { ReporteResumen } from '../types/reportes'
+import type { ReporteResumen } from '../../types/reportes/reportes'
 
 defineProps<{ token?: string }>()
 

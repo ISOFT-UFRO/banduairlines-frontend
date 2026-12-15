@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ErrorApi } from '../services/httpClient'
+import { ErrorApi } from '../../services/cuentas/httpClient'
 import {
   cancelarCambioCorreo,
   confirmarCambioCorreo,
   solicitarCambioCorreo,
   type SolicitudCambioCorreo,
-} from '../services/cambioCorreoService'
-import { actualizarCorreoSesion, limpiarSesionLocal, obtenerSesion } from '../services/inicioSesionService'
-import CambioCorreoView from '../views/CambioCorreoView.vue'
+} from '../../services/cuentas/cambioCorreoService'
+import { actualizarCorreoSesion, limpiarSesionLocal, obtenerSesion } from '../../services/cuentas/inicioSesionService'
+import CambioCorreoView from './CambioCorreoView.vue'
 
 const sesionInicial = obtenerSesion()
 const sesionVigente = Boolean(sesionInicial)

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import PasajerosNav, { type PasajeroNav } from '../components/PasajerosNav.vue'
-import SinTarjetas from '../components/SinTarjetas.vue'
-import TarjetaEmbarqueCard from '../components/TarjetaEmbarqueCard.vue'
-import { obtenerReserva } from '../services/reservaGuardada'
-import { obtenerToken, SesionRequeridaError } from '../services/sesion'
-import { listarTarjetas, listarTarjetasInvitado, type TarjetaEmbarque } from '../services/tarjetasService'
+import PasajerosNav, { type PasajeroNav } from '../../components/checkin/PasajerosNav.vue'
+import SinTarjetas from '../../components/checkin/SinTarjetas.vue'
+import TarjetaEmbarqueCard from '../../components/checkin/TarjetaEmbarqueCard.vue'
+import { obtenerReserva } from '../../services/checkin/reservaGuardada'
+import { obtenerToken, SesionRequeridaError } from '../../services/checkin/sesion'
+import { listarTarjetas, listarTarjetasInvitado, type TarjetaEmbarque } from '../../services/checkin/tarjetasService'
 
 const route = useRoute()
 

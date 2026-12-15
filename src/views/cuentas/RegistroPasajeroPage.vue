@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import RegistroPasajeroView from '../views/RegistroPasajeroView.vue'
-import { ErrorApi, type DetalleErrorApi } from '../services/httpClient'
-import { registrarPasajero, type SolicitudRegistroPasajero } from '../services/registroService'
+import RegistroPasajeroView from './RegistroPasajeroView.vue'
+import { ErrorApi, type DetalleErrorApi } from '../../services/cuentas/httpClient'
+import { registrarPasajero, type SolicitudRegistroPasajero } from '../../services/cuentas/registroService'
 
 type CampoRegistroPasajero = keyof SolicitudRegistroPasajero
 

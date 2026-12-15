@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { consultarAeronave, listarRutasActivas, modificarVuelo, programarVuelo } from './servicio'
-import type { AeronaveAdmin, BorradorProgramacion, RutaAdmin, VueloProgramado } from './tipos'
+import { consultarAeronave, listarRutasActivas, modificarVuelo, programarVuelo } from '../../services/busqueda/programacionService'
+import type { AeronaveAdmin, BorradorProgramacion, RutaAdmin, VueloProgramado } from '../../types/busqueda/programacion'
 
 const props = defineProps<{
   vueloId?: number

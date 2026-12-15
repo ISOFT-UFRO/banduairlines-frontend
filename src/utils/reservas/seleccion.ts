@@ -1,4 +1,4 @@
-import type { ClaseCabina, Sentido, SeleccionVuelo } from '../types/reserva'
+import type { ClaseCabina, Sentido, SeleccionVuelo } from '../../types/reservas/reserva'
 
 const CABINAS: ClaseCabina[] = ['ECONOMY', 'PREMIUM_ECONOMY', 'BUSINESS']
 const SENTIDOS: Sentido[] = ['IDA', 'VUELTA']

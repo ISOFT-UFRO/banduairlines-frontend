@@ -1,4 +1,4 @@
-import type { CriteriosItinerario, Itinerario } from '../types/itinerarios'
+import type { CriteriosItinerario, Itinerario } from '../../types/busqueda/itinerarios'
 import { consultarBusqueda, servicioNoDisponible } from './apiBusqueda'
 
 export async function buscarItinerarios(criterios: CriteriosItinerario, signal?: AbortSignal) {

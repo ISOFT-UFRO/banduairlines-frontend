@@ -1,6 +1,6 @@
-import { CLASES_CABINA, ORDEN_PACKS } from '../constants/tarifas'
-import type { Itinerario } from '../types/itinerarios'
-import type { ClaseCabina, PackTarifario, TarifaItinerario } from '../types/tarifas'
+import { CLASES_CABINA, ORDEN_PACKS } from '../../constants/busqueda/tarifas'
+import type { Itinerario } from '../../types/busqueda/itinerarios'
+import type { ClaseCabina, PackTarifario, TarifaItinerario } from '../../types/busqueda/tarifas'
 import { fechaCorta, horaLocal } from './formato'
 
 export interface OpcionVuelo {

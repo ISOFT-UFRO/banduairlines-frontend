@@ -1,21 +1,21 @@
 import { computed, reactive, ref, watch, type Ref } from 'vue'
-import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE } from '../constants/cancelacion'
-import { codigoDeError, mensajeDeError, type CancelacionService } from '../services/cancelacionService'
+import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE } from '../../constants/checkin/cancelacion'
+import { codigoDeError, mensajeDeError, type CancelacionService } from '../../services/checkin/cancelacionService'
 import type {
   IntentoFallido,
   MotivoCancelacion,
   PasoCancelacion,
   ResultadoCancelacion,
-} from '../types/cancelacion'
-import type { Reserva } from '../types/reserva'
+} from '../../types/checkin/cancelacion'
+import type { Reserva } from '../../types/checkin/reserva'
 import {
   codigoCupon,
   motivoNoCancelable,
   pasajerosConCheckin,
   pasajerosConCupon,
   puedeCancelarOnline,
-} from '../utils/cancelacion'
-import { sumarMeses } from '../utils/fechas'
+} from '../../utils/checkin/cancelacion'
+import { sumarMeses } from '../../utils/checkin/fechas'
 
 
 export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionService, ahora: Ref<Date>) {

@@ -2,7 +2,7 @@
 import type {
   EstadisticasComercialesResponse,
   FiltroReportesParams
-} from '../types/reportes.types';
+} from '../../types/reportes/reportes.types.ts';
 
 const BASE =
   'https://dev.isoft.lazycat.app/api/v1/admin/reportes/filtros';

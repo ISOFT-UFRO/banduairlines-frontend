@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 
-import PasosReserva from '../components/PasosReserva.vue'
-import ResumenViaje from '../components/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../estado/navegacion'
-import { useReservaStore } from '../estado/reserva'
-import { ErrorApi } from '../services/httpClient'
-import { obtenerUsuarioSesion } from '../services/sesion'
-import type { PasajeroForm, TipoPasajero } from '../types/reserva'
-import { edadEn, formatearRut, limpiarRut, rutValido, tipoSegunEdad } from '../utils/documento'
+import PasosReserva from '../../components/reservas/PasosReserva.vue'
+import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
+import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { useReservaStore } from '../../composables/reservas/reserva'
+import { ErrorApi } from '../../services/reservas/httpClient'
+import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
+import type { PasajeroForm, TipoPasajero } from '../../types/reservas/reserva'
+import { edadEn, formatearRut, limpiarRut, rutValido, tipoSegunEdad } from '../../utils/reservas/documento'
 
 type CampoPasajero =
   | 'nombres'

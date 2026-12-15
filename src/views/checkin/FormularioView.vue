@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import BuscarReservaForm from '../components/BuscarReservaForm.vue'
-import { guardarReserva } from '../services/reservaGuardada'
-import type { ReservaCheckin } from '../services/reservasService'
+import BuscarReservaForm from '../../components/checkin/BuscarReservaForm.vue'
+import { guardarReserva } from '../../services/checkin/reservaGuardada'
+import type { ReservaCheckin } from '../../services/checkin/reservasService'
 
 const router = useRouter()
 

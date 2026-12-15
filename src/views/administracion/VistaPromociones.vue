@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ListaCatalogo from '../components/ListaCatalogo.vue'
-import { tiposDescuento, fechaHoraLocalActual, formatoMoneda, promociones, fechaCorta, type Promocion } from '../services/catalogos'
+import ListaCatalogo from '../../components/administracion/ListaCatalogo.vue'
+import { tiposDescuento, fechaHoraLocalActual, formatoMoneda, promociones, fechaCorta, type Promocion } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const searchText = (row: Promocion) => row.codigo

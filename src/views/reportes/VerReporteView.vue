@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import FooterReportes from '../components/FooterReportes.vue'
-import HeaderReportes from '../components/HeaderReportes.vue'
-import { obtenerDetalleReporte } from '../services/verReporteService'
-import type { ReporteDetalle } from '../types/verReporte'
+import FooterReportes from '../../components/reportes/FooterReportes.vue'
+import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
+import { obtenerDetalleReporte } from '../../services/reportes/verReporteService'
+import type { ReporteDetalle } from '../../types/reportes/verReporte'
 
 const props = withDefaults(
   defineProps<{

@@ -1,4 +1,4 @@
-import type { ServicioIncluido } from '../types/reserva'
+import type { ServicioIncluido } from '../../types/reservas/reserva'
 
 /** Texto corto para las etiquetas verdes de "incluido en tu tarifa". */
 export function etiquetaIncluido(incluido: ServicioIncluido): string {

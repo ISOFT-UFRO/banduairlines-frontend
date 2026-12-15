@@ -1,6 +1,6 @@
 import { defineComponent, h, type Component } from 'vue'
-import AccesoCuentaView from './views/AccesoCuentaView.vue'
-import { obtenerSesion, type UsuarioSesion } from './services/inicioSesionService'
+import AccesoCuentaView from '../../views/cuentas/AccesoCuentaView.vue'
+import { obtenerSesion, type UsuarioSesion } from '../../services/cuentas/inicioSesionService'
 
 interface OpcionesProteccion {
   permitir?: (usuario: UsuarioSesion) => boolean

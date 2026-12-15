@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import type { Beneficio } from '../types/beneficio'
+import type { Beneficio } from '../../types/cuentas/beneficio'
 
 const props = withDefaults(defineProps<{
   beneficio: Beneficio

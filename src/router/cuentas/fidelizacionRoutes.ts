@@ -1,6 +1,6 @@
-import ProgramaFrecuentePage from './pages/ProgramaFrecuentePage.vue'
-import { solicitarConSesion } from './services/inicioSesionService'
-import { protegerVista } from './protegerVista'
+import ProgramaFrecuentePage from '../../views/cuentas/ProgramaFrecuentePage.vue'
+import { solicitarConSesion } from '../../services/cuentas/inicioSesionService'
+import { protegerVista } from '../../utils/cuentas/protegerVista'
 
 const VistaProtegida = protegerVista(ProgramaFrecuentePage, {
   permitir: (usuario) => usuario.rol === 'PASAJERO',

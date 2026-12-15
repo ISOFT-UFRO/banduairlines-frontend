@@ -1,5 +1,5 @@
-import { obtenerToken } from '../sesion'
-import type { ApiError } from '../tipos'
+import { obtenerToken } from '../composables/tracking/sesion'
+import type { ApiError } from '../types/tracking/tracking'
 import { crearError, esApiError } from './errores'
 import type { FuenteTracking } from './fuente'
 

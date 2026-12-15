@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
-import BoletaElectronica from '../components/BoletaElectronica.vue'
+import BoletaElectronica from '../../components/pagos/BoletaElectronica.vue'
 
 const boleta = {
   rutEmisor: '00.000.000-0',

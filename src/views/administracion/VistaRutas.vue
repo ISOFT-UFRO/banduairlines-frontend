@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoAdministracion from '../components/DialogoAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import { sesionAdministracion, mensajeError, esDependenciaRuta } from '../services/api'
-import { listarRutas, codigoRuta, cambiarEstadoRuta, type Ruta } from '../services/rutas'
-import BuscadorAdministracion from '../components/BuscadorAdministracion.vue'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import { sesionAdministracion, mensajeError, esDependenciaRuta } from '../../services/administracion/api'
+import { listarRutas, codigoRuta, cambiarEstadoRuta, type Ruta } from '../../services/administracion/rutas'
+import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

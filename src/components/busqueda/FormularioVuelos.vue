@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { CLASES_CABINA } from '../constants/tarifas'
-import type { Aeropuerto } from '../services/vuelos'
-import type { PasajerosBusqueda } from '../types/pasajeros'
-import type { ClaseCabina } from '../types/tarifas'
-import { diaDeViaje, etiquetaPasajeros, fechaCorta } from '../utils/formato'
-import { resumenPasajeros } from '../utils/pasajeros'
+import { CLASES_CABINA } from '../../constants/busqueda/tarifas'
+import type { Aeropuerto } from '../../services/busqueda/vuelos'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import type { ClaseCabina } from '../../types/busqueda/tarifas'
+import { diaDeViaje, etiquetaPasajeros, fechaCorta } from '../../utils/busqueda/formato'
+import { resumenPasajeros } from '../../utils/busqueda/pasajeros'
 import IconoBusqueda from './IconoBusqueda.vue'
 import SelectorPasajeros from './SelectorPasajeros.vue'
 

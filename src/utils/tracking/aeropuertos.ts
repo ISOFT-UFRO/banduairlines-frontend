@@ -1,4 +1,4 @@
-import type { Aeropuerto } from '../tipos'
+import type { Aeropuerto } from '../../types/tracking/tracking'
 
 export const ZONA_CHILE = 'America/Santiago'
 

@@ -4,7 +4,7 @@ import type {
   Administrador,
   AdministradoresPaginados,
   SolicitudCrearAdministrador,
-} from '../services/administracionCuentasService'
+} from '../../services/cuentas/administracionCuentasService'
 
 interface Props {
   cargando: boolean

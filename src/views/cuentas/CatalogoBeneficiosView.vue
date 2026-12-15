@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import BeneficioCard from '../components/BeneficioCard.vue'
+import BeneficioCard from '../../components/cuentas/BeneficioCard.vue'
 
 import type {
   Beneficio,
   EstadoCatalogo
-} from '../types/beneficio'
+} from '../../types/cuentas/beneficio'
 
 defineProps<{
   beneficios: Beneficio[]

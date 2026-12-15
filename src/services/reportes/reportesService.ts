@@ -3,7 +3,7 @@ import type {
   ResultadoEnvioReporte,
   SolicitudEnvioReporte,
   TipoErrorReporte,
-} from '../types/reportes'
+} from '../../types/reportes/reportes'
 
 export class ErrorReporte extends Error {
   readonly tipo: TipoErrorReporte

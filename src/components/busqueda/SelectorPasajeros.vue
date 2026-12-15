@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ContadorNumerico from './base/ContadorNumerico.vue'
-import { AYUDA_BEBES, OPCIONES_PASAJEROS } from '../constants/pasajeros'
-import type { PasajerosBusqueda } from '../types/pasajeros'
+import { AYUDA_BEBES, OPCIONES_PASAJEROS } from '../../constants/busqueda/pasajeros'
+import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 
 const props = withDefaults(
   defineProps<{

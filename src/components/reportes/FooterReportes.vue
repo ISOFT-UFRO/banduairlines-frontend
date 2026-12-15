@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import logoBanduAirlines from '../assets/logo-banduairlines.png'
-import logoUfro from '../assets/logo-ufro.png'
+import logoBanduAirlines from '../../assets/reportes/logo-banduairlines.png'
+import logoUfro from '../../assets/reportes/logo-ufro.png'
 
 </script>
 

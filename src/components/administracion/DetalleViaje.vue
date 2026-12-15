@@ -8,7 +8,7 @@ import { usarResultadosViajes } from '../../composables/administracion/usarResul
 import { sesionAdministracion } from '../../services/administracion/api'
 import { claveViaje } from '../../services/administracion/viajes'
 import { consultaCriterios, fechaVuelo, interpretarCriterios } from '../../services/administracion/vuelos'
-import line1 from '../../assets/campo-viaje-1.svg'
+import line1 from '../../assets/administracion/campo-viaje-1.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
-import { actualizarDatosSesion, limpiarSesionLocal } from '../services/inicioSesionService'
+import { actualizarDatosSesion, limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
 import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida, solicitudPerfilKey, type SolicitudAutenticada,
-  type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../services/perfilService'
+  type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../../services/cuentas/perfilService'
 
 const props = defineProps<{ solicitar?: SolicitudAutenticada }>()
 const emit = defineEmits<{ perfilActualizado: [usuario: UsuarioPerfil] }>()
