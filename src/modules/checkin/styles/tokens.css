@@ -1,0 +1,51 @@
+
+.checkin-modulo {
+  --color-navy: #0b2545;
+  --color-primario: #1d6fe8;
+  --color-primario-hover: #155bc4;
+  --color-texto: #1b2432;
+  --color-texto-secundario: #5b6678;
+  --color-texto-tenue: #9aa3b2;
+  --color-borde: #dde2ea;
+  --color-fondo: #f4f6fa;
+  --color-superficie: #ffffff;
+  --color-neutro-suave: #eef1f5;
+  --color-info-suave: #e8f1fe;
+  --color-exito: #1e9e5a;
+  --color-exito-suave: #e6f6ee;
+  --color-advertencia: #b7790a;
+  --color-advertencia-suave: #fff6df;
+  --color-peligro: #d93b3b;
+  --color-peligro-hover: #b92f2f;
+  --color-peligro-suave: #fdecec;
+
+  --radio-tarjeta: 14px;
+  --radio-cupon: 12px;
+  --radio-alerta: 10px;
+  --radio-control: 8px;
+
+  --espacio-seccion: 24px;
+  --relleno-tarjeta: 28px;
+
+  --fuente: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  color-scheme: light;
+  font-family: var(--fuente);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-align: left;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+.checkin-modulo *,
+.checkin-modulo *::before,
+.checkin-modulo *::after {
+  box-sizing: border-box;
+}
+
+.checkin-modulo :focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
