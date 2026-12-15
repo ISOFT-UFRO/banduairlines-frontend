@@ -6,8 +6,8 @@ import TablaAdministracion from './TablaAdministracion.vue'
 import AvisoAdministracion from './AvisoAdministracion.vue'
 import BuscadorAdministracion from './BuscadorAdministracion.vue'
 import EncabezadoPagina from './EncabezadoPagina.vue'
-import { sesionAdministracion, mensajeError } from '../services/api'
-import type { Catalogo } from '../services/catalogos'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
+import type { Catalogo } from '../../services/administracion/catalogos'
 
 const props = defineProps<{
   catalog: Catalogo<Row, Input>

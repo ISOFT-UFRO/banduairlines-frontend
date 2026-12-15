@@ -1,8 +1,8 @@
 import { computed } from 'vue'
 import { usarDatosAdministracion } from './usarDatosAdministracion'
-import { listarAeropuertos } from '../services/rutas'
-import { buscarViajes } from '../services/viajes'
-import type { CriteriosVuelo } from '../services/vuelos'
+import { listarAeropuertos } from '../../services/administracion/rutas'
+import { buscarViajes } from '../../services/administracion/viajes'
+import type { CriteriosVuelo } from '../../services/administracion/vuelos'
 
 export function usarResultadosViajes(criteria: () => CriteriosVuelo | undefined) {
   const airports = usarDatosAdministracion(signal => criteria() ? listarAeropuertos(signal) : undefined)

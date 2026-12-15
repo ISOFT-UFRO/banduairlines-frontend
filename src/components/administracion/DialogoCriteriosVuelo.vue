@@ -2,9 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import CampoAdministracion from './CampoAdministracion.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { listarAeropuertos } from '../services/rutas'
-import type { CriteriosVuelo } from '../services/vuelos'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { listarAeropuertos } from '../../services/administracion/rutas'
+import type { CriteriosVuelo } from '../../services/administracion/vuelos'
 
 const props = defineProps<{ open: boolean; initial?: CriteriosVuelo; title?: string }>()
 const emit = defineEmits<{ dismiss: []; select: [criteria: CriteriosVuelo] }>()

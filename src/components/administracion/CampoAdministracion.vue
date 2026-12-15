@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import chevron from '../assets/flecha-selector.svg'
-import line from '../assets/linea-campo.svg'
-import pairLine from '../assets/linea-campo-doble.svg'
 
 defineProps<{ label: string; arrow?: boolean; kind?: 'pair' | 'origin'; lineAsset?: string; prompt?: string }>()
+const chevron = new URL('../../assets/administracion/flecha-selector.svg', import.meta.url).href
+const line = new URL('../../assets/administracion/linea-campo.svg', import.meta.url).href
+const pairLine = new URL('../../assets/administracion/linea-campo-doble.svg', import.meta.url).href
 </script>
 
 <template>

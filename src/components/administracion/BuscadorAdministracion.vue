@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import searchIcon from '../assets/buscar.svg'
-import searchLine from '../assets/linea-busqueda.svg'
 
 defineProps<{ label: string }>()
 const value = defineModel<string>({ required: true })
+const searchIcon = new URL('../../assets/administracion/buscar.svg', import.meta.url).href
+const searchLine = new URL('../../assets/administracion/linea-busqueda.svg', import.meta.url).href
 </script>
 
 <template>

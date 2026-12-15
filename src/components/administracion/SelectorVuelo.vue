@@ -2,10 +2,10 @@
 import { ref, shallowRef, watch } from 'vue'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import CampoAdministracion from './CampoAdministracion.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { mensajeError } from '../services/api'
-import { listarAeropuertos } from '../services/rutas'
-import { buscarVuelos, validarId, type SeleccionVuelo } from '../services/tarifas'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { mensajeError } from '../../services/administracion/api'
+import { listarAeropuertos } from '../../services/administracion/rutas'
+import { buscarVuelos, validarId, type SeleccionVuelo } from '../../services/administracion/tarifas'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ dismiss: []; select: [flight: SeleccionVuelo] }>()

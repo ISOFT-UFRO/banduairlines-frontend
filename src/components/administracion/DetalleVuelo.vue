@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import TablaAdministracion from '../components/TablaAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { contarAsientosPorCabina, listarAsientos } from '../services/aeronaves'
-import { clasesCabina, consultaVuelo, listarTarifas, buscarVuelos, validarId } from '../services/tarifas'
-import { consultaCriterios, fechaVuelo, estadoVuelo, obtenerDisponibilidad, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda } from '../services/vuelos'
-import line3 from '../assets/campo-tarifa.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { contarAsientosPorCabina, listarAsientos } from '../../services/administracion/aeronaves'
+import { clasesCabina, consultaVuelo, listarTarifas, buscarVuelos, validarId } from '../../services/administracion/tarifas'
+import { consultaCriterios, fechaVuelo, estadoVuelo, obtenerDisponibilidad, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda } from '../../services/administracion/vuelos'
+import line3 from '../../assets/campo-tarifa.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

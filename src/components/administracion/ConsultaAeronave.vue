@@ -2,9 +2,9 @@
 import { ref, watch } from 'vue'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import CampoAdministracion from './CampoAdministracion.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { obtenerAeronave, recordarAeronave, type Aeronave } from '../services/aeronaves'
-import { validarId } from '../services/tarifas'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { obtenerAeronave, recordarAeronave, type Aeronave } from '../../services/administracion/aeronaves'
+import { validarId } from '../../services/administracion/tarifas'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ dismiss: []; select: [aircraft: Aeronave] }>()

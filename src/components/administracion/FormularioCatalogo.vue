@@ -4,8 +4,8 @@ import { onBeforeRouteLeave, RouterLink, useRoute, useRouter, type LocationQuery
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import InterruptorAdministracion from './InterruptorAdministracion.vue'
 import EncabezadoPagina from './EncabezadoPagina.vue'
-import { sesionAdministracion, mensajeError } from '../services/api'
-import type { Catalogo } from '../services/catalogos'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
+import type { Catalogo } from '../../services/administracion/catalogos'
 
 const props = defineProps<{
   catalog: Catalogo<Row, Input>

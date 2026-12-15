@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import AvisoAdministracion from '../components/AvisoAdministracion.vue'
-import InterruptorAdministracion from '../components/InterruptorAdministracion.vue'
-import SelectorVuelo from '../components/SelectorVuelo.vue'
-import ResumenEquipajePack from '../components/ResumenEquipajePack.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoCambiosSinGuardar from '../components/DialogoCambiosSinGuardar.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion, mensajeError } from '../services/api'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import InterruptorAdministracion from '../../components/administracion/InterruptorAdministracion.vue'
+import SelectorVuelo from '../../components/administracion/SelectorVuelo.vue'
+import ResumenEquipajePack from '../../components/administracion/ResumenEquipajePack.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoCambiosSinGuardar from '../../components/administracion/DialogoCambiosSinGuardar.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
 import {
   clasesCabina, crearTarifa, vueloDesdeConsulta, etiquetaVuelo, consultaVuelo, obtenerTarifa, listarPacks, interpretarClaseCabina,
   actualizarPrecioTarifa, validarId, type ClaseCabina, type SeleccionVuelo,
-} from '../services/tarifas'
-import fieldLine from '../assets/campo-tarifa.svg'
+} from '../../services/administracion/tarifas'
+import fieldLine from '../../assets/administracion/campo-tarifa.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

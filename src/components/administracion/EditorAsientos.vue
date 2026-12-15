@@ -2,9 +2,9 @@
 import { computed, ref } from 'vue'
 import CampoAdministracion from './CampoAdministracion.vue'
 import CuadriculaAsientos from './CuadriculaAsientos.vue'
-import { contarAsientosPorCabina, codigoAsiento, type DatosAsiento } from '../services/aeronaves'
-import { crearBorradorAsiento, primeraFilaPlantilla, letrasAsientos, columnasPlantilla } from '../services/mapaAsientos'
-import { clasesCabina, interpretarClaseCabina } from '../services/tarifas'
+import { contarAsientosPorCabina, codigoAsiento, type DatosAsiento } from '../../services/administracion/aeronaves'
+import { crearBorradorAsiento, primeraFilaPlantilla, letrasAsientos, columnasPlantilla } from '../../services/administracion/mapaAsientos'
+import { clasesCabina, interpretarClaseCabina } from '../../services/administracion/tarifas'
 
 defineProps<{ aircraftLabel?: string; disabled?: boolean }>()
 const seats = defineModel<DatosAsiento[]>({ required: true })

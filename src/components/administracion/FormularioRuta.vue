@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRoute, useRouter } from 'vue-router'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoAdministracion from '../components/DialogoAdministracion.vue'
-import { sesionAdministracion, mensajeError, esDependenciaRuta } from '../services/api'
-import { obtenerRuta, listarAeropuertos, guardarRuta, type Aeropuerto, type Ruta } from '../services/rutas'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import InterruptorAdministracion from '../components/InterruptorAdministracion.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
+import { sesionAdministracion, mensajeError, esDependenciaRuta } from '../../services/administracion/api'
+import { obtenerRuta, listarAeropuertos, guardarRuta, type Aeropuerto, type Ruta } from '../../services/administracion/rutas'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import InterruptorAdministracion from '../../components/administracion/InterruptorAdministracion.vue'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()

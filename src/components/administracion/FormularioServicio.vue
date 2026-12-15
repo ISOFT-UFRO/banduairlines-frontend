@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import FormularioCatalogo from '../components/FormularioCatalogo.vue'
-import { extras, tiposServicio, type Servicio, type DatosServicio, type TipoServicio } from '../services/catalogos'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import FormularioCatalogo from '../../components/administracion/FormularioCatalogo.vue'
+import { extras, tiposServicio, type Servicio, type DatosServicio, type TipoServicio } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const tipo = ref<TipoServicio>('ASIENTO_PREFERENTE')

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoCambiosSinGuardar from '../components/DialogoCambiosSinGuardar.vue'
-import { sesionAdministracion, mensajeError } from '../services/api'
-import { crearAeropuerto, type DatosAeropuerto } from '../services/aeropuertos'
-import line from '../assets/linea-campo-doble.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoCambiosSinGuardar from '../../components/administracion/DialogoCambiosSinGuardar.vue'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
+import { crearAeropuerto, type DatosAeropuerto } from '../../services/administracion/aeropuertos'
+import line from '../../assets/administracion/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()

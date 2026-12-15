@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import success from '../assets/exito.svg'
-import error from '../assets/error.svg'
+
 
 defineProps<{ title: string; message?: string; tone?: 'error' }>()
 const emit = defineEmits<{ dismiss: [] }>()
+const success = new URL('../../assets/administracion/exito.svg', import.meta.url).href
+const error = new URL('../../assets/administracion/error.svg', import.meta.url).href
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends DatosAsiento">
 import { computed } from 'vue'
-import { codigoAsiento, type DatosAsiento } from '../services/aeronaves'
-import { clasesCabina } from '../services/tarifas'
+import { codigoAsiento, type DatosAsiento } from '../../services/administracion/aeronaves'
+import { clasesCabina } from '../../services/administracion/tarifas'
 
 const props = defineProps<{
   seats: readonly T[]

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import InterruptorAdministracion from '../components/InterruptorAdministracion.vue'
-import FormularioCatalogo from '../components/FormularioCatalogo.vue'
-import { packs } from '../services/catalogos'
-import { consultaContextoTarifa, validarId, type Pack, type DatosPack } from '../services/tarifas'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import InterruptorAdministracion from '../../components/administracion/InterruptorAdministracion.vue'
+import FormularioCatalogo from '../../components/administracion/FormularioCatalogo.vue'
+import { packs } from '../../services/administracion/catalogos'
+import { consultaContextoTarifa, validarId, type Pack, type DatosPack } from '../../services/administracion/tarifas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

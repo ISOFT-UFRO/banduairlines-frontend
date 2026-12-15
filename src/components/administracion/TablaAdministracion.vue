@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { sesionAdministracion } from '../services/api'
+import { sesionAdministracion } from '../../services/administracion/api'
 
 defineProps<{
   label: string

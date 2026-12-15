@@ -1,5 +1,5 @@
 import { ref, shallowRef, watchEffect } from 'vue'
-import { sesionAdministracion, mensajeError } from '../services/api'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
 
 export function usarDatosAdministracion<T>(load: (signal: AbortSignal) => Promise<T> | undefined) {
   const data = shallowRef<T>()

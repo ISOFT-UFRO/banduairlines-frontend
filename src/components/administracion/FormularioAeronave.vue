@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import EditorAsientos from '../components/EditorAsientos.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import DialogoCambiosSinGuardar from '../components/DialogoCambiosSinGuardar.vue'
-import { usarDatosAdministracion } from '../composables/usarDatosAdministracion'
-import { sesionAdministracion, mensajeError } from '../services/api'
-import { crearAeronave, obtenerAeronave, recordarAeronave } from '../services/aeronaves'
-import { mapaAsientosPredeterminado } from '../services/mapaAsientos'
-import { validarId } from '../services/tarifas'
-import line from '../assets/linea-campo-doble.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import EditorAsientos from '../../components/administracion/EditorAsientos.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import DialogoCambiosSinGuardar from '../../components/administracion/DialogoCambiosSinGuardar.vue'
+import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
+import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
+import { crearAeronave, obtenerAeronave, recordarAeronave } from '../../services/administracion/aeronaves'
+import { mapaAsientosPredeterminado } from '../../services/administracion/mapaAsientos'
+import { validarId } from '../../services/administracion/tarifas'
+import line from '../../assets/linea-campo-doble.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

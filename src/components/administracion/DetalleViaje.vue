@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import EstadoFormulario from '../components/EstadoFormulario.vue'
-import EncabezadoPagina from '../components/EncabezadoPagina.vue'
-import { usarResultadosViajes } from '../composables/usarResultadosViajes'
-import { sesionAdministracion } from '../services/api'
-import { claveViaje } from '../services/viajes'
-import { consultaCriterios, fechaVuelo, interpretarCriterios } from '../services/vuelos'
-import line1 from '../assets/campo-viaje-1.svg'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
+import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import { usarResultadosViajes } from '../../composables/administracion/usarResultadosViajes'
+import { sesionAdministracion } from '../../services/administracion/api'
+import { claveViaje } from '../../services/administracion/viajes'
+import { consultaCriterios, fechaVuelo, interpretarCriterios } from '../../services/administracion/vuelos'
+import line1 from '../../assets/campo-viaje-1.svg'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()

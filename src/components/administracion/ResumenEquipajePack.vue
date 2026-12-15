@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CampoAdministracion from './CampoAdministracion.vue'
-import type { DatosEquipaje } from '../services/tarifas'
-import line from '../assets/campo-resumen-equipaje.svg'
+import type { DatosEquipaje } from '../../services/administracion/tarifas'
+import line from '../../assets/administracion/campo-resumen-equipaje.svg'
 
 defineProps<{ baggage?: DatosEquipaje }>()
 </script>

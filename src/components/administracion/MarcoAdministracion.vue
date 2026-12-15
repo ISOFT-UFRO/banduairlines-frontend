@@ -2,13 +2,13 @@
 import { ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import DialogoAdministracion from './DialogoAdministracion.vue'
-import { abrirCuentaAdministracion } from '../services/api'
-import logo from '../assets/banduairlines.png'
-import account from '../assets/cuenta.svg'
-import copyright from '../assets/derechos-autor.svg'
-import ufro from '../assets/ufro.png'
-import corner from '../assets/esquina-pie.svg'
-import '../administracion.css'
+import { abrirCuentaAdministracion } from '../../services/administracion/api'
+import logo from '../../assets/administracion/banduairlines.png'
+import account from '../../assets/administracion/cuenta.svg'
+import copyright from '../../assets/administracion/derechos-autor.svg'
+import ufro from '../../assets/administracion/ufro.png'
+import corner from '../../assets/administracion/esquina-pie.svg'
+import '../../administracion.css'
 
 const navigation = [
   'Inicio', 'Aeronaves', 'Aeropuertos', 'Rutas', 'Viajes', 'Vuelos', 'Tracking', 'Packs y tarifas',

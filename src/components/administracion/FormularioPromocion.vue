@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import CampoAdministracion from '../components/CampoAdministracion.vue'
-import FormularioCatalogo from '../components/FormularioCatalogo.vue'
-import { tiposDescuento, promociones, type TipoDescuento, type Promocion, type DatosPromocion } from '../services/catalogos'
+import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
+import FormularioCatalogo from '../../components/administracion/FormularioCatalogo.vue'
+import { tiposDescuento, promociones, type TipoDescuento, type Promocion, type DatosPromocion } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const readOnly = useRoute().query.ver === '1'
