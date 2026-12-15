@@ -1,0 +1,240 @@
+.resultados { outline: none; }
+.encabezado, .ida-elegida {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  justify-content: space-between;
+  margin-block: 22px 17px;
+}
+.encabezado h1, .sin-resultados h1 { font-size: clamp(20px, 1.52vw, 25px); }
+.encabezado p, .encabezado small { margin-top: 4px; color: var(--secundario); }
+.encabezado small { font-size: .93em; }
+.ida-elegida { align-items: center; }
+.listado {
+  display: grid;
+  grid-template-columns: 21.3% minmax(0, 1fr);
+  gap: 1.85%;
+  align-items: start;
+}
+.filtros, .itinerario, .sin-filtros, .sin-resultados, .tabla {
+  border: 1px solid var(--borde);
+  border-radius: 13px;
+  background: white;
+}
+.filtros {
+  display: grid;
+  gap: 15px;
+  padding: clamp(14px, 1.25vw, 22px);
+  font-size: .96em;
+  position: sticky;
+  top: 14px;
+}
+.filtros h2 { font-size: 1.2em; letter-spacing: -.02em; }
+.filtros .campo, .filtros legend, .precio { font-size: .96em; font-weight: 550; color: var(--secundario); }
+.filtros .campo, .filtros fieldset:not(:last-child), .precio { padding-bottom: 16px; border-bottom: 1px solid var(--borde); }
+.filtros select { padding: 0 7px; height: 33px; font-size: 1em; }
+.filtros fieldset, .precio { display: grid; gap: 10px; }
+.filtros legend { padding: 0 0 10px; }
+.filtros fieldset label, .comparar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.filtros fieldset input, .comparar input {
+  appearance: none;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  border-radius: 3px;
+  border: 1px solid #cdd9e8;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.filtros input:checked, .comparar input:checked { background: var(--azul); border-color: var(--azul); }
+.filtros input:checked::before, .comparar input:checked::before {
+  content: '';
+  width: 8px;
+  height: 4.5px;
+  margin-top: -2px;
+  border: solid white;
+  border-width: 0 0 1.6px 1.6px;
+  transform: rotate(-45deg);
+}
+.precio input { accent-color: var(--azul); width: 100%; margin: 0; cursor: pointer; }
+.precio span { color: var(--tinta); }
+.resultados__lista, .alternativas { display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; min-width: 0; }
+.itinerario { min-width: 0; box-shadow: 0 2px 4px rgb(17 46 81 / 2%); }
+.itinerario.marcado { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+.itinerario__resumen {
+  padding: 0 2.5%;
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--borde);
+}
+.itinerario details { flex: 1; min-width: 0; }
+.itinerario summary, .horario { display: flex; align-items: center; gap: 14px; }
+.itinerario summary { min-height: clamp(54px, 3.8vw, 65px); }
+.horario { width: 52%; color: var(--secundario); font-weight: 550; font-size: .92em; }
+.horario time { position: relative; font-size: 1.65em; font-weight: 720; color: var(--tinta); letter-spacing: -.03em; }
+.horario small { position: absolute; top: 100%; right: 0; white-space: nowrap; font-size: 10px; color: var(--secundario); font-weight: 500; }
+.linea { height: 1px; flex: 1; background: var(--borde); display: grid; place-content: center; }
+.linea svg { color: var(--azul); transform: rotate(90deg); background: white; width: 16px; height: 16px; }
+.duracion { margin-left: auto; color: var(--secundario); font-size: .95em; text-align: right; }
+.tramo { font-size: .95em; padding-bottom: 11px; }
+.tramo__horario { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.insignia {
+  display: inline-block;
+  white-space: nowrap;
+  background: #e5f5eb;
+  color: #126d3e;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+.insignia.conexion { background: #fff2e2; color: #ac5300; }
+.comparar { align-self: flex-start; margin-top: clamp(19px, calc(1.9vw - 8px), 24px); font-size: .94em; }
+.comparar:has(:disabled) { opacity: .55; cursor: not-allowed; }
+
+.tarifas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tarifa {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(14px, 1.15vw, 19px);
+  font-size: .92em;
+  font-weight: 550;
+  gap: 3px;
+}
+.tarifa + .tarifa { border-left: 1px solid var(--borde); }
+.tarifa strong, .tabla tbody tr:last-child td {
+  font-size: clamp(18px, 1.29vw, 22px);
+  font-weight: 740;
+  letter-spacing: -.025em;
+  color: var(--tinta);
+}
+.tarifa ul, .tarifa p {
+  padding: 0;
+  margin: 7px 0 11px;
+  list-style: none;
+  color: var(--secundario);
+  font-weight: 400;
+  font-size: .96em;
+  line-height: 1.5;
+}
+.tarifa li { display: flex; gap: 4px; margin-bottom: 2px; }
+.tarifa li::before { content: '✓'; color: #327c61; }
+.tarifa .tarifa__beneficio--no::before { content: '×'; color: var(--secundario); }
+.tarifa .tarifa__cabinas { margin: 2px 0 0; }
+.tarifa.agotada, .tarifa.agotada strong { color: var(--secundario); }
+.tarifa .boton-primario { width: 100%; margin-top: auto; min-height: 32px; padding: 6px; font-size: 1.03em; }
+.mas { justify-self: center; }
+.sin-filtros { text-align: center; padding: 48px 12px; }
+.sin-filtros h2 { font-size: 1.2em; margin-bottom: 16px; }
+.barra-comparar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--marino);
+  color: white;
+  box-shadow: 0 3px 12px #00368b18;
+}
+.barra-comparar div { margin-right: auto; display: grid; gap: 2px; }
+.barra-comparar span { font-size: .9em; }
+.barra-comparar .boton-enlace { color: white; }
+.barra-comparar .boton-primario { background: #fff; color: var(--marino); min-height: 35px; }
+.barra-comparar .boton-primario:disabled { background: #dbeaff; color: #324d79; }
+.barra-comparar .boton-primario:not(:disabled):hover { background: #e6efff; }
+.barra-comparar :focus-visible { outline-color: white; }
+
+.volver svg { transform: rotate(180deg); }
+.tabla { box-shadow: var(--sombra); overflow: hidden; }
+.tabla table { border-collapse: collapse; width: 100%; table-layout: fixed; text-align: left; font-size: .96em; }
+.tabla :is(th, td) { padding: clamp(13px, 1vw, 18px) 1.75%; border: 1px solid var(--borde); border-width: 0 1px 1px 0; overflow-wrap: anywhere; }
+.tabla tr > :first-child { width: 18.5%; background: var(--campo); color: var(--secundario); }
+.tabla tr > :last-child { border-right: 0; }
+.tabla th { font-weight: 600; }
+.tabla thead th { background: var(--marino); color: white; border-color: #174c99; font-size: 1.09em; }
+.tabla thead div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabla thead .insignia { font-size: 9px; padding-inline: 6px; }
+.tabla tfoot td { padding-block: 18px; border-bottom: 0; }
+.tabla .boton-primario { width: 100%; }
+.sin-resultados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: clamp(45px, 6.5vw, 112px) auto;
+  width: min(100%, 590px);
+  text-align: center;
+  padding: clamp(32px, 3.65vw, 64px) 5%;
+  box-shadow: var(--sombra);
+  gap: 20px;
+}
+.sin-resultados > span {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  background: var(--campo);
+  border-radius: 50%;
+  color: var(--secundario);
+}
+.sin-resultados > span svg { width: 28px; height: 28px; }
+.sin-resultados h1 { font-size: clamp(18px, 1.27vw, 22px); }
+.sin-resultados p { max-width: 420px; color: var(--secundario); line-height: 1.6; }
+
+@media (max-width: 980px) {
+  .listado { display: block; }
+  .filtros { grid-template-columns: 1.1fr .86fr 1fr 1.1fr; align-items: start; margin-bottom: 16px; position: static; }
+  .filtros h2 { grid-column: 1 / -1; }
+  .filtros .campo, .filtros fieldset:not(:last-child), .precio { padding: 0; border: none; }
+  .filtros > * { min-width: 0; }
+}
+@media (max-width: 720px) {
+  .encabezado { align-items: start; flex-direction: column; gap: 6px; }
+  .encabezado p { line-height: 1.5; }
+  .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
+  .filtros fieldset input, .comparar input { width: 16px; height: 16px; }
+  .filtros select { max-width: 100%; }
+  .itinerario__resumen { position: relative; padding: 12px 14px; }
+  .itinerario summary { flex-wrap: wrap; gap: 12px 8px; min-height: auto; font-size: .95em; }
+  .horario { width: 100%; gap: 8px; padding-bottom: 4px; }
+  .duracion { margin: 0; max-width: calc(100% - 175px); text-align: left; }
+  .comparar { position: absolute; right: 14px; top: 55px; margin: 0; }
+  .tramo { padding: 12px 0 0; }
+  .tarifa { padding: 12px 8px; }
+  .barra-comparar { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 12px; }
+  .barra-comparar .boton-primario { grid-column: 1 / -1; }
+  .tabla table { font-size: clamp(10.5px, 2.7vw, 12px); }
+  .tabla tr > :first-child { width: 25%; }
+  .tabla :is(th, td) { padding: 12px 1.8%; }
+  .tabla .boton-primario { font-size: 1em; padding: 6px; }
+  .tabla tbody tr:last-child td { font-size: 1.24em; }
+  .tabla thead .insignia { white-space: normal; }
+  .tabla thead div { gap: 5px; }
+}
+@media (max-width: 560px) {
+  .tarifas { grid-template-columns: 1fr; }
+  .tarifa { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 12px 14px; }
+  .tarifa + .tarifa { border-left: none; border-top: 1px solid var(--borde); }
+  .tarifa ul, .tarifa p { grid-column: 1 / -1; margin: 1px 0 0; }
+  .tarifa .boton-primario { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; min-height: 37px; min-width: 100px; }
+  .tarifa.agotada { display: flex; flex-direction: row; justify-content: space-between; }
+  .tarifa.agotada strong, .tarifa.agotada button { display: none; }
+  .tarifa.agotada p { margin: 0; }
+  .sin-resultados { margin-block: 32px; }
+}
+@media (max-width: 440px) {
+  .filtros .campo, .precio { grid-column: 1 / -1; }
+  .filtros fieldset { grid-row: 3; align-content: start; }
+  .filtros select { height: 38px; }
+  .precio { gap: 6px; }
+  .filtros fieldset label { gap: 5px; }
+}

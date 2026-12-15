@@ -24,4 +24,9 @@ onUnmounted(() => window.removeEventListener('popstate', sincronizarRuta))
 
 <template>
   <component :is="vistaActual" @crear-cuenta="navegar('/cuentas/registro')" />
+import BusquedaVuelos from './modules/busqueda/views/BusquedaVuelos.vue'
+</script>
+
+<template>
+  <BusquedaVuelos />
 </template>

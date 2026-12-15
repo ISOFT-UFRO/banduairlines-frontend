@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+
+interface Props {
+  tipo?: 'procesamiento' | 'tiempo-agotado';
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  tipo: 'procesamiento',
+});
+
+const emit = defineEmits<{
+  (e: 'reintentar'): void;
+}>();
+
+const tituloError = computed<string>(() => {
+  return props.tipo === 'tiempo-agotado'
+    ? 'Tiempo de transacción agotado'
+    : 'No pudimos procesar el pago';
+});
+</script>
+
+<template>
+  <main class="error-screen" role="alert" aria-live="assertive">
+    <div class="error-content">
+      <div class="error-icon-wrapper" aria-hidden="true">
+        <svg
+          class="error-icon"
+          viewBox="0 0 100 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            stroke="#D63638"
+            stroke-width="8"
+          />
+          <path
+            d="M36 36L64 64M64 36L36 64"
+            stroke="#D63638"
+            stroke-width="8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <h1 class="error-title">{{ tituloError }}</h1>
+
+      <button
+        type="button"
+        class="retry-button"
+        @click="emit('reintentar')"
+      >
+        Volver a intentar
+      </button>
+    </div>
+  </main>
+</template>
+
+<style scoped>
+.error-screen {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.error-content {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.error-icon-wrapper {
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.error-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.error-title {
+  margin: 0 0 24px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 210px;
+  height: 44px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #00449e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.retry-button:hover {
+  background-color: #00357a;
+}
+
+.retry-button:active {
+  background-color: #002961;
+}
+
+@media (max-width: 480px) {
+  .error-title {
+    font-size: 26px;
+  }
+
+  .retry-button {
+    width: 100%;
+    max-width: 240px;
+  }
+}
+</style>
