@@ -31,6 +31,7 @@ interface Sesion extends RespuestaSesion {
 
 const opciones = { method: 'POST', cache: 'no-store', redirect: 'error' } as const
 const sesion = shallowRef<Sesion | null>(null)
+const accesoVigente = ref(false)
 const aviso = ref('')
 const renovando = ref(false)
 const cerrando = ref(false)
@@ -83,14 +84,14 @@ function restaurarSesion() {
   sincronizar(null)
 }
 
-export const usuarioActual = computed(() => sesion.value?.usuario)
+export const usuarioActual = computed(() => accesoVigente.value ? sesion.value?.usuario : undefined)
 export const avisoSesion = computed(() => aviso.value)
 export const renovandoSesion = computed(() => renovando.value)
 export const cerrandoSesion = computed(() => cerrando.value)
 
 export function obtenerSesion() {
   const actual = sesion.value
-  return actual && Date.now() < actual.expiraEn ? actual : null
+  return accesoVigente.value && actual && Date.now() < actual.expiraEn ? actual : null
 }
 
 export function obtenerCredencialAcceso(): string | null {
@@ -112,6 +113,7 @@ export function actualizarCorreoSesion(correo: string) {
 export function limpiarSesionLocal() {
   clearTimeout(vencimientoAcceso)
   clearTimeout(temporizador)
+  accesoVigente.value = false
   sesion.value = null
   renovacion = undefined
   renovando.value = false
@@ -154,13 +156,17 @@ function guardar(respuesta: RespuestaSesion, anterior?: Sesion, vencimiento?: nu
     origen: anterior?.origen ?? Symbol(),
   }) as Sesion
   sesion.value = nueva
+  accesoVigente.value = !cerrando.value
   if (!cerrando.value) sincronizar(nueva)
   aviso.value = ''
   clearTimeout(vencimientoAcceso)
   clearTimeout(temporizador)
   // Si la renovación tarda, impedir que otros módulos lean el acceso caducado.
   vencimientoAcceso = setTimeout(() => {
-    if (sesion.value === nueva && Date.now() >= expiraEn) sincronizar(null)
+    if (sesion.value === nueva && Date.now() >= expiraEn) {
+      accesoVigente.value = false
+      sincronizar(null)
+    }
   }, Math.min(duracion, 2_147_483_647))
   const margen = Math.min(30_000, duracion / 10)
   temporizador = setTimeout(() => {
@@ -174,6 +180,8 @@ function guardar(respuesta: RespuestaSesion, anterior?: Sesion, vencimiento?: nu
 
 export async function iniciarSesion(datos: SolicitudInicioSesion): Promise<UsuarioSesion> {
   if (cierre) await cierre
+  // Una renovación anterior no debe sobrescribir un nuevo inicio de sesión.
+  if (sesion.value && !obtenerSesion()) limpiarSesionLocal()
   const respuesta = await solicitarApi<RespuestaSesion>('/api/v1/auth/inicio-sesion', {
     ...opciones, body: JSON.stringify(datos),
   })
@@ -181,11 +189,22 @@ export async function iniciarSesion(datos: SolicitudInicioSesion): Promise<Usuar
 }
 
 async function rotar(actual: Sesion) {
+  const controlador = new AbortController()
+  let plazo: ReturnType<typeof setTimeout> | undefined
   try {
-    const respuesta = await solicitarApi<RespuestaSesion>('/api/v1/auth/renovacion', {
-      ...opciones,
-      body: JSON.stringify({ credencialRenovacion: actual.credencialRenovacion }),
+    const limite = new Promise<never>((_, rechazar) => {
+      plazo = setTimeout(() => {
+        controlador.abort()
+        rechazar(new Error('La renovación de sesión superó el tiempo límite.'))
+      }, 15_000)
     })
+    const respuesta = await Promise.race([
+      solicitarApi<RespuestaSesion>('/api/v1/auth/renovacion', {
+        ...opciones, signal: controlador.signal,
+        body: JSON.stringify({ credencialRenovacion: actual.credencialRenovacion }),
+      }),
+      limite,
+    ])
     if (sesion.value !== actual) throw new Error('La sesión cambió.')
     return guardar(respuesta, actual)
   } catch (error) {
@@ -199,6 +218,8 @@ async function rotar(actual: Sesion) {
       }
     }
     throw error
+  } finally {
+    clearTimeout(plazo)
   }
 }
 
