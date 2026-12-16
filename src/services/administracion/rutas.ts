@@ -49,7 +49,7 @@ export function obtenerRuta(id: string, signal: AbortSignal) {
 }
 
 export function listarAeropuertos(signal: AbortSignal) {
-  return solicitar<Aeropuerto[]>('/busqueda/aeropuertos', { signal })
+  return solicitar<Aeropuerto[]>('/admin/aeropuertos', { signal })
 }
 
 export function guardarRuta(input: DatosRuta, id?: string) {
