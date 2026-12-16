@@ -25,6 +25,13 @@ function tokenDeSesionCompartida() {
   }
 }
 
+export const EVENTO_SESION_CAMBIADA = 'banduairlines:sesion-cambiada'
+
+export function esAdministradorEnSesion() {
+  if (autenticacion) return autenticacion.esAdministrador()
+  return tokenDeSesionCompartida() !== undefined
+}
+
 export async function obtenerCredencial() {
   if (autenticacion) {
     if (!autenticacion.esAdministrador()) throw new Error(mensajeSinSesion)
