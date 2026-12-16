@@ -23,6 +23,10 @@ onMounted(() => {
   if (usuarioActual.value) emit('sesionIniciada', usuarioActual.value)
 })
 
+watch(usuarioActual, usuario => {
+  if (usuario && !enviando.value) emit('sesionIniciada', usuario)
+})
+
 async function acceder(datos: SolicitudInicioSesion) {
   if (enviando.value || usuarioActual.value) return
   enviando.value = true
