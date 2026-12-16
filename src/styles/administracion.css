@@ -7,6 +7,7 @@
   --admin-border: #e5e7eb;
   position: relative;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   min-height: 100vh;
   min-width: 0;
@@ -107,10 +108,13 @@
 .admin-nav a.selected { color: #0644b7; font-weight: 750; }
 .admin-nav a:hover, .admin-nav button:hover { color: #0644b7; }
 .admin-nav :focus-visible { outline-offset: -2px; }
-/* Cuando el menú deja de caber junto al logo pasa a una segunda fila, como la cabecera pública. */
+/* Menos separación para que el menú quepa en una fila; en pantallas más angostas pasa a una segunda, como la cabecera pública. */
+@media (min-width: 1440px) and (max-width: 1699px) {
+  .admin-nav { gap: .8vw; }
+}
 @media (max-width: 1439px) {
   .admin-topbar { flex-wrap: wrap; row-gap: 0; padding-top: .875rem; }
-  .admin-nav { order: 1; width: 100%; padding-block: .45rem .75rem; }
+  .admin-nav { order: 1; flex-wrap: wrap; row-gap: 0; width: 100%; padding-block: .45rem .75rem; }
 }
 .admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 82px; }
 .admin-page-header > div { align-self: start; }
@@ -174,9 +178,9 @@
 .admin-table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
 .admin-table th { height: 44px; background: #f7f8fa; font-size: 12px; font-weight: 700; }
 .admin-table td { height: 52px; border-bottom: 1px solid var(--admin-border); font-size: 13px; }
-.admin-table th, .admin-table td { padding: 4px 10px; }
+.admin-table th, .admin-table td { padding: 4px 10px; overflow-wrap: anywhere; }
 .admin-table th:first-child, .admin-table td:first-child { padding-left: 26px; }
-.admin-flight-table { min-width: 560px; }
+.admin-flight-table { min-width: 720px; }
 .admin-flight-table td { height: 62px; }
 .flight-code { width: 13.9%; }
 .flight-route { width: 17.8%; }
@@ -194,7 +198,7 @@
 
 .admin-toolbar { display: flex; align-items: center; gap: 12px; min-height: 57px; }
 .admin-search { display: flex; gap: 8px; align-items: center; width: 420px; max-width: 100%; }
-.admin-search span { display: grid; flex: 1; min-width: 0; overflow: hidden; }
+.admin-search span { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; overflow: hidden; }
 .admin-search input, .admin-field-control input, .admin-field-control select, .admin-field-control output {
   appearance: none;
   min-width: 0;
@@ -210,6 +214,9 @@
 .admin-search input::placeholder, .admin-field-control input::placeholder, .admin-field-control .placeholder { color: #c8c8c8; }
 .admin-search span > img { display: block; }
 .admin-filter { appearance: none; cursor: pointer; text-align: center; }
+.admin-shell .admin-clear-filters { gap: 8px; border-color: var(--admin-blue); color: var(--admin-blue); }
+.admin-shell .admin-clear-filters:hover { background: #eaf2ff; color: var(--admin-navy); }
+.admin-clear-filters svg { flex: none; }
 .admin-shell .admin-error { color: #a90000; }
 .admin-shell .admin-text-button { border: 0; padding: 2px 8px; background: none; color: var(--admin-blue); text-decoration: underline; }
 .admin-route-form { display: flex; flex-direction: column; gap: 12px; }
@@ -257,6 +264,7 @@
 @media (max-width: 600px) {
   .admin-main { padding-inline: 16px; }
   .admin-topbar { padding-inline: 16px; }
+  .admin-nav { flex-wrap: nowrap; }
   .admin-profile-label { min-height: 2.75em; padding: 0 1em; }
   .admin-page-header { flex-wrap: wrap; align-items: flex-start; min-height: 0; }
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -323,7 +331,7 @@
   opacity: 0;
 }
 
-.admin-fare-table { min-width: 900px; }
+.admin-fare-table { min-width: 1000px; }
 .admin-packs-table { min-width: 1080px; }
 .admin-baggage-table { min-width: 680px; }
 .admin-toolbar-wrap { flex-wrap: wrap; }
@@ -374,7 +382,8 @@
   .admin-fare-form .admin-baggage-summary { gap: 7px; }
 }
 
-.admin-aircraft-table, .admin-airport-table { min-width: 780px; }
+.admin-aircraft-table { min-width: 1080px; }
+.admin-airport-table { min-width: 860px; }
 .admin-list-note, .admin-seat-map p { color: var(--admin-muted); font-size: 12px; line-height: 17px; }
 .admin-seating-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 23.2vw + 20px, 420px); gap: 24px; }
 .admin-seat-map, .admin-seat-form { min-width: 0; min-height: 720px; }
@@ -432,15 +441,15 @@
   .admin-seat-map, .admin-seat-form { min-height: 708px; }
 }
 
-.admin-flight-list-table, .admin-cabin-table { min-width: 760px; }
+.admin-flight-list-table { min-width: 940px; }
+.admin-cabin-table { min-width: 760px; }
 .admin-crumb { margin-bottom: -4px; color: var(--admin-blue); font-size: 12px; line-height: 18px; }
 .admin-crumb a:hover { text-decoration: underline; }
 .admin-schedule-header { min-height: 78px; }
 .admin-schedule-header h1 { color: #243b53; font-size: 36px; line-height: 46px; }
 .admin-schedule-header p { font-size: 18px; line-height: 26px; }
 .admin-schedule-form { gap: 10px; }
-.admin-aircraft-criterion { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-.admin-shell .admin-aircraft-criterion .admin-text-button { padding: 0; align-self: flex-start; font-size: 12px; }
+.admin-schedule-table { min-width: 560px; }
 .admin-schedule-table th { font-size: 15px; font-weight: 500; }
 .admin-schedule-table td { height: 27px; font-size: 15px; color: #243b53; }
 .admin-shell .admin-preview-link { color: var(--admin-blue); }
@@ -471,3 +480,13 @@
 .admin-field-control:has(.admin-field-prompt):not(:focus-within) input,
 .admin-field-control:has(.admin-field-prompt):not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
 .admin-field-control:has(.admin-field-prompt):not(:focus-within) input::-webkit-calendar-picker-indicator { opacity: 0; }
+
+/* El texto oculto de la tabla de Tracking se salía de su contenedor y ensanchaba la página en celulares. */
+.admin-main .operaciones > * { min-width: 0; }
+.admin-main .operaciones table { position: relative; }
+
+/* Dentro de Administración ya hay cabecera y pie: se ocultan los que trae Tracking. */
+.admin-main .cabecera-tracking,
+.admin-main .pie-tracking { display: none; }
+.admin-main .operaciones-vista { min-height: 0; }
+.admin-main .operaciones-vista__contenido { width: 100%; padding: 0; }

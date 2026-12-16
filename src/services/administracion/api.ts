@@ -1,4 +1,9 @@
-import { shallowRef, watch, type Ref } from 'vue'
+import { computed, shallowRef, watch, type Ref } from 'vue'
+import { obtenerSesion, renovarSesion, usuarioActual } from '../cuentas/inicioSesionService'
+
+const urlBackend = (
+  import.meta.env.DEV ? '' : import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? ''
+).trim().replace(/\/+$/, '')
 
 export interface IdentidadAdministracion {
   nombres: string
@@ -11,11 +16,54 @@ interface AutenticacionAdministracion {
   openAccount: () => void
 }
 
+interface SesionCompartida {
+  token: string
+  rol: string
+  nombre: string
+}
+
+const claveSesion = 'banduairlines.sesion'
+
+function leerSesionCompartida(): SesionCompartida | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(claveSesion) ?? 'null') as Partial<SesionCompartida> | null
+    return typeof value?.token === 'string' && value.token && typeof value.rol === 'string' && typeof value.nombre === 'string'
+      ? value as SesionCompartida
+      : null
+  } catch {
+    return null
+  }
+}
+
+const sesionCompartida = shallowRef(leerSesionCompartida())
+window.addEventListener('banduairlines:sesion-cambiada', () => { sesionCompartida.value = leerSesionCompartida() })
+
+// Cuentas tiene prioridad porque renueva el token; la sesión compartida es el contrato común entre módulos.
+const usuarioPlataforma = computed<(IdentidadAdministracion & { id?: number }) | null>(previous => {
+  const account = usuarioActual.value
+  const shared = sesionCompartida.value
+  const current = account
+    ? { id: account.idUsuario, nombres: account.nombres, rol: account.rol }
+    : shared && { id: undefined, nombres: shared.nombre, rol: shared.rol }
+  // Renovar el token no cambia de usuario: se conserva la identidad para no recargar pantallas ni perder borradores.
+  return previous && current && previous.id === current.id
+    && previous.nombres === current.nombres && previous.rol === current.rol ? previous : current
+})
+
+async function obtenerTokenPlataforma() {
+  if (!usuarioActual.value) return sesionCompartida.value?.token
+  try {
+    return (obtenerSesion() ?? await renovarSesion()).credencialAcceso
+  } catch {
+    return undefined
+  }
+}
+
 export const sesionAdministracion = shallowRef<IdentidadAdministracion | null>(null)
-let auth: AutenticacionAdministracion | undefined
+let auth: Omit<AutenticacionAdministracion, 'openAccount'> & { openAccount?: () => void }
 let stopSync: (() => void) | undefined
 
-export function configurarAutenticacionAdministracion(integration: AutenticacionAdministracion) {
+function conectarAutenticacion(integration: typeof auth) {
   stopSync?.()
   auth = integration
   stopSync = watch(integration.user, user => {
@@ -23,13 +71,20 @@ export function configurarAutenticacionAdministracion(integration: Autenticacion
   }, { immediate: true, flush: 'sync' })
 }
 
-export function abrirCuentaAdministracion() {
-  auth?.openAccount()
+export function configurarAutenticacionAdministracion(integration: AutenticacionAdministracion) {
+  conectarAutenticacion(integration)
+}
+
+conectarAutenticacion({ user: usuarioPlataforma, getAccessToken: obtenerTokenPlataforma })
+
+export function abrirCuentaAdministracion(irAInicioSesion: () => void) {
+  if (auth.openAccount) auth.openAccount()
+  else irAInicioSesion()
 }
 
 export async function solicitar<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = sesionAdministracion.value
-  if (!session || !auth) throw new ErrorApi(401, 'Inicia sesión como administrador.')
+  if (!session) throw new ErrorApi(401, 'Inicia sesión como administrador.')
   const token = await auth.getAccessToken()
   init.signal?.throwIfAborted()
   if (!token || sesionAdministracion.value !== session) throw new ErrorApi(401, 'Inicia sesión como administrador.')
@@ -56,7 +111,7 @@ export async function enviarSolicitud<T>(path: string, init: RequestInit = {}, a
 
   let response: Response
   try {
-    response = await fetch('/api/v1' + path, { ...init, headers, redirect: 'error' })
+    response = await fetch(urlBackend + '/api/v1' + path, { ...init, headers, redirect: 'error' })
   } catch (error) {
     if (init.signal?.aborted) throw error
     throw new ErrorApi(0, 'No se pudo conectar al backend. Verifica que esté disponible e inténtalo de nuevo.')
