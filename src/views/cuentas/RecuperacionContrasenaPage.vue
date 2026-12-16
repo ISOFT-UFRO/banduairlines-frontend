@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import RecuperacionContrasenaView from './RecuperacionContrasenaView.vue'
 import { ErrorApi } from '../../services/cuentas/httpClient'
@@ -6,6 +7,7 @@ import {
   solicitarRecuperacion, validarEnlace, restablecerContrasena, type NuevaContrasena,
 } from '../../services/cuentas/recuperacionService'
 
+const rutaActual = useRoute()
 const props = defineProps<{ codigo?: string | null }>()
 const emit = defineEmits<{ iniciarSesion: [] }>()
 const estado = ref<'solicitud' | 'enviado' | 'reenviado' | 'validando' | 'nueva' | 'actualizada' | 'invalido'>('solicitud')
@@ -88,11 +90,12 @@ function iniciar(valor: string | null) {
   else validar()
 }
 
-watch(() => props.codigo, valor => {
-  if (valor !== undefined) return iniciar(valor)
-  const valores = new URLSearchParams(location.search).getAll('codigoRecuperacion')
-  iniciar(valores.length === 1 ? valores[0]! : valores.length || location.pathname === '/restablecer-contrasena' ? '' : null)
-}, { immediate: true })
+watch(() => {
+  if (props.codigo !== undefined) return props.codigo
+  if (rutaActual.name !== 'cuentas-restablecer-contrasena') return null
+  const codigoRuta = rutaActual.query.codigoRecuperacion
+  return typeof codigoRuta === 'string' ? codigoRuta : ''
+}, iniciar, { immediate: true })
 onBeforeUnmount(() => controlador.abort())
 </script>
 

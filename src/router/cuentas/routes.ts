@@ -16,7 +16,7 @@ function conBarra(vista: Component): Component {
   return defineComponent({
     name: 'RutaCuentasConBarra',
     inheritAttrs: false,
-    setup: () => () => h(CuentasLayout, { vista }),
+    setup: (_, { attrs }) => () => h(CuentasLayout, { ...attrs, vista }),
   })
 }
 
