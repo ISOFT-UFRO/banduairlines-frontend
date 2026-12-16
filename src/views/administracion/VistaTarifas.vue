@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import DialogoEliminar from '../../components/administracion/DialogoEliminar.vue'
 import SelectorVuelo from '../../components/administracion/SelectorVuelo.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
 import { sesionAdministracion } from '../../services/administracion/api'
 import { formatoMoneda } from '../../services/administracion/catalogos'
 import {
-  clasesCabina, vueloDesdeConsulta, etiquetaVuelo, consultaVuelo, listarTarifas, listarPacks, interpretarClaseCabina,
-  type SeleccionVuelo,
+  clasesCabina, eliminarTarifa, vueloDesdeConsulta, etiquetaVuelo, consultaVuelo, listarTarifas, listarPacks, interpretarClaseCabina,
+  type SeleccionVuelo, type Tarifa,
 } from '../../services/administracion/tarifas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
@@ -23,6 +25,8 @@ const search = ref('')
 const cabin = ref(interpretarClaseCabina(route.query.clase))
 const packFilter = ref<number | ''>('')
 const notice = computed(() => route.query.guardada === '1')
+const target = shallowRef<Tarifa>()
+const didRemove = ref(false)
 const { data: packs } = usarDatosAdministracion(listarPacks)
 const { data: fares, loading, error, refresh } = usarDatosAdministracion(signal =>
   flight.value ? listarTarifas(flight.value.id, cabin.value, signal) : undefined,
@@ -55,6 +59,12 @@ function selectFlight(selection: SeleccionVuelo) {
   void router.replace({ query: listQuery(selection) })
 }
 
+function removed() {
+  target.value = undefined
+  didRemove.value = true
+  refresh()
+}
+
 function dismissNotice() {
   void router.replace({ query: listQuery() })
 }
@@ -62,6 +72,10 @@ function dismissNotice() {
 function seatSelection(packId: number): string {
   const pack = packs.value?.find(item => item.id === packId)
   return pack ? (pack.incluyeSeleccionAsiento ? 'Sí' : 'No') : '—'
+}
+
+function clearFilters() {
+  search.value = packFilter.value = cabin.value = ''
 }
 </script>
 
@@ -86,9 +100,11 @@ function seatSelection(packId: number): string {
       <option value="">Todas las cabinas</option>
       <option v-for="(label, value) in clasesCabina" :key="value" :value="value">Cabina {{ label }}</option>
     </select>
+    <BotonBorrarFiltros :active="!!(search || packFilter || cabin)" @clear="clearFilters" />
   </div>
 
   <AvisoAdministracion v-if="notice" title="Tarifa guardada" @dismiss="dismissNotice" />
+  <AvisoAdministracion v-if="didRemove" title="Tarifa eliminada" @dismiss="didRemove = false" />
 
   <TablaAdministracion label="Tarifas" :headers="['Vuelo', 'Clase', 'Pack', 'Precio', 'Selección asiento', 'Acciones']"
     table-class="admin-fare-table" :empty="!rows.length" :loading="loading" :error="error"
@@ -106,11 +122,15 @@ function seatSelection(packId: number): string {
       <td>
         <div class="admin-row-actions">
           <RouterLink class="admin-button compact" :to="{ name: 'admin-tarifa-editar', params: { vueloId: fare.vueloId, id: fare.id }, query: listQuery() }">Editar</RouterLink>
-          <button type="button" class="admin-button danger compact" disabled title="La eliminación aún no está disponible">Eliminar</button>
+          <button type="button" class="admin-button danger compact" @click="target = fare">Eliminar</button>
         </div>
       </td>
     </tr>
   </TablaAdministracion>
 
+  <DialogoEliminar :open="!!target" title="Eliminar tarifa" :remove="() => eliminarTarifa(target!.vueloId, target!.id)"
+    @dismiss="target = undefined" @removed="removed">
+    <p v-if="target">Se eliminará la tarifa {{ target.nombrePack }} en {{ clasesCabina[target.claseCabina] }}. Esta acción no se puede deshacer.</p>
+  </DialogoEliminar>
   <SelectorVuelo :open="showPicker" @dismiss="showPicker = false" @select="selectFlight" />
 </template>

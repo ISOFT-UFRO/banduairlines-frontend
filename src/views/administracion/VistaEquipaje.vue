@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
 import InterruptorAdministracion from '../../components/administracion/InterruptorAdministracion.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
@@ -18,6 +19,7 @@ const route = useRoute()
 const requestedPack = validarId(route.query.pack)
 const kinds = { cabin: 'Equipaje de cabina', hold: 'Equipaje de bodega' }
 type BaggageKind = keyof typeof kinds
+const kgEstandar = 23
 
 const search = ref('')
 const packFilter = ref<number | ''>(requestedPack ?? '')
@@ -78,12 +80,8 @@ async function submit() {
     errorGuardado.value = 'Ingresa una cantidad entera de piezas de bodega.'
     return
   }
-  // La API exige un límite por pieza para cualquier cantidad positiva.
-  const kg = count > 0 ? original.kgPorPiezaBodega : 0
-  if (count > 0 && (!Number.isInteger(kg) || kg <= 0)) {
-    errorGuardado.value = 'Este pack necesita una franquicia de bodega configurada en el backend para incluir maletas.'
-    return
-  }
+  // El peso no se edita aquí, pero la API lo exige si hay piezas: se conserva el del pack o se usa el estándar.
+  const kg = count > 0 ? original.kgPorPiezaBodega || kgEstandar : 0
   saving.value = true
   errorGuardado.value = ''
   try {
@@ -98,6 +96,10 @@ async function submit() {
   } finally {
     saving.value = false
   }
+}
+
+function clearFilters() {
+  search.value = packFilter.value = kindFilter.value = ''
 }
 </script>
 
@@ -114,6 +116,7 @@ async function submit() {
       <option value="">Pack</option>
       <option v-for="pack in packs" :key="pack.id" :value="pack.id">{{ pack.nombre }}</option>
     </select>
+    <BotonBorrarFiltros :active="!!(search || packFilter || kindFilter)" @clear="clearFilters" />
   </div>
 
   <AvisoAdministracion v-if="notice" title="Equipaje actualizado" :message="notice" @dismiss="notice = ''" />

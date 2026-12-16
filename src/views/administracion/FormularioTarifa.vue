@@ -89,7 +89,7 @@ async function submit() {
 </script>
 
 <template>
-  <EncabezadoPagina class="admin-fare-header" title="Crear / editar tarifa" subtitle="Define pack, precio, selección de asiento y equipaje incluido." />
+  <EncabezadoPagina class="admin-fare-header" :title="editing ? 'Editar tarifa' : 'Crear tarifa'" subtitle="Define pack, precio, selección de asiento y equipaje incluido." />
 
   <form class="admin-card admin-route-form admin-fare-form" @submit.prevent="submit">
     <div class="admin-form-intro">
