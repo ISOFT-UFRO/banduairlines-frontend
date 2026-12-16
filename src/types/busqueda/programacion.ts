@@ -1,3 +1,5 @@
+import type { ClaseCabina } from './tarifas'
+
 export interface DatosProgramacion {
   codigoVuelo: string
   rutaId: number
@@ -56,4 +58,34 @@ export interface BorradorProgramacion {
   aeronaveId: number | ''
   salida: string
   llegada: string
+}
+
+export interface CapacidadCabinaItem {
+  claseCabina: ClaseCabina
+  capacidad: number
+}
+
+export interface ConfigurarCabinasRequest {
+  cabinas: CapacidadCabinaItem[]
+}
+
+export interface ConfiguracionCabinasResponse {
+  vueloId: number
+  mensaje: string
+  cabinas: CapacidadCabinaItem[]
+}
+
+export interface AsientoAeronaveAdmin {
+  id: number
+  aeronaveId: number
+  fila: number
+  letra: string
+  claseCabina: ClaseCabina
+  esPreferente: boolean
+}
+
+export interface CabinaBorrador {
+  claseCabina: ClaseCabina
+  habilitada: boolean
+  capacidad: number
 }

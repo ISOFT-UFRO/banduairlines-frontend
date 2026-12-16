@@ -18,6 +18,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../../views/busqueda/admin/ModificarVuelo.vue'),
     meta: { rol: 'ADMINISTRADOR' },
   },
+  {
+    path: '/busqueda/admin/vuelos/cabinas',
+    name: 'busqueda-vuelo-cabinas',
+    component: () => import('../../views/busqueda/admin/ConfigurarCabinas.vue'),
+    meta: { rol: 'ADMINISTRADOR' },
+  },
 ]
 
 export default routes
