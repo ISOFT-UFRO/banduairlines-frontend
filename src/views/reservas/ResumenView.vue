@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import { ErrorApi } from '../../services/reservas/httpClient'
 import ModalCambioPrecio from '../../components/reservas/ModalCambioPrecio.vue'
 import PasosReserva from '../../components/reservas/PasosReserva.vue'
-import { hrefPaso, irAConfirmacion, irAPaso, rutas } from '../../composables/reservas/navegacion'
+import { hrefPaso, rutas, usarNavegacion } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import {
   formatearClp,
@@ -14,6 +15,7 @@ import {
 } from '../../utils/reservas/formato'
 
 const reserva = useReservaStore()
+const { irAConfirmacion, irAPago, irAPaso } = usarNavegacion()
 
 const cargando = ref(true)
 const errorCarga = ref('')
@@ -146,8 +148,8 @@ async function irAlPago() {
     const pago = await reserva.iniciarPago(totalAnterior)
     cambioPrecio.value = null
     if (pago.urlPago) {
-      // Pasarela de pago (Flow). Al volver, PAGOS debe dejar al pasajero en la URL de confirmación (ver estado/navegacion.ts).
-      window.location.assign(pago.urlPago)
+      // Al volver, Pagos deja al pasajero en la confirmación (contrato en composables/reservas/navegacion.ts).
+      irAPago(pago.urlPago)
     } else {
       irAConfirmacion(reserva.reservaId)
     }
@@ -199,7 +201,7 @@ function rechazarNuevoPrecio() {
           <section class="panel" aria-labelledby="titulo-vuelo">
             <header class="cabecera">
               <h2 id="titulo-vuelo">Vuelo</h2>
-              <a :href="rutas.inicio" class="enlace-subrayado">Cambiar</a>
+              <RouterLink :to="rutas.inicio" class="enlace-subrayado">Cambiar</RouterLink>
             </header>
             <p
               v-for="tramo in datos.itinerario"

@@ -5,13 +5,14 @@ import { ErrorApi } from '../../services/reservas/httpClient'
 import { reservaApi } from '../../services/reservas/reservaApi'
 import PasosReserva from '../../components/reservas/PasosReserva.vue'
 import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { hrefPaso, usarNavegacion } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import type { ServicioDisponible } from '../../types/reservas/reserva'
 import { formatearPeso } from '../../utils/reservas/formato'
 import { etiquetaIncluido } from '../../utils/reservas/servicios'
 
 const reserva = useReservaStore()
+const { irAPaso } = usarNavegacion()
 
 const cargando = ref(true)
 const errorCarga = ref('')

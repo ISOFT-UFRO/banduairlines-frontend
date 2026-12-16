@@ -5,7 +5,7 @@
 import { computed, watch } from 'vue'
 
 import '../../styles/reserva.css'
-import { NUMERO_PASO, PASOS, irAPaso, leerQuery, pasoEnUrl, type Paso } from '../../composables/reservas/navegacion'
+import { NUMERO_PASO, PASOS, usarNavegacion, type Paso } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import { seleccionDesdeQuery } from '../../utils/reservas/seleccion'
 import AsientosView from './AsientosView.vue'
@@ -15,11 +15,11 @@ import ResumenView from './ResumenView.vue'
 import RevisarVueloView from './RevisarVueloView.vue'
 
 const reserva = useReservaStore()
-
-// Una selección nueva desde Búsqueda siempre parte en "Revisa tu vuelo".
-if (seleccionDesdeQuery(leerQuery())) irAPaso('vuelo', true)
+const { route, pasoEnUrl, irAPaso } = usarNavegacion()
 
 const pasoVisible = computed<Paso>(() => {
+  // Una selección nueva desde Búsqueda siempre parte en "Revisa tu vuelo".
+  if (seleccionDesdeQuery(route.query)) return 'vuelo'
   const pedido = pasoEnUrl.value
   if (pedido === 'vuelo' || !reserva.hayReserva) return 'vuelo'
   if (reserva.puedeAcceder(NUMERO_PASO[pedido])) return pedido

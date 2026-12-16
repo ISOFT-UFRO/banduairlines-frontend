@@ -1,4 +1,4 @@
-// Si cambian estas rutas, actualizar también "rutas" en estado/navegacion.ts.
+// Si cambian estas rutas, actualizar también "rutas" en composables/reservas/navegacion.ts.
 
 import ConfirmacionPage from '../../views/reservas/ConfirmacionPage.vue'
 import FlujoReservaPage from '../../views/reservas/FlujoReservaPage.vue'
