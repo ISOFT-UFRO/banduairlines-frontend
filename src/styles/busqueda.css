@@ -39,6 +39,7 @@ main.contenedor { flex: 1; margin-top: clamp(16px, 1.1vw, 28px); outline: none; 
 .modal h2 { margin-bottom: 16px; }
 .modal p { margin-block: 12px; color: var(--secundario); line-height: 1.5; }
 .modal form { text-align: right; }
+.acciones-modal { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .seleccion { border-top: 1px solid var(--borde); padding: 14px 0 4px; }
 .productos, .tipo-viaje, .controles, .tipo-viaje label { display: flex; align-items: center; }
 .productos { gap: 9px; margin: 0 0 10px 7px; }

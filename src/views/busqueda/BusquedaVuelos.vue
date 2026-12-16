@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import CabeceraBusqueda from '../../components/busqueda/CabeceraBusqueda.vue'
 import FormularioVuelos from '../../components/busqueda/FormularioVuelos.vue'
 import IconoBusqueda from '../../components/busqueda/IconoBusqueda.vue'
@@ -64,6 +65,44 @@ const vuelos = computed(() => {
 })
 const seleccion = computed(() => [seleccionIda.value, seleccionVuelta.value].filter(opcion => opcion !== undefined))
 const total = computed(() => seleccion.value.reduce((suma, item) => suma + item.tarifa.precioTotalTarifas, 0))
+const router = useRouter()
+const packsDistintos = computed(() => new Set(seleccion.value.map(item => item.tarifa.pack.nombre)).size > 1)
+
+function tramosDeReserva(opcion: OpcionVuelo, sentido?: 'IDA' | 'VUELTA') {
+  return opcion.vuelo.tramos.map((tramo, i) => {
+    const cabina = (opcion.tarifa.tramos.find(t => t.vueloId === tramo.vueloId) ?? opcion.tarifa.tramos[i])?.claseCabina
+    return [tramo.vueloId, cabina, sentido].filter(Boolean).join(':')
+  })
+}
+
+function continuarReserva() {
+  const grupo = busqueda.value?.pasajeros
+  const [primera] = seleccion.value
+  if (!grupo || !primera || packsDistintos.value) return
+  const tramos = [
+    ...(seleccionIda.value ? tramosDeReserva(seleccionIda.value, redondo.value ? 'IDA' : undefined) : []),
+    ...(seleccionVuelta.value ? tramosDeReserva(seleccionVuelta.value, 'VUELTA') : []),
+  ]
+  const ciudades = new Map<string, string>()
+  for (const opcion of seleccion.value) {
+    for (const tramo of opcion.vuelo.tramos) {
+      ciudades.set(tramo.origenCodigoIata, tramo.origenCiudad)
+      ciudades.set(tramo.destinoCodigoIata, tramo.destinoCiudad)
+    }
+  }
+  resumen.value?.close()
+  void router.push({
+    path: '/reserva',
+    query: {
+      tramos: tramos.join(','),
+      pack: primera.tarifa.pack.nombre,
+      adultos: String(grupo.cantidadAdultos),
+      ninos: String(grupo.cantidadNinos),
+      bebes: String(grupo.cantidadBebes),
+      ciudades: [...ciudades].map(([iata, ciudad]) => iata + ':' + ciudad.replace(/[,:]/g, ' ')).join(','),
+    },
+  })
+}
 
 function mensajeError(err: unknown) {
   if (err instanceof Error && !(err instanceof TypeError)) return err.message
@@ -271,8 +310,14 @@ onUnmounted(() => {
             {{ item.tarifa.pack.nombre }} · {{ precioClp(item.tarifa.precioTotalTarifas) }}</p>
         </div>
         <strong>Total de tarifas · {{ textoPasajeros }} · {{ precioClp(total) }} CLP</strong>
-        <p>Esta selección no genera una reserva.</p>
-        <form method="dialog"><button class="boton-primario" autofocus>Cerrar</button></form>
+        <p v-if="packsDistintos" role="alert">
+          Para continuar, la ida y la vuelta deben tener el mismo pack. Cierra esta ventana y elige otra tarifa.
+        </p>
+        <form method="dialog" class="acciones-modal">
+          <button class="boton-secundario">Cerrar</button>
+          <button type="button" class="boton-primario" autofocus :disabled="packsDistintos"
+            @click="continuarReserva">Continuar a la reserva</button>
+        </form>
       </dialog>
     </template>
   </main>
