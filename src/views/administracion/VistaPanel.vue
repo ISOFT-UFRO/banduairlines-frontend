@@ -8,20 +8,28 @@ import { usarDatosAdministracion } from '../../composables/administracion/usarDa
 import { listarRutas } from '../../services/administracion/rutas'
 import { contarPromocionesVigentes } from '../../services/administracion/panel'
 import { listarPacks } from '../../services/administracion/tarifas'
-import { fechaVuelo, estadoVuelo, vuelosProgramados } from '../../services/administracion/vuelos'
-import { aeronavesConocidas, recuperarAeronavesRecientes } from '../../services/administracion/aeronaves'
+import { fechaHoraLocalActual } from '../../services/administracion/catalogos'
+import { fechaVuelo, estadoVuelo, listarVuelos } from '../../services/administracion/vuelos'
+import { listarAeronaves } from '../../services/administracion/aeronaves'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()
 const configuration = ref(false)
-const scheduled = computed(() => vuelosProgramados.value.slice(0, 3))
 const routes = usarDatosAdministracion(signal => listarRutas({ page: 0, size: 1 }, signal))
 const promociones = usarDatosAdministracion(contarPromocionesVigentes)
 const packs = usarDatosAdministracion(listarPacks)
-const aircraft = usarDatosAdministracion(recuperarAeronavesRecientes)
-const activeAircraft = computed(() => aeronavesConocidas.value.filter(item => item.estado === 'ACTIVA').length)
+const aircraft = usarDatosAdministracion(listarAeronaves)
+const flights = usarDatosAdministracion(listarVuelos)
+const upcoming = computed(() => {
+  const now = fechaHoraLocalActual()
+  return (flights.data.value ?? [])
+    .filter(item => item.salidaProgramada >= now)
+    .sort((left, right) => left.salidaProgramada.localeCompare(right.salidaProgramada))
+    .slice(0, 3)
+})
+const activeAircraft = computed(() => aircraft.data.value?.filter(item => item.estado === 'ACTIVA').length)
 const activePacks = computed(() => packs.data.value?.filter(pack => pack.activo).length)
-const metrics = [routes, promociones, packs, aircraft]
+const metrics = [routes, promociones, packs, aircraft, flights]
 const loading = computed(() => metrics.some(metric => metric.loading.value))
 const error = computed(() => metrics.find(metric => metric.error.value)?.error.value)
 
@@ -36,7 +44,7 @@ const accionesRapidas = [
   { label: 'Crear ruta', route: 'admin-ruta-nueva' },
   { label: 'Configurar tarifa', route: 'admin-tarifa-nueva' },
   { label: 'Nueva promoción', route: 'admin-promociones-nuevo' },
-  { label: 'Programar vuelo (borrador)', route: 'admin-vuelo-nuevo' },
+  { label: 'Programar vuelo', route: 'admin-vuelo-nuevo' },
 ]
 </script>
 
@@ -47,7 +55,7 @@ const accionesRapidas = [
 
   <section class="admin-metrics" aria-label="Resumen operacional">
     <article class="admin-card admin-metric">
-      <strong>{{ aeronavesConocidas.length ? activeAircraft : '—' }}</strong><h2>Aeronaves</h2><p>Activas en el listado</p>
+      <strong>{{ activeAircraft ?? '—' }}</strong><h2>Aeronaves</h2><p>Activas en la flota</p>
     </article>
     <article class="admin-card admin-metric">
       <strong>{{ routes.data.value?.totalElements ?? '—' }}</strong><h2>Rutas</h2><p>Rutas configuradas</p>
@@ -69,25 +77,22 @@ const accionesRapidas = [
     </section>
 
     <section class="admin-card admin-flights">
-      <h2>Vuelos programados</h2>
-      <p>Vista de consulta: los datos de Vuelo son consumidos desde el módulo Búsqueda.</p>
+      <h2>Próximos vuelos</h2>
+      <p>Las tres salidas programadas más cercanas.</p>
       <div class="admin-table-scroll">
-        <table class="admin-table admin-flight-table" aria-label="Vuelos programados">
+        <table class="admin-table admin-flight-table" aria-label="Próximos vuelos">
           <colgroup><col class="flight-code"><col class="flight-route"><col class="flight-time"><col class="flight-status"><col></colgroup>
           <thead><tr><th>Código</th><th>Ruta</th><th>Salida</th><th>Estado</th><th>Acción</th></tr></thead>
           <tbody>
-            <tr v-for="item in scheduled" :key="item.id">
+            <tr v-for="item in upcoming" :key="item.id">
               <td>{{ item.codigoVuelo }}</td><td>{{ item.origenCodigoIata }} → {{ item.destinoCodigoIata }}</td>
               <td>{{ fechaVuelo(item.salidaProgramada, false) }}</td><td>{{ estadoVuelo(item.estado) }}</td>
               <td><RouterLink v-if="router.hasRoute('admin-vuelo-detalle')" class="admin-preview-link" :to="{ name: 'admin-vuelo-detalle', params: { id: item.id } }">Ver detalle</RouterLink></td>
             </tr>
-            <tr v-for="line in (scheduled.length ? 0 : 3)" :key="'placeholder-' + line" aria-hidden="true">
-              <td>—</td><td>— → —</td><td>—</td><td>—</td><td><span class="admin-preview-link">Ver detalle</span></td>
-            </tr>
-            <tr v-if="!scheduled.length" class="admin-sr-only"><td colspan="5">Aún no hay vuelos programados en esta sesión.</td></tr>
           </tbody>
         </table>
       </div>
+      <p v-if="flights.data.value && !upcoming.length" role="status">No hay próximos vuelos programados.</p>
     </section>
   </div>
 
