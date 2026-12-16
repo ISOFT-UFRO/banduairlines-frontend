@@ -8,7 +8,7 @@ import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
 import MensajeError from '../../components/tracking/MensajeError.vue'
 import ModalBase from '../../components/tracking/ModalBase.vue'
 import ModalCambioEstado from '../../components/tracking/ModalCambioEstado.vue'
-import PieTracking from '../../components/tracking/PieTracking.vue'
+import FooterGlobal from '../../core/FooterGlobal.vue'
 import ResumenOperaciones from '../../components/tracking/ResumenOperaciones.vue'
 import TablaOperaciones from '../../components/tracking/TablaOperaciones.vue'
 import { hoyChile } from '../../utils/tracking/tiempo'
@@ -148,7 +148,7 @@ onUnmounted(detenerRefrescoMock)
         </ModalBase>
       </div>
     </main>
-    <PieTracking />
+    <FooterGlobal />
   </div>
 </template>
 

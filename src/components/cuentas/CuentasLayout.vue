@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PieCuentas from './PieCuentas.vue'
-import BarraCuentas from './BarraCuentas.vue'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import { destinoTrasAcceso, inicioSesion } from '../../services/cuentas/navegacionCuentas'
 import { actualizarDatosSesion, usuarioActual, type UsuarioSesion } from '../../services/cuentas/inicioSesionService'
 
@@ -20,7 +20,7 @@ function actualizarPerfil(usuario: UsuarioSesion) {
 
 <template>
   <div class="cuentas">
-    <BarraCuentas />
+    <NavbarGlobal />
     <div class="contenido">
       <component :is="vista" v-bind="$attrs"
         @crear-cuenta="router.push('/cuentas/registro')"
@@ -30,7 +30,7 @@ function actualizarPerfil(usuario: UsuarioSesion) {
         @perfil-actualizado="actualizarPerfil"
       />
     </div>
-    <PieCuentas />
+    <FooterGlobal />
   </div>
 </template>
 

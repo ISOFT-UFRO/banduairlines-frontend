@@ -5,7 +5,7 @@ import { MODO_FUENTE } from '../../api/fuente'
 import { usarSesion } from '../../composables/tracking/sesion'
 import { aplicarSesionMock, CUENTAS_MOCK } from '../../data/tracking/cuentasMock'
 import type { Rol } from '../../types/tracking/tracking'
-import CabeceraBusqueda from '../busqueda/CabeceraBusqueda.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 
 const router = inject(routerKey, null)
 const route = inject(routeLocationKey, null)
@@ -17,10 +17,6 @@ const esAdmin = computed(() => sesion.value?.rol === 'ADMINISTRADOR')
 const rolActivo = computed<Rol | null>(() => sesion.value?.rol ?? null)
 const rutaActual = computed(() => route?.path ?? '')
 
-function irAlInicio() {
-  void router?.push('/')
-}
-
 function seleccionarCuenta(rol: Rol | null) {
   aplicarSesionMock(rol)
 }
@@ -28,7 +24,7 @@ function seleccionarCuenta(rol: Rol | null) {
 
 <template>
   <div v-if="tieneRouter" class="cabecera-tracking">
-    <CabeceraBusqueda @volver-al-buscador="irAlInicio" />
+    <NavbarGlobal />
 
     <div v-if="esAdmin || esMock" class="cabecera-tracking__barra">
       <div class="cabecera-tracking__barra-interior">

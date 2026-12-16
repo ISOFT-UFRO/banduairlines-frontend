@@ -5,6 +5,8 @@
 import { computed, watch } from 'vue'
 
 import '../../styles/reserva.css'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import { NUMERO_PASO, PASOS, usarNavegacion, type Paso } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import { seleccionDesdeQuery } from '../../utils/reservas/seleccion'
@@ -46,7 +48,23 @@ const vistas = {
 </script>
 
 <template>
-  <div class="modulo-reservas">
-    <component :is="vistas[pasoVisible]" :key="pasoVisible" />
+  <div class="pagina-reservas">
+    <NavbarGlobal />
+    <div class="modulo-reservas pagina-reservas__contenido">
+      <component :is="vistas[pasoVisible]" :key="pasoVisible" />
+    </div>
+    <FooterGlobal />
   </div>
 </template>
+
+<style scoped>
+.pagina-reservas {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #d9d9d9;
+}
+.pagina-reservas__contenido {
+  flex: 1;
+}
+</style>
