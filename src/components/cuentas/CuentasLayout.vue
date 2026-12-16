@@ -29,3 +29,7 @@ function actualizarPerfil(usuario: UsuarioSesion) {
     />
   </div>
 </template>
+
+<style scoped>
+.cuentas { min-height: 100dvh; background: #d9d9d9; }
+</style>

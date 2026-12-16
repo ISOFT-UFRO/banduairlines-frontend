@@ -42,8 +42,6 @@ async function salir() {
 </template>
 
 <style scoped>
-:global(body:has(.barra-cuentas)) { background: #d9d9d9; }
-:global(#app:has(.barra-cuentas)) { width: 100%; max-width: none; border: 0; }
 .barra-cuentas, nav, a { display: flex; align-items: center; justify-content: center; }
 .barra-cuentas, nav { flex-wrap: wrap; gap: 4px 12px; }
 .barra-cuentas {
