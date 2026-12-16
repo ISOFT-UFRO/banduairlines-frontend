@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { crearError } from '../src/modules/tracking/api/errores'
-import EstadoBadge from '../src/modules/tracking/componentes/EstadoBadge.vue'
-import MensajeError from '../src/modules/tracking/componentes/MensajeError.vue'
-import ModalBase from '../src/modules/tracking/componentes/ModalBase.vue'
+import EstadoBadge from '../src/components/tracking/EstadoBadge.vue'
+import MensajeError from '../src/components/tracking/MensajeError.vue'
+import ModalBase from '../src/components/tracking/ModalBase.vue'
 import { ESTADOS } from '../src/modules/tracking/dominio/estados'
 
 const ERRORES = [

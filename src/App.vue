@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import BusquedaVuelos from './modules/busqueda/views/BusquedaVuelos.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <BusquedaVuelos />
+  <RouterView />
 </template>
