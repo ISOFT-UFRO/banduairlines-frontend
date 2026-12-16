@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import FormularioProgramacion from '../../../components/busqueda/FormularioProgramacion.vue'
 import type { VueloProgramado } from '../../../types/busqueda/programacion'
 
-const emit = defineEmits<{ volver: [] }>()
+const router = useRouter()
+const volver = () => router.push('/administracion')
 const creado = ref<VueloProgramado>()
 const reinicio = ref(0)
 
@@ -30,13 +32,13 @@ function otro() {
         <div><dt>Duración</dt><dd>{{ creado.duracionMinutos }} min</dd></div>
       </dl>
       <div class="pv-acciones">
-        <button type="button" class="pv-boton-borde" @click="emit('volver')">Volver</button>
+        <button type="button" class="pv-boton-borde" @click="volver()">Volver</button>
         <button type="button" class="pv-boton" @click="otro">Programar otro vuelo</button>
       </div>
     </div>
 
     <div v-else class="pv-tarjeta">
-      <FormularioProgramacion :key="reinicio" @guardado="creado = $event" @cancelar="emit('volver')" />
+      <FormularioProgramacion :key="reinicio" @guardado="creado = $event" @cancelar="volver()" />
     </div>
   </section>
 </template>

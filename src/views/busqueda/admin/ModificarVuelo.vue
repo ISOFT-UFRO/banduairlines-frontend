@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import FormularioProgramacion from '../../../components/busqueda/FormularioProgramacion.vue'
 import { buscarVuelosProgramados, listarAeropuertos } from '../../../services/busqueda/programacionService'
 import type { AeropuertoAdmin, BorradorProgramacion, VueloEncontrado, VueloProgramado } from '../../../types/busqueda/programacion'
 
-const emit = defineEmits<{ volver: [] }>()
+const router = useRouter()
+const volver = () => router.push('/administracion')
 
 const aeropuertos = ref<AeropuertoAdmin[]>([])
 const origenId = ref<number | ''>('')
@@ -66,7 +68,7 @@ async function buscar() {
       <h2>Vuelo {{ guardado.codigoVuelo }} actualizado</h2>
       <p>{{ guardado.origenCodigoIata }} → {{ guardado.destinoCodigoIata }} · {{ hora(guardado.salidaProgramada) }} – {{ hora(guardado.llegadaProgramada) }} · {{ guardado.aeronaveMatricula }}</p>
       <div class="mv-acciones">
-        <button type="button" class="mv-boton-borde" @click="emit('volver')">Volver</button>
+        <button type="button" class="mv-boton-borde" @click="volver()">Volver</button>
         <button type="button" class="mv-boton" @click="guardado = undefined; elegido = undefined">Modificar otro vuelo</button>
       </div>
     </div>
