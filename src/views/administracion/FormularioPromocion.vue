@@ -6,7 +6,8 @@ import FormularioCatalogo from '../../components/administracion/FormularioCatalo
 import { tiposDescuento, promociones, type TipoDescuento, type Promocion, type DatosPromocion } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
-const readOnly = useRoute().query.ver === '1'
+const route = useRoute()
+const readOnly = route.query.ver === '1'
 const codigo = ref('')
 const tipo = ref<TipoDescuento | ''>('')
 const valor = ref<number | ''>('')
@@ -52,7 +53,7 @@ function validate(input: DatosPromocion): string {
 
 <template>
   <FormularioCatalogo :catalog="promociones" resource="promociones"
-    :title="readOnly ? 'Detalle de promoción' : 'Crear / editar promoción'"
+    :title="readOnly ? 'Detalle de promoción' : route.params.id ? 'Editar promoción' : 'Crear promoción'"
     subtitle="Define código, vigencia, tipo y valor del descuento." section="Datos de la promoción"
     active-label="Promoción activa" save-label="Guardar promoción" :draft="draft" :hydrate="hydrate"
     :validate="validate" :read-only="readOnly" :saved-code="savedCode" @request-login="emit('request-login')">

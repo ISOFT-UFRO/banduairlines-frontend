@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
 import FormularioCatalogo from '../../components/administracion/FormularioCatalogo.vue'
 import { extras, tiposServicio, type Servicio, type DatosServicio, type TipoServicio } from '../../services/administracion/catalogos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
+const editing = !!useRoute().params.id
 const tipo = ref<TipoServicio>('ASIENTO_PREFERENTE')
 const nombre = ref('')
 const precio = ref<number | ''>('')
@@ -35,7 +37,7 @@ function validate(input: DatosServicio): string {
 </script>
 
 <template>
-  <FormularioCatalogo :catalog="extras" resource="servicios" title="Configurar servicio adicional"
+  <FormularioCatalogo :catalog="extras" resource="servicios" :title="editing ? 'Editar servicio adicional' : 'Configurar servicio adicional'"
     subtitle="El tipo de servicio es un valor definido por el sistema." section="Datos del servicio"
     active-label="Servicio activo" save-label="Guardar servicio" :draft="draft" :hydrate="hydrate"
     :validate="validate" @request-login="emit('request-login')">
