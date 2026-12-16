@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { SolicitudInicioSesion } from '../../services/cuentas/inicioSesionService'
 
-const props = defineProps<{ enviando: boolean; autenticado: boolean; errorServidor: string }>()
+const props = defineProps<{ enviando: boolean; errorServidor: string }>()
 const emit = defineEmits<{
   acceder: [datos: SolicitudInicioSesion]
   editar: []
@@ -14,11 +14,6 @@ const correo = ref('')
 const contrasena = ref('')
 const errorCorreo = ref('')
 const errorClave = ref('')
-
-watch(() => props.autenticado, () => {
-  correo.value = ''
-  contrasena.value = ''
-})
 
 function enviar() {
   if (props.enviando) return
@@ -35,36 +30,33 @@ function enviar() {
   <main class="inicio">
     <section aria-labelledby="titulo">
       <strong>BANDUAIRLINES</strong>
-      <h1 id="titulo"><slot name="titulo">Bienvenido de nuevo</slot></h1>
+      <h1 id="titulo">Bienvenido de nuevo</h1>
       <slot name="aviso" />
-      <slot v-if="autenticado" name="sesion" />
-      <template v-else>
-        <p>Ingresa a tu cuenta para consultar tus puntos y beneficios.</p>
-        <form novalidate :aria-busy="enviando" @submit.prevent="enviar" @input="emit('editar')">
-          <label>
-            Correo electrónico
-            <input v-model.trim="correo" type="email" name="correo" required maxlength="150"
-              autocomplete="username" :disabled="enviando" :aria-invalid="!!errorCorreo"
-              :aria-describedby="errorCorreo ? 'error-correo' : undefined" @input="errorCorreo = ''" />
-            <small v-if="errorCorreo" id="error-correo" role="alert">{{ errorCorreo }}</small>
-          </label>
-          <label>
-            Contraseña
-            <input v-model="contrasena" type="password" name="contrasena" required
-              autocomplete="current-password" :disabled="enviando" :aria-invalid="!!errorClave"
-              :aria-describedby="errorClave ? 'error-clave' : undefined" @input="errorClave = ''" />
-            <small v-if="errorClave" id="error-clave" role="alert">{{ errorClave }}</small>
-          </label>
-          <p v-if="errorServidor" role="alert">{{ errorServidor }}</p>
-          <button type="submit" :disabled="enviando">
-            {{ enviando ? 'Iniciando sesión…' : 'Iniciar sesión' }}
-          </button>
-          <button class="recuperar" type="button" :disabled="enviando" @click="emit('recuperarContrasena')">
-            Olvidé mi contraseña
-          </button>
-          <button type="button" :disabled="enviando" @click="emit('crearCuenta')">Crear una cuenta</button>
-        </form>
-      </template>
+      <p>Ingresa a tu cuenta para consultar tus puntos y beneficios.</p>
+      <form novalidate :aria-busy="enviando" @submit.prevent="enviar" @input="emit('editar')">
+        <label>
+          Correo electrónico
+          <input v-model.trim="correo" type="email" name="correo" required maxlength="150"
+            autocomplete="username" :disabled="enviando" :aria-invalid="!!errorCorreo"
+            :aria-describedby="errorCorreo ? 'error-correo' : undefined" @input="errorCorreo = ''" />
+          <small v-if="errorCorreo" id="error-correo" role="alert">{{ errorCorreo }}</small>
+        </label>
+        <label>
+          Contraseña
+          <input v-model="contrasena" type="password" name="contrasena" required
+            autocomplete="current-password" :disabled="enviando" :aria-invalid="!!errorClave"
+            :aria-describedby="errorClave ? 'error-clave' : undefined" @input="errorClave = ''" />
+          <small v-if="errorClave" id="error-clave" role="alert">{{ errorClave }}</small>
+        </label>
+        <p v-if="errorServidor" role="alert">{{ errorServidor }}</p>
+        <button type="submit" :disabled="enviando">
+          {{ enviando ? 'Iniciando sesión…' : 'Iniciar sesión' }}
+        </button>
+        <button class="recuperar" type="button" :disabled="enviando" @click="emit('recuperarContrasena')">
+          Olvidé mi contraseña
+        </button>
+        <button type="button" :disabled="enviando" @click="emit('crearCuenta')">Crear una cuenta</button>
+      </form>
     </section>
   </main>
 </template>

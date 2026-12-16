@@ -1,12 +1,41 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import PieCuentas from './PieCuentas.vue'
 import BarraCuentas from './BarraCuentas.vue'
-import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
+import { destinoTrasAcceso, inicioSesion } from '../../services/cuentas/navegacionCuentas'
+import { actualizarDatosSesion, usuarioActual, type UsuarioSesion } from '../../services/cuentas/inicioSesionService'
 
+defineOptions({ inheritAttrs: false })
 defineProps<{ vista: Component }>()
+const router = useRouter()
+const ruta = useRoute()
+
+function actualizarPerfil(usuario: UsuarioSesion) {
+  if (usuario.idUsuario !== usuarioActual.value?.idUsuario) return
+  const { nombres, apellidos, correo } = usuario
+  actualizarDatosSesion({ nombres, apellidos, correo })
+}
 </script>
 
 <template>
-  <BarraCuentas />
-  <component :is="vista" @crear-cuenta="navegarCuentas('/cuentas/registro')" @iniciar-sesion="navegarCuentas('/cuentas/inicio-sesion')" />
+  <div class="cuentas">
+    <BarraCuentas />
+    <div class="contenido">
+      <component :is="vista" v-bind="$attrs"
+        @crear-cuenta="router.push('/cuentas/registro')"
+        @iniciar-sesion="router.replace(inicioSesion)"
+        @sesion-iniciada="router.replace(destinoTrasAcceso(router, ruta.query.redirect))"
+        @sesion-terminada="router.replace({ path: inicioSesion, state: { bajaCompletada: true } })"
+        @perfil-actualizado="actualizarPerfil"
+      />
+    </div>
+    <PieCuentas />
+  </div>
 </template>
+
+<style scoped>
+.contenido { min-width: 0; }
+.cuentas .contenido > :deep(*) { min-height: 0; }
+.cuentas { display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; background: #d9d9d9; }
+</style>

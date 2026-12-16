@@ -123,11 +123,12 @@ function enviar(evento: SubmitEvent) {
 
       <p v-else role="status">Tu contraseña se cambió correctamente. El enlace de recuperación ya fue utilizado.</p>
 
-      <a href="/cuentas/inicio-sesion" referrerpolicy="no-referrer"
-        :class="{ secundario: estado === 'nueva', principal: estado === 'actualizada' || estado === 'reenviado' }"
+      <button type="button"
+        :class="{ enlace: !['nueva', 'actualizada', 'reenviado'].includes(estado),
+          secundario: estado === 'nueva', principal: ['actualizada', 'reenviado'].includes(estado) }"
         @click="emit('iniciarSesion')">
         {{ estado === 'nueva' ? 'Cancelar' : 'Volver al inicio de sesión' }}
-      </a>
+      </button>
     </section>
   </main>
 </template>

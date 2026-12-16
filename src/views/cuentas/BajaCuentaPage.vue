@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { computed, ref } from 'vue'
 import { ErrorApi } from '../../services/cuentas/httpClient'
 import { limpiarSesionLocal, usuarioActual } from '../../services/cuentas/inicioSesionService'
@@ -7,6 +8,7 @@ import { solicitarBajaCuenta } from '../../services/cuentas/bajaCuentaService'
 import BajaCuentaView from './BajaCuentaView.vue'
 import AccesoCuentaView from './AccesoCuentaView.vue'
 
+const router = useRouter()
 const enviando = ref(false)
 const completada = ref(false)
 const sesionVigente = computed(() => Boolean(usuarioActual.value))
@@ -72,8 +74,7 @@ async function confirmar(datos: { contrasenaActual: string }) {
 }
 
 function navegarLogin() {
-  window.history.pushState({}, '', '/cuentas/inicio-sesion')
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push('/cuentas/inicio-sesion')
 }
 
 function cancelar() {

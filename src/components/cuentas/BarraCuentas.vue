@@ -1,38 +1,104 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { usuarioActual } from '../../services/cuentas/inicioSesionService'
-import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
-import navegacionOtrosModulos from '../../assets/cuentas/navegacion-otros-modulos.svg'
-import imagenMisViajes from '../../assets/cuentas/mis-viajes.svg'
-const rutaActual = window.location.pathname
+import { inicioSesion } from '../../services/cuentas/navegacionCuentas'
+import BotonCerrarSesion from './BotonCerrarSesion.vue'
+
+const aviso = ref<HTMLDialogElement>()
+const menu = ref<HTMLDetailsElement>()
+
+function cerrarMenu() {
+  if (menu.value) menu.value.open = false
+}
+
+function alSalir(evento: FocusEvent) {
+  if (!menu.value?.contains(evento.relatedTarget as Node | null)) cerrarMenu()
+}
 </script>
 
 <template>
   <header class="barra-cuentas">
-    <a class="marca" href="/cuentas/inicio-sesion" @click.prevent="navegarCuentas('/cuentas/inicio-sesion')"><span class="avion" aria-hidden="true">✈</span>BANDUAIRLINES</a>
-    <img class="secciones-sitio" :src="navegacionOtrosModulos" alt="" aria-hidden="true" />
-    <nav aria-label="Navegación de cuentas">
-      <a v-if="usuarioActual" class="sesion" href="/cuentas/perfil" :aria-current="rutaActual === '/cuentas/perfil' ? 'page' : undefined" @click.prevent="navegarCuentas('/cuentas/perfil')">Mi cuenta</a>
-      <a v-else class="sesion" href="/cuentas/inicio-sesion" :aria-current="rutaActual === '/cuentas/inicio-sesion' ? 'page' : undefined" @click.prevent="navegarCuentas('/cuentas/inicio-sesion')">Inicia sesión /<br /> Regístrate</a>
-      <img class="viajes" :src="imagenMisViajes" alt="" aria-hidden="true" />
-      <a v-if="usuarioActual" class="perfil" href="/cuentas/perfil" aria-label="Ir a mi perfil" @click.prevent="navegarCuentas('/cuentas/perfil')">●</a>
+    <RouterLink class="marca" to="/" aria-label="BanduAirlines, inicio">
+      <img src="../../assets/cuentas/bandu.png" alt="BanduAirlines">
+    </RouterLink>
+    <nav class="sitio" aria-label="Navegación principal">
+      <RouterLink to="/">Comprar<br>Vuelos</RouterLink>
+      <RouterLink to="/checkin">Check-in<br>Online</RouterLink>
+      <RouterLink to="/tracking">Estado de<br>Vuelo</RouterLink>
+      <RouterLink to="/checkin/reservas">Gestionar Mi<br>Reserva</RouterLink>
+      <button type="button" @click="aviso?.showModal()">Servicios<br>Adicionales</button>
     </nav>
+    <nav class="acciones" aria-label="Navegación de cuentas">
+      <RouterLink v-if="usuarioActual" class="sesion" to="/cuentas/perfil">Mi cuenta</RouterLink>
+      <RouterLink v-else class="sesion" :to="inicioSesion">Iniciar Sesión /<br>Registrarse</RouterLink>
+      <RouterLink class="viajes" to="/checkin/reservas">
+        <img src="../../assets/cuentas/despegue.svg" alt=""> Mis<br>Viajes
+      </RouterLink>
+      <details v-if="usuarioActual" ref="menu" @focusout="alSalir" @keydown.esc="cerrarMenu">
+        <summary aria-label="Opciones de cuenta">
+          <img src="../../assets/cuentas/perfil.svg" alt="">
+        </summary>
+        <div class="opciones">
+          <RouterLink to="/cuentas/perfil" @click="cerrarMenu">Mi perfil</RouterLink>
+          <BotonCerrarSesion />
+        </div>
+      </details>
+      <RouterLink v-else to="/cuentas/registro" aria-label="Regístrate">
+        <img src="../../assets/cuentas/perfil.svg" alt="">
+      </RouterLink>
+    </nav>
+    <dialog ref="aviso" aria-labelledby="titulo-servicios">
+      <h2 id="titulo-servicios">Servicios adicionales</h2>
+      <p>Esta sección aún no está disponible.</p>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
   </header>
 </template>
 
 <style scoped>
-:global(body:has(.barra-cuentas)) { background: #d9d9d9; }
-:global(#app:has(.barra-cuentas)) { width: 100%; max-width: none; border: 0; }
-.barra-cuentas { box-sizing: border-box; width: 100%; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px clamp(18px, 3vw, 54px); background: #fff; border-bottom: 1px solid #d6deea; text-align: left; font: 500 14px/1.2 Inter, 'Segoe UI', sans-serif; color: #0a2148; }
-.marca { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; flex: none; font-size: 13px; font-style: italic; font-weight: 800; letter-spacing: -.04em; color: #092e71; text-decoration: none; }
-.avion { font-size: 25px; line-height: 1; transform: rotate(-20deg); }
-.secciones-sitio { display: block; width: min(545px, 48vw); height: 44px; object-fit: contain; }
-nav { display: flex; align-items: center; gap: 8px; flex: none; }
-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: #092e71; text-decoration: none; }
-.sesion { min-width: 132px; padding: 0 14px; border: 1px solid #153e7a; border-radius: 25px; text-align: center; font-size: 13px; }
-.viajes { width: 110px; height: 44px; }
-.perfil { width: 42px; border-radius: 50%; background: #064694; color: white; font-size: 16px; }
-nav a:hover, nav a[aria-current='page'] { background: #eaf2ff; color: #064694; }
-a:focus-visible { outline: 2px solid #005be7; outline-offset: 3px; }
-@media (max-width: 1100px) { .secciones-sitio { display: none; } }
-@media (max-width: 600px) { .barra-cuentas { gap: 4px 12px; padding: 10px 16px; } .viajes { display: none; } .sesion { min-width: 0; padding: 0 10px; } }
+.barra-cuentas {
+  --azul: #00378a;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 34px);
+  padding: 10px 1.45% 10px .45%;
+  min-height: clamp(70px, 5.44vw, 94px);
+  background: white;
+  font: 500 clamp(13px, 1.042vw, 18px)/1.22 Inter, sans-serif;
+  color: #1c1c1c;
+}
+img { display: block; }
+.marca { margin-right: auto; }
+.marca img { width: clamp(144px, 13.25vw, 229px); aspect-ratio: 229/65; object-fit: cover; }
+nav, .viajes { display: flex; align-items: center; }
+.sitio { width: min(41vw, 710px); justify-content: space-between; }
+.sitio a.router-link-exact-active { color: var(--azul); font-weight: 700; }
+a { text-decoration: none; color: inherit; }
+button { color: inherit; border: 0; padding: 0; background: transparent; text-align: left; }
+.sitio a:hover, .sitio button:hover, .opciones a:hover { color: var(--azul); text-decoration: underline; }
+.acciones { gap: clamp(6px, .58vw, 10px); color: var(--azul); }
+.sesion, .viajes { border-radius: 60px; padding: .72em 1.1em; }
+.sesion { border: 1px solid var(--azul); padding-inline: 1.65em; }
+.sesion:hover, .sesion[aria-current="page"] { background: #edf4ff; }
+.viajes { gap: .55em; background: var(--azul); color: white; }
+.viajes:hover { background: #00255d; }
+details { position: relative; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.opciones, dialog { background: white; color: var(--azul); border-radius: 14px; border: 1px solid #dce5ef; box-shadow: 0 8px 24px #10234b22; padding: 18px; }
+.opciones { position: absolute; z-index: 10; right: 0; top: calc(100% + 8px); display: grid; gap: 16px; white-space: nowrap; }
+dialog::backdrop { background: #10234b55; }
+dialog button { text-decoration: underline; }
+@media (max-width: 1100px) {
+  .barra-cuentas { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+  .sitio { order: 3; width: 100%; justify-content: space-evenly; gap: 12px; flex-wrap: wrap; }
+}
+@media (max-width: 550px) {
+  .barra-cuentas { justify-content: center; padding: 8px; }
+  .marca { margin: 0; }
+  .acciones { width: 100%; justify-content: center; gap: 12px; }
+  .sesion, .viajes { padding: .55em .9em; }
+  .sitio { font-size: 12px; gap: 8px 14px; padding: 6px 0; }
+}
 </style>

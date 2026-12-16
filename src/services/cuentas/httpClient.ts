@@ -1,6 +1,6 @@
 // En desarrollo se usan rutas relativas: el proxy de Vite (vite.config.ts) reenvía /api/v1 al backend y evita CORS.
-const API_BASE_URL = (
-  import.meta.env.DEV ? '' : import.meta.env.VITE_API_BASE_URL || 'https://dev.isoft.lazycat.app'
+const API_BASE_URL = import.meta.env.DEV ? '' : (
+  import.meta.env.VITE_API_URL?.trim() || import.meta.env.VITE_API_BASE_URL?.trim() || ''
 ).replace(/\/+$/, '')
 
 export interface DetalleErrorApi {

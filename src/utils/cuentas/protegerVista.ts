@@ -14,13 +14,14 @@ interface OpcionesProteccion {
 export function protegerVista(pagina: Component, opciones: OpcionesProteccion = {}): Component {
   return defineComponent({
     name: 'VistaProtegidaCuentas',
-    setup() {
+    inheritAttrs: false,
+    setup(_, { attrs }) {
       return () => {
         const sesion = obtenerSesion()
         const tienePermiso = Boolean(sesion && (!opciones.permitir || opciones.permitir(sesion.usuario)))
 
         if (sesion && tienePermiso) {
-          return h(pagina, opciones.propsPagina)
+          return h(pagina, { ...attrs, ...opciones.propsPagina })
         }
 
         const tieneSesion = Boolean(sesion)

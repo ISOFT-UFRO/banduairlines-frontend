@@ -1,25 +1,37 @@
 <script setup lang="ts">
+import BotonCerrarSesion from '../../components/cuentas/BotonCerrarSesion.vue'
+import { listarAdministradores } from '../../services/cuentas/administracionCuentasService'
+import { useRouter } from 'vue-router'
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
-import { actualizarDatosSesion, limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
+import { limpiarSesionLocal, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida, solicitudPerfilKey, type SolicitudAutenticada,
-  type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../../services/cuentas/perfilService'
+  type SolicitudCorreo, type UsuarioPerfil } from '../../services/cuentas/perfilService'
 
+const router = useRouter()
 const props = defineProps<{ solicitar?: SolicitudAutenticada }>()
 const emit = defineEmits<{ perfilActualizado: [usuario: UsuarioPerfil] }>()
 const solicitar = props.solicitar ?? inject(solicitudPerfilKey)
 const api = solicitar ? crearServicioPerfil(solicitar) : null
 const id = useId()
 const tituloVista = shallowRef<HTMLElement | null>(null)
+const puedeAdministrar = shallowRef(false)
+onMounted(async () => {
+  if (usuarioActual.value?.rol !== 'ADMINISTRADOR') return
+  try {
+    await listarAdministradores(0, 1)
+    puedeAdministrar.value = true
+  } catch {
+    // La gestión solo se muestra con autorización expresa del servicio.
+    puedeAdministrar.value = false
+  }
+})
 const pantalla = shallowRef<'perfil' | 'datos' | 'correo' | 'clave'>('perfil')
-const locationDisponible = location.protocol !== 'file:'
 const existeRF7 = Object.keys(import.meta.glob('./ProgramaFrecuentePage.vue')).length > 0
 function ruta(destino: string) {
-  if (location.protocol === 'file:') return
-  window.history.pushState({}, '', destino)
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push(destino)
 }
 const perfil = shallowRef<UsuarioPerfil | null>(null)
-const datos = reactive({ nombres: '', apellidos: '', tipo: '' as TipoDocumento | '', numero: '' })
+const datos = reactive({ nombres: '', apellidos: '' })
 const correo = reactive({ nuevo: '', codigo: '', pendiente: null as SolicitudCorreo | null })
 const clave = reactive({ actual: '', nueva: '', confirmacion: '' })
 const estado = () => reactive({ ocupado: false, error: '', exito: '' })
@@ -40,8 +52,7 @@ function manejarSesionVencida(error: unknown): boolean {
 }
 
 function volverAlInicioSesion() {
-  window.history.pushState({}, '', '/cuentas/inicio-sesion')
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push('/cuentas/inicio-sesion')
 }
 
 function abrir(vista: 'datos' | 'correo' | 'clave') {
@@ -49,8 +60,6 @@ function abrir(vista: 'datos' | 'correo' | 'clave') {
   if (vista === 'datos' && perfil.value) {
     datos.nombres = perfil.value.nombres
     datos.apellidos = perfil.value.apellidos
-    datos.tipo = ''
-    datos.numero = ''
     estadoDatos.error = ''
   }
   if (vista === 'correo' && !correo.pendiente) {
@@ -105,31 +114,20 @@ async function guardarDatos() {
   if (!api || !perfil.value || estadoDatos.ocupado) return
   const nombres = datos.nombres.normalize('NFC').trim()
   const apellidos = datos.apellidos.normalize('NFC').trim()
-  const numeroDocumento = datos.numero.trim()
-  const tipoDocumento = datos.tipo
   const nombreValido = /^\p{L}[\p{L}\p{M} ]*$/u
   if (![nombres, apellidos].every((v) => v.length <= 80 && nombreValido.test(v))) {
     return informar(estadoDatos, 'Escribe nombres y apellidos válidos, de hasta 80 caracteres.')
-  }
-  if (Boolean(tipoDocumento) !== Boolean(numeroDocumento)) {
-    return informar(estadoDatos, 'Completa el tipo y el número del documento, o deja ambos vacíos.')
-  }
-  if (numeroDocumento && (numeroDocumento.length > 30 || !/^[\p{L}\p{N}.-]+$/u.test(numeroDocumento))) {
-    return informar(estadoDatos, 'El número admite hasta 30 letras, números, puntos o guiones.')
   }
   const cambios = {
     ...(nombres !== perfil.value.nombres ? { nombres } : {}),
     ...(apellidos !== perfil.value.apellidos ? { apellidos } : {}),
   }
-  if (!Object.keys(cambios).length && !tipoDocumento) return informar(estadoDatos, 'No hay cambios para guardar.')
+  if (!Object.keys(cambios).length) return informar(estadoDatos, 'No hay cambios para guardar.')
   await ejecutar(estadoDatos, async () => {
-    const respuesta = await api.actualizar(tipoDocumento ? { ...cambios, tipoDocumento, numeroDocumento } : cambios)
-    actualizarDatosSesion({ nombres: respuesta.nombres, apellidos: respuesta.apellidos })
+    const respuesta = await api.actualizar(cambios)
     if (perfil.value) perfil.value = { ...perfil.value, nombres: respuesta.nombres, apellidos: respuesta.apellidos }
     datos.nombres = respuesta.nombres
     datos.apellidos = respuesta.apellidos
-    datos.tipo = ''
-    datos.numero = ''
     if (perfil.value) emit('perfilActualizado', perfil.value)
     volver('Tus datos se actualizaron correctamente.')
   }, 'No se pudieron guardar los datos.')
@@ -159,7 +157,6 @@ async function resolverCorreo(confirmar: boolean) {
   await ejecutar(estadoCorreo, async () => {
     if (confirmar) {
       const usuario = await api.confirmarCorreo(idSolicitud, codigo)
-      actualizarDatosSesion({ correo: usuario.correo })
       if (perfil.value) {
         perfil.value = { ...perfil.value, correo: usuario.correo }
         emit('perfilActualizado', perfil.value)
@@ -215,6 +212,9 @@ function fecha(iso: string) {
           <nav class="pestanas" aria-label="Secciones de mi cuenta">
             <button type="button" class="primario" aria-current="page">Datos personales</button>
             <button v-if="perfil.rol === 'PASAJERO' && existeRF7" type="button" @click="ruta('/cuentas/fidelizacion')">Nivel y beneficios</button>
+            <button v-if="perfil.rol === 'PASAJERO'" type="button" @click="ruta('/checkin/reservas')">Mostrar reservas vigentes</button>
+            <button v-if="puedeAdministrar" type="button" @click="ruta('/cuentas/administradores')">Administrar cuentas de administrador</button>
+            <BotonCerrarSesion class="salir" />
           </nav>
           <p v-if="avisoPerfil" class="aviso" role="status">{{ avisoPerfil }}</p>
           <div class="rejilla">
@@ -229,7 +229,7 @@ function fecha(iso: string) {
               <button type="button" @click="abrir('correo')">Cambiar correo</button>
               <button type="button" @click="abrir('clave')">Cambiar contraseña</button>
             </section>
-            <section class="tarjeta baja" v-if="perfil.rol === 'PASAJERO' && locationDisponible">
+            <section class="tarjeta baja" v-if="perfil.rol === 'PASAJERO'">
               <div><h2>Dar de baja mi cuenta</h2><p>La cuenta se desactivará y tus datos personales se anonimizarán. Los registros asociados se conservarán.</p></div>
               <button type="button" class="peligro" @click="ruta('/cuentas/baja')">Solicitar baja</button>
             </section>
@@ -245,12 +245,6 @@ function fecha(iso: string) {
                 <label>Nombres<input v-model="datos.nombres" name="nombres" maxlength="80" autocomplete="given-name" required /></label>
                 <label>Apellidos<input v-model="datos.apellidos" name="apellidos" maxlength="80" autocomplete="family-name" required /></label>
                 <p class="ayuda">Usa solo letras y espacios.</p>
-                <details>
-                  <summary>Actualizar documento (opcional)</summary>
-                  <p class="ayuda">Completa el tipo y el número juntos para guardar el documento.</p>
-                  <label>Tipo de documento<select v-model="datos.tipo" name="tipoDocumento"><option value="">Seleccionar</option><option value="RUT">RUT</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro</option></select></label>
-                  <label>Número de documento<input v-model="datos.numero" name="numeroDocumento" maxlength="30" /></label>
-                </details>
                 <p v-if="estadoDatos.error" role="alert">{{ estadoDatos.error }}</p>
                 <button type="submit">{{ estadoDatos.ocupado ? 'Guardando…' : 'Guardar cambios' }}</button>
                 <button type="button" @click="volver()">Cancelar</button>
@@ -315,7 +309,7 @@ h2 { font-size: 22px; line-height: 1.25; }
 .nivel { color: #0057bb; font-size: .87rem; }
 .pestanas { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 24px; }
 .pestanas button { min-width: min(100%, 174px); }
-.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 16px; align-items: start; }
+.rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .tarjeta { border-radius: 14px; background: white; padding: clamp(18px, 2vw, 30px); display: grid; align-content: start; gap: 12px; box-sizing: border-box; min-width: 0; }
 .baja { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
 .baja h2 { font-size: 17px; }
@@ -334,9 +328,13 @@ fieldset { display: grid; min-width: 0; gap: 11px; margin: 0; padding: 0; border
 .editor button { width: 100%; }
 button:disabled, fieldset:disabled { opacity: .75; cursor: wait; }
 label { display: grid; gap: 3px; font-weight: 600; font-size: .92rem; }
-input, select { box-sizing: border-box; min-height: 42px; width: 100%; padding: 6px 8px; font: inherit; color: #151515; border: 0; border-bottom: 1px solid #bbc6d3; background: white; }
-.ayuda, details { font-size: .88rem; color: #475569; }
-details[open] label { margin-top: 8px; }
+input { box-sizing: border-box; min-height: 42px; width: 100%; padding: 6px 8px; font: inherit; color: #151515; border: 0; border-bottom: 1px solid #bbc6d3; background: white; }
+.ayuda { font-size: .88rem; color: #475569; }
 [role='alert'] { color: #9d1d2f; }
 :focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
+.pestanas .salir { margin-left: auto; min-width: auto; }
+@media (max-width: 740px) {
+  .rejilla { grid-template-columns: 1fr; }
+  .pestanas button { width: 100%; }
+}
 </style>

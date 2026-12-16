@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { computed, onMounted, ref } from 'vue'
 import { ErrorApi } from '../../services/cuentas/httpClient'
 import {
@@ -10,6 +11,7 @@ import {
 import { actualizarCorreoSesion, limpiarSesionLocal, obtenerSesion } from '../../services/cuentas/inicioSesionService'
 import CambioCorreoView from './CambioCorreoView.vue'
 
+const router = useRouter()
 const sesionInicial = obtenerSesion()
 const sesionVigente = Boolean(sesionInicial)
 const correoActual = ref(sesionInicial?.usuario.correo ?? '')
@@ -26,14 +28,8 @@ const confirmando = ref(false)
 const cancelando = ref(false)
 const ocupado = computed(() => enviando.value || confirmando.value || cancelando.value)
 
-function navegar(ruta: string, reemplazar = false) {
-  if (reemplazar) window.history.replaceState({}, '', ruta)
-  else window.history.pushState({}, '', ruta)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
-
 function redirigirInicioSesion() {
-  window.location.replace('/cuentas/inicio-sesion')
+  void router.replace('/cuentas/inicio-sesion')
 }
 
 onMounted(() => {
@@ -173,7 +169,7 @@ async function cancelar() {
 }
 
 function volver() {
-  navegar('/cuentas/inicio-sesion')
+  void router.push('/cuentas/perfil')
 }
 </script>
 

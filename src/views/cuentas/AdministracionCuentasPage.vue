@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { onMounted, reactive, ref } from 'vue'
 import { ErrorApi } from '../../services/cuentas/httpClient'
 import { limpiarSesionLocal, usuarioActual } from '../../services/cuentas/inicioSesionService'
@@ -14,6 +15,7 @@ import {
 } from '../../services/cuentas/administracionCuentasService'
 import AdministracionCuentasView from './AdministracionCuentasView.vue'
 
+const router = useRouter()
 const paginado = ref<AdministradoresPaginados | null>(null)
 const pagina = ref(0)
 const cargando = ref(false)
@@ -40,8 +42,7 @@ function limpiarErrorCampo(campo: string) {
 function manejarError(error: unknown) {
   if (error instanceof ErrorApi && error.code === 'NO_AUTENTICADO' && error.status !== 401) {
     limpiarSesionLocal()
-    window.history.replaceState({}, '', '/cuentas/inicio-sesion')
-    window.dispatchEvent(new PopStateEvent('popstate'))
+    void router.replace('/cuentas/inicio-sesion')
     return
   }
   if (!usuarioActual.value || (error instanceof ErrorApi && error.status === 401)) {
@@ -194,4 +195,3 @@ onMounted(() => {
     @desactivar="desactivar"
   />
 </template>
-
