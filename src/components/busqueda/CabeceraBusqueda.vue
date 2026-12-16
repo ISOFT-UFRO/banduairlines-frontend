@@ -10,7 +10,7 @@ const secciones = [
   { texto: 'Check-in Online', ruta: '/checkin' },
   { texto: 'Estado de Vuelo', ruta: '/tracking' },
   { texto: 'Gestionar Mi Reserva', ruta: '/checkin/reservas' },
-  { texto: 'Servicios Adicionales', ruta: '' },
+  { texto: 'Servicios Adicionales', ruta: '/cuentas/beneficios' },
 ]
 const menuAbierto = ref(false)
 const botonMenu = ref<HTMLButtonElement>()
