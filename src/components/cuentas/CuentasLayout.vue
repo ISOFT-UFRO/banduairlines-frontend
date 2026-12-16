@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import PieCuentas from './PieCuentas.vue'
 import BarraCuentas from './BarraCuentas.vue'
 import { destinoTrasAcceso, inicioSesion } from '../../services/cuentas/navegacionCuentas'
 import { actualizarDatosSesion, usuarioActual, type UsuarioSesion } from '../../services/cuentas/inicioSesionService'
@@ -20,16 +21,21 @@ function actualizarPerfil(usuario: UsuarioSesion) {
 <template>
   <div class="cuentas">
     <BarraCuentas />
-    <component :is="vista" v-bind="$attrs"
-      @crear-cuenta="router.push('/cuentas/registro')"
-      @iniciar-sesion="router.replace(inicioSesion)"
-      @sesion-iniciada="router.replace(destinoTrasAcceso(router, ruta.query.redirect))"
-      @sesion-terminada="router.replace({ path: inicioSesion, state: { bajaCompletada: true } })"
-      @perfil-actualizado="actualizarPerfil"
-    />
+    <div class="contenido">
+      <component :is="vista" v-bind="$attrs"
+        @crear-cuenta="router.push('/cuentas/registro')"
+        @iniciar-sesion="router.replace(inicioSesion)"
+        @sesion-iniciada="router.replace(destinoTrasAcceso(router, ruta.query.redirect))"
+        @sesion-terminada="router.replace({ path: inicioSesion, state: { bajaCompletada: true } })"
+        @perfil-actualizado="actualizarPerfil"
+      />
+    </div>
+    <PieCuentas />
   </div>
 </template>
 
 <style scoped>
-.cuentas { min-height: 100dvh; background: #d9d9d9; }
+.contenido { min-width: 0; }
+.cuentas .contenido > :deep(*) { min-height: 0; }
+.cuentas { display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; background: #d9d9d9; }
 </style>
