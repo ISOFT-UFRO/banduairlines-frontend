@@ -41,6 +41,9 @@ main.contenedor { flex: 1; margin-top: clamp(16px, 1.1vw, 28px); outline: none; 
 .modal form { text-align: right; }
 .acciones-modal { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .seleccion { border-top: 1px solid var(--borde); padding: 14px 0 4px; }
+.cotizacion { display: grid; gap: 6px; margin: 12px 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--campo); font-size: 13px; }
+.cotizacion__fila { display: flex; justify-content: space-between; gap: 12px; color: var(--secundario); }
+.cotizacion__total { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--borde); color: var(--tinta); font-weight: 700; }
 .productos, .tipo-viaje, .controles, .tipo-viaje label { display: flex; align-items: center; }
 .productos { gap: 9px; margin: 0 0 10px 7px; }
 .productos > *, .tipo-viaje label {

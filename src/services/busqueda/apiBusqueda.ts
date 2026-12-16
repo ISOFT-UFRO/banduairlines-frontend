@@ -3,9 +3,14 @@ const apiUrl = import.meta.env.DEV ? ''
 
 export const servicioNoDisponible = 'El servicio de vuelos no está disponible. Intenta nuevamente.'
 
-export async function consultarBusqueda<T>(ruta: string, signal?: AbortSignal): Promise<T> {
+export async function consultarBusqueda<T>(ruta: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers)
+  headers.set('Accept', 'application/json')
+  if (init?.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+
   const respuesta = await fetch(apiUrl + '/api/v1/busqueda/' + ruta, {
-    headers: { Accept: 'application/json' },
+    ...init,
+    headers,
     signal,
   })
 

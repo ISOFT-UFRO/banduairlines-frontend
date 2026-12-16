@@ -138,8 +138,9 @@ async function volver() {
         <div class="alternativas">
           <ul v-if="filtradas.length" class="resultados__lista" aria-label="Alternativas de vuelo">
             <TarjetaVuelo v-for="opcion in filtradas.slice(0, visibles)" :key="opcion.id"
-              v-model="seleccionados" :opcion="opcion" :pasajeros="pasajeros" :limite="limite" :bloqueado="marcadas.length === 2"
-              @seleccionar="emit('seleccionar', $event)" />
+              v-model="seleccionados" :opcion="opcion" :pasajeros="pasajeros" :cabina-actual="cabina"
+              :limite="limite" :bloqueado="marcadas.length === 2"
+              @elegir-cabina="cabina = $event" @seleccionar="emit('seleccionar', $event)" />
           </ul>
           <div v-else-if="!opciones.length" class="sin-filtros" role="status">
             <h2>No hay vuelos disponibles en {{ etiquetaCabina(cabina) }}</h2>

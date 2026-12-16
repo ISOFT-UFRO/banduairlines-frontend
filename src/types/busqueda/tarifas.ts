@@ -1,4 +1,4 @@
-import type { ResumenPasajeros } from './pasajeros'
+import type { PasajerosBusqueda, ResumenPasajeros } from './pasajeros'
 
 export type ClaseCabina = 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS'
 
@@ -47,4 +47,23 @@ export interface SeleccionTarifa {
   /** Clase de cada tramo, en el mismo orden que vueloIds. */
   clasesCabina: ClaseCabina[]
   tarifa: TarifaItinerario
+}
+
+/** Solicitud de cotización para una combinación de vuelo, tarifa y cabina (POST /api/v1/busqueda/cotizar). */
+export interface SeleccionCotizacion extends PasajerosBusqueda {
+  vueloId: number
+  tarifaId: number
+  claseCabina: ClaseCabina
+}
+
+/** Respuesta de cotización devuelta por POST /api/v1/busqueda/cotizar. */
+export interface DetalleCotizacion {
+  vueloId: number
+  tarifaId: number
+  claseCabina: ClaseCabina | string
+  subtotalAdultos: number
+  subtotalNinos: number
+  subtotalBebes: number
+  impuestos: number
+  precioTotal: number
 }

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
+import type { ClaseCabina } from '../../types/busqueda/tarifas'
 import type { OpcionVuelo } from '../../utils/busqueda/tarifas'
 import { beneficiosPack, claveCabina, etiquetaCabina, nombreVuelo } from '../../utils/busqueda/tarifas'
 import { duracion, fechaCorta, horaLocal, precioClp } from '../../utils/busqueda/formato'
 import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 
-const props = defineProps<{ opcion: OpcionVuelo, pasajeros: PasajerosBusqueda, limite: number, bloqueado: boolean }>()
-const emit = defineEmits<{ seleccionar: [opcion: OpcionVuelo] }>()
+const props = defineProps<{ opcion: OpcionVuelo, pasajeros: PasajerosBusqueda, cabinaActual: ClaseCabina, limite: number, bloqueado: boolean }>()
+const emit = defineEmits<{ seleccionar: [opcion: OpcionVuelo], elegirCabina: [clase: ClaseCabina] }>()
 const seleccionados = defineModel<string[]>({ required: true })
 const detalleAbierto = ref(false)
 const vuelo = computed(() => props.opcion.vuelo)
@@ -63,7 +64,8 @@ const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
                 <template v-if="tramo.aeronaveModelo"> · {{ tramo.aeronaveModelo }}</template>
               </span>
             </div>
-            <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" />
+            <DisponibilidadCabinas :vuelo-id="tramo.vueloId" :pasajeros="pasajeros" :cabina-actual="cabinaActual"
+              @elegir-cabina="emit('elegirCabina', $event)" />
             <p v-if="indice === 0 && vuelo.tiempoEscalaMinutos != null && vuelo.aeropuertoEscalaIata">
               Conexión en {{ vuelo.ciudadEscala || vuelo.aeropuertoEscalaIata }} · {{ duracion(vuelo.tiempoEscalaMinutos) }}
             </p>
@@ -88,7 +90,7 @@ const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
             </li>
           </ul>
           <button type="button" class="boton-primario" :disabled="tarifa.precioPorPasajero > limite"
-            :aria-label="'Seleccionar ' + nombre + ', ' + nombreVuelo(vuelo)"
+            :aria-label="'Seleccionar ' + nombre + ' en ' + etiquetaCabina(claveCabina(tarifa)) + ', ' + nombreVuelo(vuelo)"
             @click="emit('seleccionar', { ...opcion, tarifa })">
             {{ tarifa.precioPorPasajero > limite ? 'Excede el máximo' : 'Seleccionar' }}
           </button>
