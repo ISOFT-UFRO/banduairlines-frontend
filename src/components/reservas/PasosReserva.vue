@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import { hrefPaso, rutas, type Paso } from '../../composables/reservas/navegacion'
 import { formatearCuentaRegresiva } from '../../utils/reservas/formato'
@@ -8,6 +9,7 @@ import { formatearCuentaRegresiva } from '../../utils/reservas/formato'
 const props = defineProps<{ actual: number }>()
 
 const reserva = useReservaStore()
+const router = useRouter()
 
 const pasos: { numero: number; texto: string; paso: Paso }[] = [
   { numero: 1, texto: 'Pasajeros', paso: 'pasajeros' },
@@ -34,9 +36,10 @@ function estadoDe(numero: number): 'completado' | 'actual' | 'pendiente' {
   return numero === props.actual ? 'actual' : 'pendiente'
 }
 
-function buscarOtroVuelo() {
+async function buscarOtroVuelo() {
+  // Primero se sale del flujo: sin reserva, el flujo se redirige solo a "Revisa tu vuelo" y anularía la salida.
+  await router.push(rutas.inicio)
   reserva.reiniciar()
-  window.location.assign(rutas.inicio)
 }
 </script>
 

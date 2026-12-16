@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import PasosReserva from '../../components/reservas/PasosReserva.vue'
 import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { hrefPaso, usarNavegacion } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import { ErrorApi } from '../../services/reservas/httpClient'
-import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
+import { usarSesion } from '../../services/reservas/sesion'
 import type { PasajeroForm, TipoPasajero } from '../../types/reservas/reserva'
 import { edadEn, formatearRut, limpiarRut, rutValido, tipoSegunEdad } from '../../utils/reservas/documento'
 
@@ -25,6 +25,8 @@ const ETIQUETA_TIPO: Record<TipoPasajero, string> = {
 }
 
 const reserva = useReservaStore()
+const { irAPaso } = usarNavegacion()
+const { sesion, usuario } = usarSesion()
 /** Índice de la tarjeta de pasajero que se está llenando (resaltada en azul). */
 const enfocado = ref<number | null>(null)
 
@@ -32,13 +34,11 @@ const intentado = ref(false)
 const enviando = ref(false)
 const errorGeneral = ref('')
 
-onMounted(async () => {
-  const usuario = obtenerUsuarioSesion()
-  if (!usuario) return
-  reserva.precargarDesdeCuenta(usuario)
-  // Si la compra partió como invitado y luego se inició sesión, queda en Mis Viajes.
-  await reserva.asociarCuentaSiCorresponde()
-})
+// Los datos de la cuenta pueden llegar después de abrir la pantalla.
+watch(usuario, (datos) => datos && reserva.precargarDesdeCuenta(datos), { immediate: true })
+
+// Si la compra partió como invitado y luego se inició sesión, queda en Mis Viajes.
+watch(sesion, (actual) => actual && reserva.asociarCuentaSiCorresponde(), { immediate: true })
 
 const primerTramo = computed(() => reserva.tramos[0])
 const fechaVuelo = computed(() => primerTramo.value?.salidaProgramada ?? new Date().toISOString())

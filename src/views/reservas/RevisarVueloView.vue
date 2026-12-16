@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import PasosReserva from '../../components/reservas/PasosReserva.vue'
-import { irAPaso, leerQuery, limpiarSeleccionDeUrl, rutas, urlInicioSesion } from '../../composables/reservas/navegacion'
+import { rutas, urlInicioSesion, usarNavegacion } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import { ErrorApi } from '../../services/reservas/httpClient'
-import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
+import { usarSesion } from '../../services/reservas/sesion'
 import {
   formatearDuracion,
   formatearFechaLarga,
@@ -17,7 +18,8 @@ import { seleccionDesdeQuery } from '../../utils/reservas/seleccion'
 import { etiquetaIncluido } from '../../utils/reservas/servicios'
 
 const reserva = useReservaStore()
-const usuario = obtenerUsuarioSesion()
+const { router, route, irAPaso, limpiarSeleccionDeUrl } = usarNavegacion()
+const { sesion, usuario } = usarSesion()
 
 const cargando = ref(true)
 const error = ref('')
@@ -29,13 +31,13 @@ async function preparar() {
   error.value = ''
   sinCompra.value = false
   try {
-    const elegido = seleccionDesdeQuery(leerQuery())
+    const elegido = seleccionDesdeQuery(route.query)
     if (elegido) {
       // Una selección nueva reemplaza a la anterior: se libera lo que estaba retenido.
       if (reserva.reservaId !== null) await reserva.abandonar()
       await reserva.iniciar(elegido)
       // Se quita la selección de la URL para que recargar no cree otra reserva.
-      limpiarSeleccionDeUrl()
+      await limpiarSeleccionDeUrl()
     } else if (!reserva.hayReserva) {
       sinCompra.value = true
     } else {
@@ -79,7 +81,7 @@ function continuar() {
 }
 
 function iniciarSesion() {
-  window.location.assign(urlInicioSesion('pasajeros'))
+  void router.push(urlInicioSesion('pasajeros'))
 }
 </script>
 
@@ -92,12 +94,12 @@ function iniciarSesion() {
 
       <div v-else-if="error" class="aviso aviso-error bloque-error" role="alert">
         <span>{{ error }}</span>
-        <a :href="rutas.inicio" class="enlace-subrayado">Volver a buscar</a>
+        <RouterLink :to="rutas.inicio" class="enlace-subrayado">Volver a buscar</RouterLink>
       </div>
 
       <div v-else-if="sinCompra" class="aviso aviso-info bloque-error" role="status">
         <span>No tienes una compra en curso. Elige un vuelo para comenzar.</span>
-        <a :href="rutas.inicio" class="enlace-subrayado">Buscar vuelos</a>
+        <RouterLink :to="rutas.inicio" class="enlace-subrayado">Buscar vuelos</RouterLink>
       </div>
 
       <template v-else-if="datos && primero && ultimo">
@@ -137,7 +139,7 @@ function iniciarSesion() {
             <span>Vuelo {{ codigosVuelo }}</span>
             <span>{{ textoPasajeros(datos.cantidadPasajeros) }}</span>
             <strong class="tarifa">Tarifa {{ datos.pack }}</strong>
-            <a :href="rutas.inicio" class="cambiar enlace-subrayado">Cambiar vuelo</a>
+            <RouterLink :to="rutas.inicio" class="cambiar enlace-subrayado">Cambiar vuelo</RouterLink>
           </div>
 
           <ul v-if="reserva.catalogo" class="incluye">
@@ -154,8 +156,8 @@ function iniciarSesion() {
         <h2 class="como">¿Cómo quieres continuar?</h2>
 
         <div class="opciones">
-          <section v-if="usuario" class="opcion destacada">
-            <h3>Continuar como {{ usuario.nombres }}</h3>
+          <section v-if="sesion" class="opcion destacada">
+            <h3>Continuar como {{ usuario?.nombres ?? sesion.nombre }}</h3>
             <p>Tus datos se completan solos y la reserva queda guardada en Mis Viajes.</p>
             <button type="button" class="boton-blanco" @click="continuar">Continuar</button>
           </section>

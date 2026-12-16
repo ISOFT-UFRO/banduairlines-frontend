@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, effectScope, reactive, ref, watch } from 'vue'
 
 import { ErrorApi } from '../../services/reservas/httpClient'
 import { reservaApi } from '../../services/reservas/reservaApi'
@@ -521,6 +521,7 @@ let instancia: ReturnType<typeof crearEstado> | null = null
 
 /** Mismo estado para todas las pantallas del módulo. */
 export function useReservaStore(): ReturnType<typeof crearEstado> {
-  instancia ??= crearEstado()
+  // Scope propio: si no, el guardado del borrador se detendría al desmontarse la primera pantalla que lo usó.
+  instancia ??= effectScope(true).run(crearEstado)!
   return instancia
 }

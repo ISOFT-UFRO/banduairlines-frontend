@@ -6,13 +6,14 @@ import { reservaApi } from '../../services/reservas/reservaApi'
 import MapaAsientosVista from '../../components/reservas/MapaAsientos.vue'
 import PasosReserva from '../../components/reservas/PasosReserva.vue'
 import ResumenViaje from '../../components/reservas/ResumenViaje.vue'
-import { hrefPaso, irAPaso } from '../../composables/reservas/navegacion'
+import { hrefPaso, usarNavegacion } from '../../composables/reservas/navegacion'
 import { useReservaStore } from '../../composables/reservas/reserva'
 import type { AsientoMapa, MapaAsientos } from '../../types/reservas/reserva'
 import { sonContiguos } from '../../utils/reservas/asientos'
 import { formatearPeso, iniciales } from '../../utils/reservas/formato'
 
 const reserva = useReservaStore()
+const { irAPaso } = usarNavegacion()
 
 const mapas = ref<Record<number, MapaAsientos>>({})
 const tramoActivo = ref<number>(0)

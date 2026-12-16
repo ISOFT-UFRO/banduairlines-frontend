@@ -1,8 +1,5 @@
 import { obtenerTokenSesion } from './sesion'
-
-// En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
-const URL_BACKEND = (import.meta.env.DEV ? '' : import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
-const PREFIJO = '/api/v1'
+import { URL_API } from './urlApi'
 
 export interface DetalleError {
   campo: string
@@ -31,7 +28,7 @@ export interface OpcionesPeticion {
 }
 
 function construirUrl(ruta: string, query?: OpcionesPeticion['query']): string {
-  const url = URL_BACKEND + PREFIJO + ruta
+  const url = URL_API + ruta
   if (!query) return url
   const params = new URLSearchParams()
   for (const [clave, valor] of Object.entries(query)) {
@@ -48,13 +45,21 @@ async function enviar(metodo: string, ruta: string, cuerpo?: unknown, opciones: 
   const token = obtenerTokenSesion()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  let respuesta: Response
-  try {
-    respuesta = await fetch(construirUrl(ruta, opciones.query), {
+  const pedir = () =>
+    fetch(construirUrl(ruta, opciones.query), {
       method: metodo,
       headers,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     })
+
+  let respuesta: Response
+  try {
+    respuesta = await pedir()
+    // Una sesión vencida no debe frenar una compra de invitado, que se autoriza con X-Compra-Token.
+    if (respuesta.status === 401 && token && headers.has('X-Compra-Token')) {
+      headers.delete('Authorization')
+      respuesta = await pedir()
+    }
   } catch {
     throw new ErrorApi(0, 'SIN_CONEXION', 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.')
   }

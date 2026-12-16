@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 import '../../styles/reserva.css'
 import { leerIdConfirmacion, rutas } from '../../composables/reservas/navegacion'
@@ -7,14 +8,15 @@ import { leerIdConfirmacion, rutas } from '../../composables/reservas/navegacion
 import { ErrorApi } from '../../services/reservas/httpClient'
 import { reservaApi } from '../../services/reservas/reservaApi'
 import { leerTokenCompra, useReservaStore } from '../../composables/reservas/reserva'
-import { obtenerUsuarioSesion } from '../../services/reservas/sesion'
+import { usarSesion } from '../../services/reservas/sesion'
 import type { Reserva, ServicioIncluido } from '../../types/reservas/reserva'
 import { formatearClp, formatearFechaLarga, formatearHora } from '../../utils/reservas/formato'
 
-const usuario = obtenerUsuarioSesion()
+const { sesion } = usarSesion()
+const route = useRoute()
 const almacen = useReservaStore()
 
-const idReserva = computed(() => leerIdConfirmacion() ?? NaN)
+const idReserva = computed(() => leerIdConfirmacion(route.query) ?? NaN)
 /** Invitado: el token que entregó POST /reservas (sobrevive a la ida y vuelta a la pasarela). */
 const token = computed(() => (Number.isInteger(idReserva.value) ? leerTokenCompra(idReserva.value) : null))
 /** Lo que incluye la tarifa (bolso de mano, etc.), para la columna Equipaje. */
@@ -174,7 +176,7 @@ async function guardarEnMisViajes() {
             </p>
             <p v-else-if="cancelada">
               Se canceló o venció antes de pagarse.
-              <a :href="rutas.inicio" class="enlace-subrayado">Buscar vuelos</a>
+              <RouterLink :to="rutas.inicio" class="enlace-subrayado">Buscar vuelos</RouterLink>
             </p>
             <p v-else>
               Todavía no recibimos la aprobación del pago. Esta página se actualiza sola.
@@ -242,7 +244,7 @@ async function guardarEnMisViajes() {
             </svg>
             {{ descargando ? 'Descargando…' : 'Descargar comprobante' }}
           </button>
-          <a :href="rutas.checkin" class="boton-borde">Ir a check-in</a>
+          <RouterLink :to="rutas.checkin" class="boton-borde">Ir a check-in</RouterLink>
           <span class="nota">El check-in abre 48 horas antes del vuelo.</span>
         </div>
         <p v-if="errorDescarga" class="aviso aviso-error" role="alert">{{ errorDescarga }}</p>
@@ -251,7 +253,7 @@ async function guardarEnMisViajes() {
           <template v-if="guardadoEnCuenta">
             <p>Listo, este viaje quedó guardado en Mis Viajes.</p>
           </template>
-          <template v-else-if="usuario">
+          <template v-else-if="sesion">
             <p>¿Quieres ver este viaje en Mis Viajes?</p>
             <button type="button" class="enlace-subrayado" :disabled="guardandoEnCuenta" @click="guardarEnMisViajes">
               {{ guardandoEnCuenta ? 'Guardando…' : 'Guardar en Mis Viajes' }}
@@ -259,7 +261,7 @@ async function guardarEnMisViajes() {
           </template>
           <template v-else>
             <p>¿Quieres ver este viaje en Mis Viajes? Crea una cuenta con tu correo.</p>
-            <a :href="rutas.registro" class="enlace-subrayado">Crear cuenta</a>
+            <RouterLink :to="rutas.registro" class="enlace-subrayado">Crear cuenta</RouterLink>
           </template>
           <p v-if="errorCuenta" class="mensaje-campo" role="alert">{{ errorCuenta }}</p>
         </section>
