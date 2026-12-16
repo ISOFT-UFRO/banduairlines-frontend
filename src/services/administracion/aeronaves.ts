@@ -76,6 +76,10 @@ export async function recuperarAeronavesRecientes(signal: AbortSignal) {
   if (failure) throw failure.reason
 }
 
+export function listarAeronaves(signal: AbortSignal) {
+  return solicitar<Aeronave[]>('/admin/aeronaves', { signal })
+}
+
 export function obtenerAeronave(id: number, signal: AbortSignal) {
   return solicitar<Aeronave>('/admin/aeronaves/' + id, { signal })
 }

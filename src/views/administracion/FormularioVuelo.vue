@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CampoAdministracion from '../../components/administracion/CampoAdministracion.vue'
 import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
-import ConsultaAeronave from '../../components/administracion/ConsultaAeronave.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
 import DialogoCambiosSinGuardar from '../../components/administracion/DialogoCambiosSinGuardar.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
-import { contarAsientosPorCabina, obtenerAeronave, aeronavesConocidas, listarAsientos, recuperarAeronavesRecientes, type Aeronave } from '../../services/administracion/aeronaves'
+import { contarAsientosPorCabina, listarAeronaves, listarAsientos } from '../../services/administracion/aeronaves'
 import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
 import { listarRutasActivas, codigoRuta } from '../../services/administracion/rutas'
 import { clasesCabina, validarId } from '../../services/administracion/tarifas'
-import { borradorVuelo, estadoVuelo, vuelosProgramados, recordarVueloProgramado, guardarVuelo, type BorradorVuelo } from '../../services/administracion/vuelos'
+import { borradorVuelo, estadoVuelo, guardarVuelo, obtenerVuelo, vueloFinalizado, type BorradorVuelo } from '../../services/administracion/vuelos'
 import line1 from '../../assets/administracion/campo-programacion-1.svg'
 import line3 from '../../assets/administracion/campo-programacion-3.svg'
 import line4 from '../../assets/administracion/campo-programacion-4.svg'
@@ -22,39 +21,40 @@ const route = useRoute()
 const router = useRouter()
 const editing = route.name === 'admin-vuelo-editar'
 const id = validarId(route.params.id)
-const previous = vuelosProgramados.value.find(item => item.id === id)
 const empty: BorradorVuelo = { code: '', route: '', aircraft: '', departureDate: '', departureTime: '', arrivalDate: '', arrivalTime: '' }
-const initial: BorradorVuelo = previous ? {
-  code: previous.codigoVuelo, route: previous.rutaId, aircraft: previous.aeronaveId,
-  departureDate: previous.salidaProgramada.slice(0, 10), departureTime: previous.salidaProgramada.slice(11, 19),
-  arrivalDate: previous.llegadaProgramada.slice(0, 10), arrivalTime: previous.llegadaProgramada.slice(11, 19),
-} : (!editing ? borradorVuelo.value ?? empty : empty)
+const initial = editing ? empty : borradorVuelo.value ?? empty
 
 const draft = reactive({ ...initial })
 const baseline = ref(JSON.stringify(initial))
 const dirty = computed(() => JSON.stringify(draft) !== baseline.value)
-const lookup = ref(false)
 const saving = ref(false)
 const failure = ref('')
 const notice = ref('')
 const { data: routes, loading: loadingRoutes, error: routeError, refresh: refreshRoutes } = usarDatosAdministracion(listarRutasActivas)
-const { loading: loadingRecent, error: recentError, refresh: refreshRecent } = usarDatosAdministracion(recuperarAeronavesRecientes)
-const { data: aircraft, loading: loadingAircraft, error: aircraftError, refresh: refreshAircraft } = usarDatosAdministracion(signal =>
-  draft.aircraft ? obtenerAeronave(draft.aircraft, signal) : undefined,
+const { data: previous, loading: loadingFlight, error: flightError, refresh: refreshFlight } = usarDatosAdministracion(signal =>
+  editing && id ? obtenerVuelo(id, signal) : undefined,
 )
+const { data: fleet, loading: loadingFleet, error: fleetError, refresh: refreshFleet } = usarDatosAdministracion(listarAeronaves)
 const { data: seats, loading: loadingSeats, error: seatsError, refresh: refreshSeats } = usarDatosAdministracion(signal =>
   draft.aircraft ? listarAsientos(draft.aircraft, signal) : undefined,
 )
-const blocked = computed(() => !sesionAdministracion.value || saving.value || (editing && !previous))
-const canSave = computed(() => !blocked.value && !loadingAircraft.value && aircraft.value?.estado === 'ACTIVA'
-  && aircraft.value.id === draft.aircraft && routes.value?.some(item => item.id === draft.route))
-const options = computed(() => aeronavesConocidas.value.filter(item => item.estado === 'ACTIVA'))
+const aircraft = computed(() => fleet.value?.find(item => item.id === draft.aircraft))
+const routeInactive = computed(() => !!draft.route && !!routes.value && !routes.value.some(item => item.id === draft.route))
+const finished = computed(() => !!previous.value && vueloFinalizado(previous.value))
+const blocked = computed(() => !sesionAdministracion.value || saving.value || finished.value || (editing && !previous.value))
+const canSave = computed(() => !blocked.value && !!routes.value && !routeInactive.value && aircraft.value?.estado === 'ACTIVA')
+const options = computed(() => fleet.value?.filter(item => item.estado === 'ACTIVA' || item.id === draft.aircraft) ?? [])
 const capacity = computed(() => contarAsientosPorCabina(seats.value ?? []))
 
-function chooseAircraft(value: Aeronave) {
-  draft.aircraft = value.id
-  lookup.value = false
-}
+watch(previous, flight => {
+  if (!flight) return
+  Object.assign(draft, {
+    code: flight.codigoVuelo, route: flight.rutaId, aircraft: flight.aeronaveId,
+    departureDate: flight.salidaProgramada.slice(0, 10), departureTime: flight.salidaProgramada.slice(11, 19),
+    arrivalDate: flight.llegadaProgramada.slice(0, 10), arrivalTime: flight.llegadaProgramada.slice(11, 19),
+  } satisfies BorradorVuelo)
+  baseline.value = JSON.stringify(draft)
+})
 
 function saveDraft() {
   if (blocked.value || editing) return
@@ -64,15 +64,14 @@ function saveDraft() {
 }
 
 function retry() {
-  refreshRecent()
   if (routeError.value) refreshRoutes()
-  if (aircraftError.value) refreshAircraft()
+  if (flightError.value) refreshFlight()
+  if (fleetError.value) refreshFleet()
   if (seatsError.value) refreshSeats()
 }
 
 async function submit() {
-  const session = sesionAdministracion.value
-  if (!session || !canSave.value || !draft.route || !draft.aircraft) return
+  if (!canSave.value || !draft.route || !draft.aircraft) return
   const codigoVuelo = draft.code.trim().toUpperCase()
   const salidaProgramada = draft.departureDate + 'T' + draft.departureTime.padEnd(8, ':00')
   const llegadaProgramada = draft.arrivalDate + 'T' + draft.arrivalTime.padEnd(8, ':00')
@@ -90,10 +89,7 @@ async function submit() {
   try {
     const result = await guardarVuelo({ codigoVuelo, rutaId: draft.route, aeronaveId: draft.aircraft, salidaProgramada, llegadaProgramada }, id)
     savedId = result.id
-    if (sesionAdministracion.value === session) {
-      recordarVueloProgramado(result)
-      if (!editing) borradorVuelo.value = undefined
-    }
+    if (!editing) borradorVuelo.value = undefined
     baseline.value = JSON.stringify(draft)
   } catch (cause) {
     failure.value = mensajeError(cause)
@@ -120,21 +116,16 @@ async function submit() {
       <CampoAdministracion label="Ruta *" arrow :line-asset="line1">
         <select v-model="draft.route" :class="{ placeholder: !draft.route }" :disabled="blocked || !routes" required>
           <option value="" disabled>Seleccionar ruta</option>
+          <option v-if="routeInactive" :value="draft.route">{{ previous?.rutaId === draft.route ? previous.origenCodigoIata + '-' + previous.destinoCodigoIata : 'Ruta #' + draft.route }} (inactiva)</option>
           <option v-for="item in routes" :key="item.id" :value="item.id">{{ codigoRuta(item) }}</option>
         </select>
       </CampoAdministracion>
-      <div class="admin-aircraft-criterion">
-        <CampoAdministracion label="Avión *" arrow :line-asset="line1">
-          <select v-model="draft.aircraft" :class="{ placeholder: !draft.aircraft }" :disabled="blocked" required>
-            <option value="" disabled>Seleccionar aeronave</option>
-            <option v-if="draft.aircraft && !options.some(item => item.id === draft.aircraft)" :value="draft.aircraft">
-              {{ aircraft ? aircraft.matricula + ' · ' + aircraft.modelo : 'Aeronave #' + draft.aircraft }}
-            </option>
-            <option v-for="item in options" :key="item.id" :value="item.id">{{ item.matricula }} · {{ item.modelo }}</option>
-          </select>
-        </CampoAdministracion>
-        <button type="button" class="admin-text-button" :disabled="blocked" @click="lookup = true">Consultar aeronave por ID</button>
-      </div>
+      <CampoAdministracion label="Avión *" arrow :line-asset="line1">
+        <select v-model="draft.aircraft" :class="{ placeholder: !draft.aircraft }" :disabled="blocked || !fleet" required>
+          <option value="" disabled>Seleccionar aeronave</option>
+          <option v-for="item in options" :key="item.id" :value="item.id">{{ item.matricula }} · {{ item.modelo }}</option>
+        </select>
+      </CampoAdministracion>
     </div>
     <div class="admin-form-grid admin-grid-four">
       <CampoAdministracion label="Fecha de salida *" :line-asset="line3" :prompt="draft.departureDate ? undefined : 'dd/mm/aaaa'"><input v-model="draft.departureDate" type="date" :disabled="blocked" required></CampoAdministracion>
@@ -160,8 +151,9 @@ async function submit() {
       </table>
     </div>
 
-    <EstadoFormulario :loading="loadingRoutes || loadingAircraft || loadingSeats || loadingRecent" :error="routeError || aircraftError || seatsError || recentError" @retry="retry" @request-login="emit('request-login')" />
-    <p v-if="editing && !previous" class="admin-error" role="alert">Los datos de edición están disponibles para vuelos programados en esta sesión.</p>
+    <EstadoFormulario :loading="loadingFlight || loadingRoutes || loadingFleet || loadingSeats" :error="flightError || routeError || fleetError || seatsError" @retry="retry" @request-login="emit('request-login')" />
+    <p v-if="finished" class="admin-error" role="alert">Este vuelo ya aterrizó o fue cancelado y no se puede modificar.</p>
+    <p v-if="routeInactive" class="admin-error" role="alert">La ruta seleccionada no está activa.</p>
     <p v-if="aircraft && aircraft.estado !== 'ACTIVA'" class="admin-error" role="alert">La aeronave seleccionada no está activa.</p>
     <p v-if="failure" class="admin-error" role="alert">{{ failure }}</p>
     <div class="admin-actions">
@@ -171,6 +163,5 @@ async function submit() {
     </div>
   </form>
 
-  <ConsultaAeronave :open="lookup" @dismiss="lookup = false" @select="chooseAircraft" />
   <DialogoCambiosSinGuardar :dirty="dirty" :saving="saving" />
 </template>
