@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
 import { limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
 import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida, solicitudPerfilKey, type SolicitudAutenticada,
   type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../../services/cuentas/perfilService'
 
+const router = useRouter()
 const props = defineProps<{ solicitar?: SolicitudAutenticada }>()
 const emit = defineEmits<{ perfilActualizado: [usuario: UsuarioPerfil] }>()
 const solicitar = props.solicitar ?? inject(solicitudPerfilKey)
@@ -11,12 +13,9 @@ const api = solicitar ? crearServicioPerfil(solicitar) : null
 const id = useId()
 const tituloVista = shallowRef<HTMLElement | null>(null)
 const pantalla = shallowRef<'perfil' | 'datos' | 'correo' | 'clave'>('perfil')
-const locationDisponible = location.protocol !== 'file:'
 const existeRF7 = Object.keys(import.meta.glob('./ProgramaFrecuentePage.vue')).length > 0
 function ruta(destino: string) {
-  if (location.protocol === 'file:') return
-  window.history.pushState({}, '', destino)
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push(destino)
 }
 const perfil = shallowRef<UsuarioPerfil | null>(null)
 const datos = reactive({ nombres: '', apellidos: '', tipo: '' as TipoDocumento | '', numero: '' })
@@ -40,8 +39,7 @@ function manejarSesionVencida(error: unknown): boolean {
 }
 
 function volverAlInicioSesion() {
-  window.history.pushState({}, '', '/cuentas/inicio-sesion')
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push('/cuentas/inicio-sesion')
 }
 
 function abrir(vista: 'datos' | 'correo' | 'clave') {
@@ -228,7 +226,7 @@ function fecha(iso: string) {
               <button type="button" @click="abrir('correo')">Cambiar correo</button>
               <button type="button" @click="abrir('clave')">Cambiar contraseña</button>
             </section>
-            <section class="tarjeta baja" v-if="perfil.rol === 'PASAJERO' && locationDisponible">
+            <section class="tarjeta baja" v-if="perfil.rol === 'PASAJERO'">
               <div><h2>Dar de baja mi cuenta</h2><p>La cuenta se desactivará y tus datos personales se anonimizarán. Los registros asociados se conservarán.</p></div>
               <button type="button" class="peligro" @click="ruta('/cuentas/baja')">Solicitar baja</button>
             </section>

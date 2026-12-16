@@ -1,11 +1,11 @@
+import { useRouter } from 'vue-router'
 import { watch } from 'vue'
 import { avisoSesion } from '../../services/cuentas/inicioSesionService'
 
-// La baja exitosa limpia la sesión sin aviso y conserva su propia confirmación.
 export function usarRetornoPorSesion() {
+  const router = useRouter()
   watch(avisoSesion, aviso => {
     if (!aviso) return
-    window.history.replaceState({}, '', '/cuentas/inicio-sesion')
-    window.dispatchEvent(new PopStateEvent('popstate'))
+    void router.replace('/cuentas/inicio-sesion')
   }, { immediate: true })
 }

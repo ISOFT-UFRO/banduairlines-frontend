@@ -17,9 +17,7 @@ import {
   ErrorContratoCatalogo
 } from '../../services/cuentas/beneficiosService'
 
-import {
-  navegarCuentas
-} from '../../services/cuentas/navegacionCuentas'
+import { usarNavegacionCuentas } from '../../services/cuentas/navegacionCuentas'
 
 import {
   useCanjeBeneficio
@@ -29,6 +27,8 @@ import type {
   Beneficio,
   EstadoCatalogo
 } from '../../types/cuentas/beneficio'
+
+const navegarCuentas = usarNavegacionCuentas()
 
 const beneficios = ref<Beneficio[]>([])
 const estado = ref<EstadoCatalogo>('cargando')

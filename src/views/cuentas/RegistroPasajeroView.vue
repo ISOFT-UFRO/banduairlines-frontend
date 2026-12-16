@@ -291,9 +291,9 @@ watch(
         <button v-if="!props.mensajeExito" class="registro-boton" type="submit" :disabled="props.enviando">
           {{ props.enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
         </button>
-        <a class="registro-inicio" href="/cuentas/inicio-sesion">
+        <RouterLink class="registro-inicio" to="/cuentas/inicio-sesion">
           {{ props.mensajeExito ? 'Iniciar sesión' : 'Ya tengo cuenta' }}
-        </a>
+        </RouterLink>
       </form>
       </section>
     </main>

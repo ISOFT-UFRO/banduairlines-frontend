@@ -1,4 +1,4 @@
-import { type Router } from 'vue-router'
+import { useRouter, type Router } from 'vue-router'
 
 export const inicioSesion = '/cuentas/inicio-sesion'
 
@@ -11,10 +11,13 @@ export function destinoTrasAcceso(router: Router, destino: unknown) {
   return '/cuentas/perfil'
 }
 
-/** Actualiza la ruta usando el manejador SPA existente en la aplicación. */
-export function navegarCuentas(ruta: string): void {
-  if (window.location.pathname === ruta) return
-
-  window.history.pushState({}, '', ruta)
-  window.dispatchEvent(new PopStateEvent('popstate'))
+export function usarNavegacionCuentas() {
+  const router = useRouter()
+  return (ruta: string, reemplazar = false) => {
+    const actual = router.currentRoute.value
+    const destino = ruta === inicioSesion && actual.path !== inicioSesion
+      ? { path: inicioSesion, query: { redirect: actual.fullPath } }
+      : ruta
+    return reemplazar ? router.replace(destino) : router.push(destino)
+  }
 }

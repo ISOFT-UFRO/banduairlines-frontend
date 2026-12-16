@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { computed, inject, nextTick, onMounted, ref, shallowRef, useId } from 'vue'
 import ListaMovimientosPuntos from './ListaMovimientosPuntos.vue'
-import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
 import { crearServicioFidelizacion, mensajeFidelizacion, solicitudFidelizacionKey,
   type NivelFidelizacion, type PaginaMovimientos, type ResumenFidelizacion,
   type SolicitudFidelizacion } from '../../services/cuentas/fidelizacionResumenService'
 import { limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
+
+const router = useRouter()
 
 const props = defineProps<{ solicitar?: SolicitudFidelizacion }>()
 const solicitar = props.solicitar ?? inject(solicitudFidelizacionKey)
@@ -15,9 +17,8 @@ const nombre = ref('')
 const existePerfil = Object.keys(import.meta.glob('./PerfilPasajeroPage.vue')).length > 0
 const categorias: NivelFidelizacion[] = ['BASICO', 'PLATA', 'ORO']
 function abrirPerfil() {
-  if (!existePerfil || location.protocol === 'file:') return
-  window.history.pushState({}, '', '/cuentas/perfil')
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  if (!existePerfil) return
+  void router.push('/cuentas/perfil')
 }
 const resumen = shallowRef<ResumenFidelizacion | null>(null)
 const cargando = ref(false)
@@ -46,8 +47,7 @@ function manejarSesionVencida(error: unknown): boolean {
 }
 
 function volverAlInicioSesion() {
-  window.history.pushState({}, '', '/cuentas/inicio-sesion')
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push('/cuentas/inicio-sesion')
 }
 
 async function cargarResumen() {
@@ -162,7 +162,7 @@ onMounted(() => {
             <p>{{ formatear.format(beneficio.costoPuntos) }} puntos · Nivel {{ nivel[beneficio.nivelRequerido] }}</p>
           </li>
         </ul>
-        <button type="button" @click="navegarCuentas('/cuentas/beneficios')">Ver catálogo completo</button>
+        <button type="button" @click="router.push('/cuentas/beneficios')">Ver catálogo completo</button>
       </section>
       <section :aria-labelledby="id + '-recientes'" class="tarjeta">
         <h2 :id="id + '-recientes'">Movimientos recientes</h2>

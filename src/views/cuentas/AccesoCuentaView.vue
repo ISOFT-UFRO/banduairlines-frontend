@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { navegarCuentas } from '../../services/cuentas/navegacionCuentas'
+import { usarNavegacionCuentas } from '../../services/cuentas/navegacionCuentas'
+
+const navegarCuentas = usarNavegacionCuentas()
 
 const props = defineProps<{
   titulo: string
