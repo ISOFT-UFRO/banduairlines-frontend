@@ -94,6 +94,7 @@ function leerIntento(
   clave: string
 ): IntentoPendiente | null {
   try {
+    if (typeof sessionStorage === 'undefined') return null
     const contenido = sessionStorage.getItem(clave)
 
     if (!contenido) return null
@@ -181,6 +182,7 @@ export function useCanjeBeneficio() {
     }
 
     try {
+      if (typeof sessionStorage === 'undefined') return anterior
       sessionStorage.setItem(
         claveUsuario(idUsuario),
         JSON.stringify(anterior)
@@ -198,6 +200,7 @@ export function useCanjeBeneficio() {
     intento: IntentoPendiente
   ): boolean {
     try {
+      if (typeof sessionStorage === 'undefined') return false
       sessionStorage.setItem(
         claveUsuario(intento.idUsuario),
         JSON.stringify(intento)
@@ -218,6 +221,7 @@ export function useCanjeBeneficio() {
     intentoActivo.value = null
 
     try {
+      if (typeof sessionStorage === 'undefined') return
       sessionStorage.removeItem(
         claveUsuario(idUsuario)
       )
