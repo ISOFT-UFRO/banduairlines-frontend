@@ -1,7 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { consultarAeronave, listarRutasActivas, modificarVuelo, programarVuelo } from '../../services/busqueda/programacionService'
-import type { AeronaveAdmin, BorradorProgramacion, RutaAdmin, VueloProgramado } from '../../types/busqueda/programacion'
+import {
+  configurarCabinasVuelo,
+  consultarAeronave,
+  listarAsientosAeronave,
+  listarRutasActivas,
+  modificarVuelo,
+  obtenerDisponibilidadVuelo,
+  programarVuelo,
+} from '../../services/busqueda/programacionService'
+import type {
+  AeronaveAdmin,
+  BorradorProgramacion,
+  CabinaBorrador,
+  CapacidadCabinaItem,
+  RutaAdmin,
+  VueloProgramado,
+} from '../../types/busqueda/programacion'
+import type { ClaseCabina } from '../../types/busqueda/tarifas'
+import {
+  aPayloadCabinas,
+  cabinasDesdeAsientos,
+  cabinasDesdeDisponibilidad,
+  cabinasIniciales,
+  contarAsientosPorClase,
+  validarCabinas,
+} from '../../utils/busqueda/cabinas'
+import ConfiguracionCabinasVuelo from './ConfiguracionCabinasVuelo.vue'
 
 const props = defineProps<{
   vueloId?: number
@@ -9,22 +34,31 @@ const props = defineProps<{
   rutaIata?: { origen: string, destino: string }
 }>()
 
-const emit = defineEmits<{ guardado: [vuelo: VueloProgramado], cancelar: [] }>()
+const emit = defineEmits<{
+  guardado: [resultado: { vuelo: VueloProgramado, cabinas: CapacidadCabinaItem[] }]
+  cancelar: []
+}>()
 
 const vacio = (): BorradorProgramacion => ({ codigoVuelo: '', rutaId: '', aeronaveId: '', salida: '', llegada: '' })
 const borrador = ref<BorradorProgramacion>({ ...vacio(), ...props.inicial })
+const cabinas = ref<CabinaBorrador[]>(cabinasIniciales())
+const cabinasEditadas = ref(false)
 const rutas = ref<RutaAdmin[]>([])
 const aeronave = ref<AeronaveAdmin>()
+const asientosAeronave = ref<Record<ClaseCabina, number>>()
 const errorAeronave = ref('')
 const errorGeneral = ref('')
 const cargandoRutas = ref(true)
 const verificando = ref(false)
 const guardando = ref(false)
 const intento = ref(false)
+const vueloPendienteCabinas = ref<VueloProgramado>()
 let carga: AbortController | undefined
+let cargaCabinas: AbortController | undefined
 
 const edicion = computed(() => props.vueloId !== undefined)
 const ruta = computed(() => rutas.value.find(r => r.id === borrador.value.rutaId))
+const errorCabinas = computed(() => validarCabinas(cabinas.value, aeronave.value?.totalAsientos))
 
 const errores = computed(() => {
   const b = borrador.value
@@ -39,6 +73,7 @@ const errores = computed(() => {
   else if (new Date(b.salida) <= new Date()) lista.salida = 'La salida debe ser futura.'
   if (!b.llegada) lista.llegada = 'Indica la llegada.'
   else if (b.salida && new Date(b.llegada) <= new Date(b.salida)) lista.llegada = 'La llegada debe ser posterior a la salida.'
+  if (errorCabinas.value) lista.cabinas = errorCabinas.value
   return lista
 })
 
@@ -79,9 +114,26 @@ async function cargarRutas() {
   }
 }
 
+async function cargarCabinasVuelo() {
+  if (props.vueloId === undefined) return
+  cargaCabinas?.abort()
+  const actual = new AbortController()
+  cargaCabinas = actual
+  try {
+    const disponibilidad = await obtenerDisponibilidadVuelo(props.vueloId, actual.signal)
+    if (!actual.signal.aborted && disponibilidad.length) {
+      cabinas.value = cabinasDesdeDisponibilidad(disponibilidad)
+      cabinasEditadas.value = true
+    }
+  } catch {
+    // Si aún no existen cabinas o falla la lectura inicial, el administrador puede configurarlas manualmente.
+  }
+}
+
 async function verificarAeronave() {
   const id = borrador.value.aeronaveId
   aeronave.value = undefined
+  asientosAeronave.value = undefined
   errorAeronave.value = ''
   if (id === '' || !Number.isInteger(id) || id <= 0) {
     errorAeronave.value = 'Ingresa un ID válido.'
@@ -89,7 +141,19 @@ async function verificarAeronave() {
   }
   verificando.value = true
   try {
-    aeronave.value = await consultarAeronave(id)
+    const aero = await consultarAeronave(id)
+    aeronave.value = aero
+    try {
+      const asientos = await listarAsientosAeronave(id)
+      asientosAeronave.value = contarAsientosPorClase(asientos)
+      if (!cabinasEditadas.value) {
+        cabinas.value = cabinasDesdeAsientos(asientos, aero.totalAsientos)
+      }
+    } catch {
+      if (!cabinasEditadas.value) {
+        cabinas.value = cabinasIniciales(aero.totalAsientos)
+      }
+    }
   } catch (e) {
     errorAeronave.value = e instanceof Error ? e.message : 'No se pudo consultar la aeronave.'
   } finally {
@@ -97,7 +161,11 @@ async function verificarAeronave() {
   }
 }
 
-watch(() => borrador.value.aeronaveId, () => { aeronave.value = undefined; errorAeronave.value = '' })
+watch(() => borrador.value.aeronaveId, () => {
+  aeronave.value = undefined
+  asientosAeronave.value = undefined
+  errorAeronave.value = ''
+})
 
 function datos() {
   const b = borrador.value
@@ -114,22 +182,47 @@ function datos() {
 async function guardar() {
   intento.value = true
   errorGeneral.value = ''
+  if (vueloPendienteCabinas.value) {
+    if (errorCabinas.value) return
+    guardando.value = true
+    try {
+      const respuesta = await configurarCabinasVuelo(vueloPendienteCabinas.value.id, aPayloadCabinas(cabinas.value))
+      emit('guardado', { vuelo: vueloPendienteCabinas.value, cabinas: respuesta.cabinas })
+    } catch (e) {
+      errorGeneral.value = e instanceof Error ? e.message : 'No se pudo guardar la configuración de cabinas.'
+    } finally {
+      guardando.value = false
+    }
+    return
+  }
+
   if (Object.keys(errores.value).length) return
   guardando.value = true
   try {
     const vuelo = edicion.value && props.vueloId !== undefined
       ? await modificarVuelo(props.vueloId, datos())
       : await programarVuelo(datos())
-    emit('guardado', vuelo)
+    vueloPendienteCabinas.value = vuelo
+    const respuesta = await configurarCabinasVuelo(vuelo.id, aPayloadCabinas(cabinas.value))
+    emit('guardado', { vuelo, cabinas: respuesta.cabinas })
   } catch (e) {
-    errorGeneral.value = e instanceof Error ? e.message : 'No se pudo guardar el vuelo.'
+    const mensaje = e instanceof Error ? e.message : 'No se pudo guardar el vuelo.'
+    errorGeneral.value = vueloPendienteCabinas.value
+      ? `El vuelo ${vueloPendienteCabinas.value.codigoVuelo} fue guardado, pero falló la configuración de cabinas: ${mensaje}`
+      : mensaje
   } finally {
     guardando.value = false
   }
 }
 
-onMounted(cargarRutas)
-onUnmounted(() => carga?.abort())
+onMounted(() => {
+  void cargarRutas()
+  void cargarCabinasVuelo()
+})
+onUnmounted(() => {
+  carga?.abort()
+  cargaCabinas?.abort()
+})
 </script>
 
 <template>
@@ -139,13 +232,13 @@ onUnmounted(() => carga?.abort())
     <label class="pv-campo">
       <span>Código de vuelo</span>
       <input v-model="borrador.codigoVuelo" maxlength="10" autocomplete="off" placeholder="BA100"
-        :aria-invalid="intento && !!errores.codigoVuelo" />
+        :disabled="!!vueloPendienteCabinas" :aria-invalid="intento && !!errores.codigoVuelo" />
       <small v-if="intento && errores.codigoVuelo" class="pv-error">{{ errores.codigoVuelo }}</small>
     </label>
 
     <label class="pv-campo">
       <span>Ruta</span>
-      <select v-model="borrador.rutaId" :disabled="cargandoRutas" :aria-invalid="intento && !!errores.rutaId">
+      <select v-model="borrador.rutaId" :disabled="cargandoRutas || !!vueloPendienteCabinas" :aria-invalid="intento && !!errores.rutaId">
         <option value="" disabled>{{ cargandoRutas ? 'Cargando rutas…' : 'Selecciona una ruta' }}</option>
         <option v-for="r in rutas" :key="r.id" :value="r.id">{{ etiquetaRuta(r) }}</option>
       </select>
@@ -157,8 +250,8 @@ onUnmounted(() => carga?.abort())
       <label for="pv-aeronave">Aeronave (ID)</label>
       <div class="pv-fila">
         <input id="pv-aeronave" v-model.number="borrador.aeronaveId" type="number" min="1" inputmode="numeric"
-          :aria-invalid="intento && !!errores.aeronaveId" @keydown.enter.prevent="verificarAeronave" />
-        <button type="button" class="pv-boton-borde" :disabled="verificando" @click="verificarAeronave">
+          :disabled="!!vueloPendienteCabinas" :aria-invalid="intento && !!errores.aeronaveId" @keydown.enter.prevent="verificarAeronave" />
+        <button type="button" class="pv-boton-borde" :disabled="verificando || !!vueloPendienteCabinas" @click="verificarAeronave">
           {{ verificando ? 'Verificando…' : 'Verificar' }}
         </button>
       </div>
@@ -172,21 +265,30 @@ onUnmounted(() => carga?.abort())
     <div class="pv-doble">
       <label class="pv-campo">
         <span>Salida</span>
-        <input v-model="borrador.salida" type="datetime-local" :aria-invalid="intento && !!errores.salida" />
+        <input v-model="borrador.salida" type="datetime-local" :disabled="!!vueloPendienteCabinas" :aria-invalid="intento && !!errores.salida" />
         <small v-if="intento && errores.salida" class="pv-error">{{ errores.salida }}</small>
       </label>
       <label class="pv-campo">
         <span>Llegada</span>
-        <input v-model="borrador.llegada" type="datetime-local" :aria-invalid="intento && !!errores.llegada" />
+        <input v-model="borrador.llegada" type="datetime-local" :disabled="!!vueloPendienteCabinas" :aria-invalid="intento && !!errores.llegada" />
         <small v-if="textoDuracion" class="pv-ayuda">Duración: {{ textoDuracion }}</small>
         <small v-if="intento && errores.llegada" class="pv-error">{{ errores.llegada }}</small>
       </label>
     </div>
 
+    <ConfiguracionCabinasVuelo
+      v-model="cabinas"
+      :total-aeronave="aeronave?.totalAsientos"
+      :asientos-aeronave="asientosAeronave"
+      :error="intento ? errores.cabinas : ''"
+      :deshabilitado="guardando"
+      @update:model-value="cabinasEditadas = true"
+    />
+
     <div class="pv-acciones">
       <button type="button" class="pv-boton-borde" @click="emit('cancelar')">Cancelar</button>
       <button type="submit" class="pv-boton" :disabled="guardando">
-        {{ guardando ? 'Guardando…' : edicion ? 'Guardar cambios' : 'Programar vuelo' }}
+        {{ guardando ? 'Guardando…' : vueloPendienteCabinas ? 'Reintentar cabinas' : edicion ? 'Guardar cambios' : 'Programar vuelo' }}
       </button>
     </div>
   </form>

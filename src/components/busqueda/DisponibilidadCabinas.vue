@@ -8,6 +8,11 @@ import { etiquetaCabina, precioClp } from '../../utils/busqueda/formatoItinerari
 const props = defineProps<{
   vueloId: number
   pasajeros: PasajerosBusqueda
+  cabinaActual?: ClaseCabinaDisponibilidad['claseCabina']
+}>()
+
+const emit = defineEmits<{
+  elegirCabina: [clase: ClaseCabinaDisponibilidad['claseCabina']]
 }>()
 
 const clases = ref<ClaseCabinaDisponibilidad[]>([])
@@ -69,6 +74,14 @@ function porcentajeOcupado(clase: ClaseCabinaDisponibilidad) {
         <p v-if="clase.packsDisponibles.length" class="cabina__packs">
           Packs: {{ clase.packsDisponibles.join(', ') }}
         </p>
+        <button
+          v-if="clase.disponible && cabinaActual !== clase.claseCabina"
+          type="button"
+          class="cabina__elegir"
+          @click="emit('elegirCabina', clase.claseCabina)"
+        >
+          Ver tarifas en {{ etiquetaCabina(clase.claseCabina) }}
+        </button>
       </li>
     </ul>
   </div>
@@ -87,5 +100,7 @@ function porcentajeOcupado(clase: ClaseCabinaDisponibilidad) {
 .estado--agotado { background: #fee2e2; color: #991b1b; }
 .barra { height: 6px; border-radius: 999px; background: #dcfce7; overflow: hidden; }
 .barra span { display: block; height: 100%; background: #2b6de8; }
+.cabina__elegir { justify-self: start; margin-top: 2px; padding: 4px 10px; border: 1px solid #2b6de8; border-radius: 6px; background: #fff; color: #2b6de8; font-size: .78rem; font-weight: 600; cursor: pointer; }
+.cabina__elegir:hover { background: #eff5ff; }
 .disponibilidad__error { color: #991b1b; }
 </style>

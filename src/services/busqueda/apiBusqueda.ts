@@ -1,10 +1,16 @@
-const apiUrl = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+const apiUrl = import.meta.env.DEV ? ''
+  : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '')
 
 export const servicioNoDisponible = 'El servicio de vuelos no está disponible. Intenta nuevamente.'
 
-export async function consultarBusqueda<T>(ruta: string, signal?: AbortSignal): Promise<T> {
+export async function consultarBusqueda<T>(ruta: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers)
+  headers.set('Accept', 'application/json')
+  if (init?.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+
   const respuesta = await fetch(apiUrl + '/api/v1/busqueda/' + ruta, {
-    headers: { Accept: 'application/json' },
+    ...init,
+    headers,
     signal,
   })
 

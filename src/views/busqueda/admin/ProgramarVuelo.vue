@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import CabeceraAdminVuelos from '../../../components/busqueda/CabeceraAdminVuelos.vue'
 import FormularioProgramacion from '../../../components/busqueda/FormularioProgramacion.vue'
-import type { VueloProgramado } from '../../../types/busqueda/programacion'
+import type { CapacidadCabinaItem, VueloProgramado } from '../../../types/busqueda/programacion'
+import { etiquetaCabina } from '../../../utils/busqueda/tarifas'
 
-const emit = defineEmits<{ volver: [] }>()
-const creado = ref<VueloProgramado>()
+const router = useRouter()
+const volver = () => router.push('/administracion')
+const creado = ref<{ vuelo: VueloProgramado, cabinas: CapacidadCabinaItem[] }>()
 const reinicio = ref(0)
 
 function otro() {
@@ -15,28 +19,34 @@ function otro() {
 
 <template>
   <section class="pv-pagina">
-    <header>
-      <h1>Programar vuelo</h1>
-      <p>Define el código, la ruta, la aeronave y los horarios. El sistema valida que la aeronave esté libre en ese horario.</p>
-    </header>
+    <CabeceraAdminVuelos
+      titulo="Programar vuelo"
+      subtitulo="Define el código, la ruta, la aeronave, los horarios y las clases de cabina disponibles."
+    />
 
     <div v-if="creado" class="pv-exito" role="status">
-      <h2>Vuelo {{ creado.codigoVuelo }} programado</h2>
+      <h2>Vuelo {{ creado.vuelo.codigoVuelo }} programado</h2>
       <dl>
-        <div><dt>Ruta</dt><dd>{{ creado.origenCodigoIata }} → {{ creado.destinoCodigoIata }}</dd></div>
-        <div><dt>Aeronave</dt><dd>{{ creado.aeronaveMatricula }} · {{ creado.aeronaveModelo }}</dd></div>
-        <div><dt>Salida</dt><dd>{{ creado.salidaProgramada.replace('T', ' ').slice(0, 16) }}</dd></div>
-        <div><dt>Llegada</dt><dd>{{ creado.llegadaProgramada.replace('T', ' ').slice(0, 16) }}</dd></div>
-        <div><dt>Duración</dt><dd>{{ creado.duracionMinutos }} min</dd></div>
+        <div><dt>Ruta</dt><dd>{{ creado.vuelo.origenCodigoIata }} → {{ creado.vuelo.destinoCodigoIata }}</dd></div>
+        <div><dt>Aeronave</dt><dd>{{ creado.vuelo.aeronaveMatricula }} · {{ creado.vuelo.aeronaveModelo }}</dd></div>
+        <div><dt>Salida</dt><dd>{{ creado.vuelo.salidaProgramada.replace('T', ' ').slice(0, 16) }}</dd></div>
+        <div><dt>Llegada</dt><dd>{{ creado.vuelo.llegadaProgramada.replace('T', ' ').slice(0, 16) }}</dd></div>
+        <div><dt>Duración</dt><dd>{{ creado.vuelo.duracionMinutos }} min</dd></div>
+        <div>
+          <dt>Cabinas habilitadas</dt>
+          <dd>
+            {{ creado.cabinas.filter(c => c.capacidad > 0).map(c => etiquetaCabina(c.claseCabina) + ' (' + c.capacidad + ')').join(' · ') }}
+          </dd>
+        </div>
       </dl>
       <div class="pv-acciones">
-        <button type="button" class="pv-boton-borde" @click="emit('volver')">Volver</button>
+        <button type="button" class="pv-boton-borde" @click="volver()">Volver</button>
         <button type="button" class="pv-boton" @click="otro">Programar otro vuelo</button>
       </div>
     </div>
 
     <div v-else class="pv-tarjeta">
-      <FormularioProgramacion :key="reinicio" @guardado="creado = $event" @cancelar="emit('volver')" />
+      <FormularioProgramacion :key="reinicio" @guardado="creado = $event" @cancelar="volver()" />
     </div>
   </section>
 </template>

@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import CabeceraBusqueda from '../../components/busqueda/CabeceraBusqueda.vue'
 import FormularioVuelos from '../../components/busqueda/FormularioVuelos.vue'
 import IconoBusqueda from '../../components/busqueda/IconoBusqueda.vue'
 import ResultadosVuelos from '../../components/busqueda/ResultadosVuelos.vue'
 import { PASAJEROS_INICIALES } from '../../constants/busqueda/pasajeros'
 import { buscarItinerarios } from '../../services/busqueda/itinerarios'
+import { cotizarSeleccion } from '../../services/busqueda/tarifas'
 import { listarAeropuertos } from '../../services/busqueda/vuelos'
 import type { Aeropuerto } from '../../services/busqueda/vuelos'
 import type { Itinerario } from '../../types/busqueda/itinerarios'
 import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
-import type { ClaseCabina } from '../../types/busqueda/tarifas'
+import type { ClaseCabina, DetalleCotizacion } from '../../types/busqueda/tarifas'
 import { diaDeViaje, duracion, fechaCorta, precioClp } from '../../utils/busqueda/formato'
 import { errorPasajeros, resumenPasajeros, totalPasajeros } from '../../utils/busqueda/pasajeros'
 import { claveCabina, etiquetaCabina, llegada, nombreVuelo, opcionesPorCabina } from '../../utils/busqueda/tarifas'
@@ -47,10 +49,13 @@ const error = ref('')
 const busqueda = ref<Busqueda | null>(null)
 const seleccionIda = ref<OpcionVuelo>()
 const seleccionVuelta = ref<OpcionVuelo>()
+const cotizacion = ref<DetalleCotizacion | null>(null)
+const cotizando = ref(false)
 const resumen = ref<HTMLDialogElement>()
 const principal = ref<HTMLElement>()
 let catalogo: AbortController | undefined
 let consulta: AbortController | undefined
+let cotizacionCtrl: AbortController | undefined
 
 const aeropuerto = (iata: string) => aeropuertos.value.find(a => a.codigoIata === iata)
 const textoRuta = (iata: string) => aeropuerto(iata)?.ciudad + ' (' + iata + ')'
@@ -64,6 +69,44 @@ const vuelos = computed(() => {
 })
 const seleccion = computed(() => [seleccionIda.value, seleccionVuelta.value].filter(opcion => opcion !== undefined))
 const total = computed(() => seleccion.value.reduce((suma, item) => suma + item.tarifa.precioTotalTarifas, 0))
+const router = useRouter()
+const packsDistintos = computed(() => new Set(seleccion.value.map(item => item.tarifa.pack.nombre)).size > 1)
+
+function tramosDeReserva(opcion: OpcionVuelo, sentido?: 'IDA' | 'VUELTA') {
+  return opcion.vuelo.tramos.map((tramo, i) => {
+    const cabina = (opcion.tarifa.tramos.find(t => t.vueloId === tramo.vueloId) ?? opcion.tarifa.tramos[i])?.claseCabina
+    return [tramo.vueloId, cabina, sentido].filter(Boolean).join(':')
+  })
+}
+
+function continuarReserva() {
+  const grupo = busqueda.value?.pasajeros
+  const [primera] = seleccion.value
+  if (!grupo || !primera || packsDistintos.value) return
+  const tramos = [
+    ...(seleccionIda.value ? tramosDeReserva(seleccionIda.value, redondo.value ? 'IDA' : undefined) : []),
+    ...(seleccionVuelta.value ? tramosDeReserva(seleccionVuelta.value, 'VUELTA') : []),
+  ]
+  const ciudades = new Map<string, string>()
+  for (const opcion of seleccion.value) {
+    for (const tramo of opcion.vuelo.tramos) {
+      ciudades.set(tramo.origenCodigoIata, tramo.origenCiudad)
+      ciudades.set(tramo.destinoCodigoIata, tramo.destinoCiudad)
+    }
+  }
+  resumen.value?.close()
+  void router.push({
+    path: '/reserva',
+    query: {
+      tramos: tramos.join(','),
+      pack: primera.tarifa.pack.nombre,
+      adultos: String(grupo.cantidadAdultos),
+      ninos: String(grupo.cantidadNinos),
+      bebes: String(grupo.cantidadBebes),
+      ciudades: [...ciudades].map(([iata, ciudad]) => iata + ':' + ciudad.replace(/[,:]/g, ' ')).join(','),
+    },
+  })
+}
 
 function mensajeError(err: unknown) {
   if (err instanceof Error && !(err instanceof TypeError)) return err.message
@@ -112,6 +155,9 @@ async function alInicio() {
 }
 
 function cambiarIda() {
+  cotizacionCtrl?.abort()
+  cotizacion.value = null
+  cotizando.value = false
   seleccionIda.value = undefined
   seleccionVuelta.value = undefined
   void alInicio()
@@ -181,6 +227,56 @@ function verOferta(iata: string) {
   void buscar()
 }
 
+async function cargarCotizacion() {
+  const grupo = busqueda.value?.pasajeros
+  if (!grupo || !seleccion.value.length) return
+  cotizacionCtrl?.abort()
+  const actual = new AbortController()
+  cotizacionCtrl = actual
+  cotizacion.value = null
+  cotizando.value = true
+  try {
+    const solicitudes = seleccion.value.flatMap(opcion =>
+      opcion.vuelo.tramos.map((tramo, i) => {
+        const tarifaTramo = opcion.tarifa.tramos.find(t => t.vueloId === tramo.vueloId) ?? opcion.tarifa.tramos[i]
+        if (!tarifaTramo) return null
+        return cotizarSeleccion({
+          vueloId: tramo.vueloId,
+          tarifaId: tarifaTramo.tarifaId,
+          claseCabina: tarifaTramo.claseCabina,
+          ...grupo,
+        }, actual.signal)
+      }),
+    ).filter((s): s is Promise<DetalleCotizacion> => s !== null)
+
+    if (!solicitudes.length) return
+    const detalles = await Promise.all(solicitudes)
+    if (actual.signal.aborted) return
+    const agregado = detalles.reduce<DetalleCotizacion>((acc, item) => ({
+      ...acc,
+      subtotalAdultos: acc.subtotalAdultos + (item.subtotalAdultos ?? 0),
+      subtotalNinos: acc.subtotalNinos + (item.subtotalNinos ?? 0),
+      subtotalBebes: acc.subtotalBebes + (item.subtotalBebes ?? 0),
+      impuestos: acc.impuestos + (item.impuestos ?? 0),
+      precioTotal: acc.precioTotal + (item.precioTotal ?? 0),
+    }), {
+      vueloId: detalles[0]!.vueloId,
+      tarifaId: detalles[0]!.tarifaId,
+      claseCabina: detalles[0]!.claseCabina,
+      subtotalAdultos: 0,
+      subtotalNinos: 0,
+      subtotalBebes: 0,
+      impuestos: 0,
+      precioTotal: 0,
+    })
+    if (agregado.precioTotal > 0) cotizacion.value = agregado
+  } catch {
+    // Si la cotización remota no está disponible, se mantiene el total de tarifas del catálogo.
+  } finally {
+    if (!actual.signal.aborted) cotizando.value = false
+  }
+}
+
 async function seleccionar(opcion: OpcionVuelo) {
   if (eligiendoVuelta.value) seleccionVuelta.value = opcion
   else {
@@ -192,12 +288,14 @@ async function seleccionar(opcion: OpcionVuelo) {
   }
   await nextTick()
   resumen.value?.showModal()
+  void cargarCotizacion()
 }
 
 onMounted(cargarAeropuertos)
 onUnmounted(() => {
   catalogo?.abort()
   consulta?.abort()
+  cotizacionCtrl?.abort()
 })
 </script>
 
@@ -255,7 +353,10 @@ onUnmounted(() => {
         <button type="button" class="boton-secundario" @click="modificar">Modificar búsqueda</button>
       </section>
       <div v-if="eligiendoVuelta && seleccionIda" class="ida-elegida">
-        <strong>Ida · {{ nombreVuelo(seleccionIda.vuelo) }} · {{ seleccionIda.tarifa.pack.nombre }}</strong>
+        <strong>
+          Ida · {{ nombreVuelo(seleccionIda.vuelo) }} · {{ etiquetaCabina(claveCabina(seleccionIda.tarifa)) }}
+          · {{ seleccionIda.tarifa.pack.nombre }} · {{ precioClp(seleccionIda.tarifa.precioTotalTarifas) }}
+        </strong>
         <button type="button" class="boton-enlace" @click="cambiarIda">Cambiar ida</button>
       </div>
       <ResultadosVuelos :key="eligiendoVuelta ? 'vuelta' : 'ida'" v-model:cabina="cabina"
@@ -266,13 +367,41 @@ onUnmounted(() => {
       <dialog ref="resumen" class="modal" aria-labelledby="titulo-seleccion">
         <h2 id="titulo-seleccion">{{ redondo ? 'Vuelos seleccionados' : 'Vuelo seleccionado' }}</h2>
         <div v-for="item in seleccion" :key="item.id" class="seleccion">
-          <strong>{{ fechaCorta(item.vuelo.horarioSalida.slice(0, 10)) }} · {{ nombreVuelo(item.vuelo) }}</strong>
+          <strong>
+            {{ fechaCorta(item.vuelo.horarioSalida.slice(0, 10)) }} · {{ nombreVuelo(item.vuelo) }}
+            ({{ item.vuelo.tramos.map(t => t.codigoVuelo).join(' + ') }})
+          </strong>
           <p>Llegada {{ llegada(item.vuelo) }} · {{ etiquetaCabina(claveCabina(item.tarifa)) }} ·
             {{ item.tarifa.pack.nombre }} · {{ precioClp(item.tarifa.precioTotalTarifas) }}</p>
         </div>
-        <strong>Total de tarifas · {{ textoPasajeros }} · {{ precioClp(total) }} CLP</strong>
-        <p>Esta selección no genera una reserva.</p>
-        <form method="dialog"><button class="boton-primario" autofocus>Cerrar</button></form>
+        <div v-if="cotizacion" class="cotizacion">
+          <div v-if="cotizacion.subtotalAdultos > 0" class="cotizacion__fila">
+            <span>Adultos</span><span>{{ precioClp(cotizacion.subtotalAdultos) }}</span>
+          </div>
+          <div v-if="cotizacion.subtotalNinos > 0" class="cotizacion__fila">
+            <span>Niños</span><span>{{ precioClp(cotizacion.subtotalNinos) }}</span>
+          </div>
+          <div v-if="cotizacion.subtotalBebes > 0" class="cotizacion__fila">
+            <span>Bebés</span><span>{{ precioClp(cotizacion.subtotalBebes) }}</span>
+          </div>
+          <div v-if="cotizacion.impuestos > 0" class="cotizacion__fila">
+            <span>Impuestos y tasas</span><span>{{ precioClp(cotizacion.impuestos) }}</span>
+          </div>
+          <div class="cotizacion__total">
+            <span>Total cotizado · {{ textoPasajeros }}</span>
+            <span>{{ precioClp(cotizacion.precioTotal) }} CLP</span>
+          </div>
+        </div>
+        <strong v-else>Total de tarifas · {{ textoPasajeros }} · {{ precioClp(total) }} CLP</strong>
+        <p v-if="cotizando">Calculando desglose de cotización…</p>
+        <p v-if="packsDistintos" role="alert">
+          Para continuar, la ida y la vuelta deben tener el mismo pack. Cierra esta ventana y elige otra tarifa.
+        </p>
+        <form method="dialog" class="acciones-modal">
+          <button class="boton-secundario">Cerrar</button>
+          <button type="button" class="boton-primario" autofocus :disabled="packsDistintos"
+            @click="continuarReserva">Continuar a la reserva</button>
+        </form>
       </dialog>
     </template>
   </main>
