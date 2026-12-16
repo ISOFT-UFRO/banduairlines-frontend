@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import iconoAdministrador from '../../assets/reportes/icono-administrador.svg'
 import logoBanduAirlines from '../../assets/reportes/logo-banduairlines.png'
 
 const props = withDefaults(
@@ -119,19 +120,11 @@ function manejarNavegacion(item: string) {
           aria-label="Menú de cuenta Administrador"
           @click="emit('perfil')"
         >
-          <span class="header-reportes__avatar-circulo">
-            <svg
-              viewBox="0 0 24 24"
-              class="header-reportes__avatar-icono"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="8.5" r="3.5" fill="currentColor" />
-              <path
-                d="M6.5 17.5c0-2.8 2.5-4.5 5.5-4.5s5.5 1.7 5.5 4.5"
-                fill="currentColor"
-              />
-            </svg>
-          </span>
+          <img
+            :src="iconoAdministrador"
+            alt=""
+            class="header-reportes__avatar-icono"
+          />
         </button>
       </div>
     </div>
@@ -253,20 +246,10 @@ function manejarNavegacion(item: string) {
   cursor: pointer;
 }
 
-.header-reportes__avatar-circulo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 9999px;
-  background: #00378a;
-  color: #ffffff;
-}
-
 .header-reportes__avatar-icono {
-  width: 20px;
-  height: 20px;
+  display: block;
+  width: 36px;
+  height: 44px;
 }
 
 @media (max-width: 1279px) {
