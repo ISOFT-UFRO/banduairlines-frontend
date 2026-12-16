@@ -1,15 +1,10 @@
 import { obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
 import type { ClaseCabinaDisponibilidad } from '../../types/busqueda/disponibilidad'
 import type {
-  AeronaveAdmin,
   AeropuertoAdmin,
-  AsientoAeronaveAdmin,
   CapacidadCabinaItem,
   ConfiguracionCabinasResponse,
-  DatosProgramacion,
-  RutaAdmin,
   VueloEncontrado,
-  VueloProgramado,
 } from '../../types/busqueda/programacion'
 
 // En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
@@ -36,22 +31,6 @@ async function solicitar<T>(ruta: string, init: RequestInit = {}, conCredencial 
   return respuesta.json().catch(() => { throw new Error(servicioNoDisponible) })
 }
 
-export function listarRutasActivas(signal?: AbortSignal) {
-  return solicitar<RutaAdmin[]>('/admin/rutas/todas?activa=true', { signal })
-}
-
-export function consultarAeronave(id: number, signal?: AbortSignal) {
-  return solicitar<AeronaveAdmin>('/admin/aeronaves/' + id, { signal })
-}
-
-export function programarVuelo(datos: DatosProgramacion) {
-  return solicitar<VueloProgramado>('/busqueda/vuelos', { method: 'POST', body: JSON.stringify(datos) })
-}
-
-export function modificarVuelo(id: number, datos: DatosProgramacion) {
-  return solicitar<VueloProgramado>('/busqueda/vuelos/' + id, { method: 'PUT', body: JSON.stringify(datos) })
-}
-
 export function listarAeropuertos(signal?: AbortSignal) {
   return solicitar<AeropuertoAdmin[]>('/busqueda/aeropuertos', { signal }, false)
 }
@@ -59,10 +38,6 @@ export function listarAeropuertos(signal?: AbortSignal) {
 export function buscarVuelosProgramados(origenId: number, destinoId: number, fecha: string, signal?: AbortSignal) {
   const parametros = new URLSearchParams({ origenId: String(origenId), destinoId: String(destinoId), fecha })
   return solicitar<VueloEncontrado[]>('/busqueda/vuelos/buscar?' + parametros, { signal }, false)
-}
-
-export function listarAsientosAeronave(aeronaveId: number, signal?: AbortSignal) {
-  return solicitar<AsientoAeronaveAdmin[]>('/admin/asientos/aeronave/' + aeronaveId, { signal })
 }
 
 export function obtenerDisponibilidadVuelo(vueloId: number, signal?: AbortSignal) {
