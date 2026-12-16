@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
-import { actualizarDatosSesion, limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
+import { limpiarSesionLocal } from '../../services/cuentas/inicioSesionService'
 import { crearServicioPerfil, mensajePerfil, sesionPerfilVencida, solicitudPerfilKey, type SolicitudAutenticada,
   type TipoDocumento, type SolicitudCorreo, type UsuarioPerfil } from '../../services/cuentas/perfilService'
 
@@ -124,7 +124,6 @@ async function guardarDatos() {
   if (!Object.keys(cambios).length && !tipoDocumento) return informar(estadoDatos, 'No hay cambios para guardar.')
   await ejecutar(estadoDatos, async () => {
     const respuesta = await api.actualizar(tipoDocumento ? { ...cambios, tipoDocumento, numeroDocumento } : cambios)
-    actualizarDatosSesion({ nombres: respuesta.nombres, apellidos: respuesta.apellidos })
     if (perfil.value) perfil.value = { ...perfil.value, nombres: respuesta.nombres, apellidos: respuesta.apellidos }
     datos.nombres = respuesta.nombres
     datos.apellidos = respuesta.apellidos
@@ -159,7 +158,6 @@ async function resolverCorreo(confirmar: boolean) {
   await ejecutar(estadoCorreo, async () => {
     if (confirmar) {
       const usuario = await api.confirmarCorreo(idSolicitud, codigo)
-      actualizarDatosSesion({ correo: usuario.correo })
       if (perfil.value) {
         perfil.value = { ...perfil.value, correo: usuario.correo }
         emit('perfilActualizado', perfil.value)
@@ -215,6 +213,7 @@ function fecha(iso: string) {
           <nav class="pestanas" aria-label="Secciones de mi cuenta">
             <button type="button" class="primario" aria-current="page">Datos personales</button>
             <button v-if="perfil.rol === 'PASAJERO' && existeRF7" type="button" @click="ruta('/cuentas/fidelizacion')">Nivel y beneficios</button>
+            <button v-if="perfil.rol === 'ADMINISTRADOR'" type="button" @click="ruta('/cuentas/inicio-sesion')">Opciones de cuenta</button>
           </nav>
           <p v-if="avisoPerfil" class="aviso" role="status">{{ avisoPerfil }}</p>
           <div class="rejilla">

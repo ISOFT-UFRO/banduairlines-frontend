@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { ref, watch } from 'vue'
 import { listarAdministradores } from '../../services/cuentas/administracionCuentasService'
 import InicioSesionView from './InicioSesionView.vue'
@@ -8,12 +9,14 @@ import {
   type SolicitudInicioSesion, type UsuarioSesion,
 } from '../../services/cuentas/inicioSesionService'
 
+const router = useRouter()
 const emit = defineEmits<{
   sesionIniciada: [usuario: UsuarioSesion]
   crearCuenta: []
 }>()
 const enviando = ref(false)
 const errorServidor = ref('')
+const bajaCompletada = ref(router.options.history.state.bajaCompletada === true)
 const mostrarAviso = ref(true)
 watch(avisoSesion, aviso => { mostrarAviso.value = Boolean(aviso) })
 const puedeAdministrar = ref(false)
@@ -83,8 +86,7 @@ async function acceder(datos: SolicitudInicioSesion) {
 }
 
 function navegar(ruta: string) {
-  window.history.pushState({}, '', ruta)
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  void router.push(ruta)
 }
 </script>
 
@@ -94,12 +96,13 @@ function navegar(ruta: string) {
     :autenticado="!!usuarioActual"
     :error-servidor="errorServidor"
     @acceder="acceder"
-    @editar="errorServidor = ''; mostrarAviso = false"
+    @editar="errorServidor = ''; mostrarAviso = false; bajaCompletada = false"
     @crear-cuenta="emit('crearCuenta')"
     @recuperar-contrasena="navegar('/cuentas/recuperar-contrasena')"
   >
     <template #titulo>{{ usuarioActual ? 'Hola, ' + usuarioActual.nombres : 'Bienvenido de nuevo' }}</template>
     <template #aviso>
+      <p v-if="bajaCompletada && !usuarioActual" role="status">Cuenta desactivada. Tus datos personales fueron anonimizados y los registros asociados se conservaron.</p>
       <p v-if="avisoSesion && mostrarAviso && !enviando && !errorServidor" role="status">{{ avisoSesion }}</p>
     </template>
     <template #sesion>

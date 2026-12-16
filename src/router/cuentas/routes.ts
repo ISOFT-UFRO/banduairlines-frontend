@@ -1,3 +1,4 @@
+import router from '../index'
 import InicioSesionPage from '../../views/cuentas/InicioSesionPage.vue'
 import { rutaPerfilPasajero } from './perfilRoutes'
 import RegistroPasajeroPage from '../../views/cuentas/RegistroPasajeroPage.vue'
@@ -11,6 +12,18 @@ import { protegerVista } from '../../utils/cuentas/protegerVista'
 import { defineComponent, h } from 'vue'
 import type { Component } from 'vue'
 import CuentasLayout from '../../components/cuentas/CuentasLayout.vue'
+
+// Check-in y Tracking solicitan acceso incluso cuando Cuentas no está montado.
+if (typeof window !== 'undefined') {
+  const solicitarAcceso = async () => {
+    const actual = router.currentRoute.value
+    if (actual.path !== '/cuentas/inicio-sesion') {
+      await router.push({ name: 'cuentas-inicio-sesion', query: { redirect: actual.fullPath } })
+    }
+  }
+  window.addEventListener('banduairlines:iniciar-sesion', solicitarAcceso)
+  import.meta.hot?.dispose(() => window.removeEventListener('banduairlines:iniciar-sesion', solicitarAcceso))
+}
 
 function conBarra(vista: Component): Component {
   return defineComponent({
