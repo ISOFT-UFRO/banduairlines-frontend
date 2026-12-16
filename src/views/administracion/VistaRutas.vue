@@ -6,6 +6,7 @@ import DialogoAdministracion from '../../components/administracion/DialogoAdmini
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
 import { sesionAdministracion, mensajeError, esDependenciaRuta } from '../../services/administracion/api'
 import { listarRutas, codigoRuta, cambiarEstadoRuta, type Ruta } from '../../services/administracion/rutas'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 
@@ -90,6 +91,11 @@ function dismissNotice() {
     void router.replace({ query })
   }
 }
+
+function clearFilters() {
+  search.value = ''
+  if (filter.value === 'inactivas') filter.value = 'activas'
+}
 </script>
 
 <template>
@@ -97,11 +103,12 @@ function dismissNotice() {
     <RouterLink class="admin-button primary" :to="{ name: 'admin-ruta-nueva' }">Crear ruta</RouterLink>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar">
+  <div class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar por código, origen o destino" />
     <select v-model="filter" class="admin-button admin-filter" aria-label="Filtrar por estado">
       <option v-for="(label, value) in filters" :key="value" :value="value">{{ label }}</option>
     </select>
+    <BotonBorrarFiltros :active="!!search || filter === 'inactivas'" @clear="clearFilters" />
   </div>
 
   <AvisoAdministracion v-if="notice" :title="notice" @dismiss="dismissNotice" />

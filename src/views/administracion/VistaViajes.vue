@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
 import DialogoCriteriosVuelo from '../../components/administracion/DialogoCriteriosVuelo.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
@@ -34,6 +35,10 @@ function select(value: CriteriosVuelo) {
   finder.value = false
   void router.replace({ query: consultaCriterios(value) })
 }
+
+function clearFilters() {
+  search.value = kind.value = ''
+}
 </script>
 
 <template>
@@ -48,6 +53,7 @@ function select(value: CriteriosVuelo) {
       <option value="1">Directos</option><option value="2">Con conexión</option>
     </select>
     <button v-if="criteria" class="admin-button" type="button" @click="openFinder">{{ criteria.date }}</button>
+    <BotonBorrarFiltros :active="!!(search || kind)" @clear="clearFilters" />
   </div>
 
   <TablaAdministracion label="Viajes y conexiones" :headers="['Vuelos', 'Origen', 'Destino', 'Tramos', 'Conexión', 'Acciones']"

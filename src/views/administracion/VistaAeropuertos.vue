@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import DialogoEliminar from '../../components/administracion/DialogoEliminar.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
-import { listarAeropuertos } from '../../services/administracion/rutas'
+import { eliminarAeropuerto } from '../../services/administracion/aeropuertos'
+import { listarAeropuertos, type Aeropuerto } from '../../services/administracion/rutas'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
@@ -14,6 +17,8 @@ const router = useRouter()
 const createdCode = computed(() => typeof route.query.registrado === 'string' ? route.query.registrado : '')
 const search = ref('')
 const country = ref('')
+const target = shallowRef<Aeropuerto>()
+const removedCode = ref('')
 const { data: airports, loading, error, refresh } = usarDatosAdministracion(listarAeropuertos)
 
 const countries = computed(() => [...new Set(
@@ -27,6 +32,16 @@ const rows = computed(() => {
     && [item.codigoIata, item.nombre, item.ciudad].some(value => value.toLocaleLowerCase('es-CL').includes(term)),
   )
 })
+
+function removed() {
+  removedCode.value = target.value?.codigoIata ?? ''
+  target.value = undefined
+  refresh()
+}
+
+function clearFilters() {
+  search.value = country.value = ''
+}
 </script>
 
 <template>
@@ -40,9 +55,11 @@ const rows = computed(() => {
       <option value="">País</option>
       <option v-for="item in countries" :key="item">{{ item }}</option>
     </select>
+    <BotonBorrarFiltros :active="!!(search || country)" @clear="clearFilters" />
   </div>
 
   <AvisoAdministracion v-if="createdCode" title="Aeropuerto guardado" :message="createdCode" @dismiss="router.replace({ query: {} })" />
+  <AvisoAdministracion v-if="removedCode" title="Aeropuerto eliminado" :message="removedCode" @dismiss="removedCode = ''" />
   <TablaAdministracion label="Aeropuertos" :headers="['IATA', 'Nombre', 'Ciudad', 'País', 'Acciones']"
     table-class="admin-airport-table" :empty="!rows.length" :loading="loading" :error="error"
     empty-message="No hay aeropuertos que coincidan con la búsqueda."
@@ -54,10 +71,16 @@ const rows = computed(() => {
       <td>{{ airport.codigoIata }}</td><td>{{ airport.nombre }}</td><td>{{ airport.ciudad }}</td><td>{{ airport.pais ?? '—' }}</td>
       <td>
         <div class="admin-row-actions admin-toolbar-wrap">
-          <button type="button" class="admin-button compact" disabled title="La API aún no permite editar aeropuertos">Editar</button>
-          <button type="button" class="admin-button danger compact" disabled title="La API aún no permite eliminar aeropuertos">Eliminar</button>
+          <RouterLink class="admin-button compact" :to="{ name: 'admin-aeropuerto-detalle', params: { id: airport.id } }">Ver</RouterLink>
+          <RouterLink class="admin-button compact" :to="{ name: 'admin-aeropuerto-editar', params: { id: airport.id } }">Editar</RouterLink>
+          <button type="button" class="admin-button danger compact" @click="target = airport">Eliminar</button>
         </div>
       </td>
     </tr>
   </TablaAdministracion>
+
+  <DialogoEliminar :open="!!target" title="Eliminar aeropuerto" :remove="() => eliminarAeropuerto(target!.id)"
+    @dismiss="target = undefined" @removed="removed">
+    <p>Se eliminará {{ target?.nombre }} ({{ target?.codigoIata }}). Esta acción no se puede deshacer.</p>
+  </DialogoEliminar>
 </template>
