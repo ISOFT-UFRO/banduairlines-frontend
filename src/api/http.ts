@@ -5,7 +5,10 @@ import type { FuenteTracking } from './fuente'
 
 const PREFIJO = '/api/v1'
 // En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
-const BASE = `${import.meta.env.DEV ? '' : String(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}${PREFIJO}`
+const URL_PRODUCCION = String(import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
+const BASE = `${import.meta.env.DEV ? '' : URL_PRODUCCION}${PREFIJO}`
 const TIEMPO_MAXIMO_MS = 15000
 
 const MENSAJE_POR_STATUS: Record<number, string> = {

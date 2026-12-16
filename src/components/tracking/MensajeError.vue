@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
+import { routeLocationKey, routerKey } from 'vue-router'
 import { obtenerToken, solicitarInicioSesion } from '../../composables/tracking/sesion'
 import type { ApiError } from '../../types/tracking/tracking'
 
 const props = defineProps<{ error: ApiError | null; textoSinSesion?: string }>()
+const router = inject(routerKey, null)
+const route = inject(routeLocationKey, null)
+
+function irAIniciarSesion() {
+  solicitarInicioSesion()
+  if (router) {
+    const redirect = route?.fullPath
+    void router.push(redirect ? { path: '/cuentas/inicio-sesion', query: { redirect } } : '/cuentas/inicio-sesion')
+  }
+}
 
 const texto = computed(() => {
   const e = props.error
@@ -37,7 +48,7 @@ const texto = computed(() => {
     <ul v-if="error.details.length" class="mensaje-error__detalles">
       <li v-for="(d, i) in error.details" :key="`${d.campo}-${i}`">{{ d.mensaje }}</li>
     </ul>
-    <button v-if="error.status === 401" type="button" class="mensaje-error__accion" @click="solicitarInicioSesion">
+    <button v-if="error.status === 401" type="button" class="mensaje-error__accion" @click="irAIniciarSesion">
       Iniciar sesión
     </button>
   </div>

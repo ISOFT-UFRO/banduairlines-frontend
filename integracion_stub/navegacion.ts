@@ -1,8 +1,9 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { routes, type RutaTracking } from '../src/modules/tracking/routes'
+import type { RouteRecordRaw } from 'vue-router'
+import { routes } from '../src/router/tracking/routes'
 
 export interface RutaResuelta {
-  ruta: RutaTracking
+  ruta: RouteRecordRaw
   props: Record<string, unknown>
 }
 
@@ -26,7 +27,12 @@ export function resolver(path: string): RutaResuelta | null {
     } catch {
       return null
     }
-    const props = typeof ruta.props === 'function' ? ruta.props({ params }) : ruta.props ? params : {}
+    const props =
+      typeof ruta.props === 'function'
+        ? (ruta.props({ params } as never) as Record<string, unknown>)
+        : ruta.props
+          ? params
+          : {}
     return { ruta, props }
   }
   return null

@@ -1,14 +1,17 @@
 import { ESTADOS } from '../utils/tracking/estados'
 import { requiereMotivo } from '../utils/tracking/transiciones'
-import { fechaChile, hoyChile, minutosEntre } from '../utils/tracking/tiempo'
+import { fechaChile, horariosEstimados, hoyChile, minutosEntre, sumarMinutos } from '../utils/tracking/tiempo'
 import { rolActual } from '../composables/tracking/sesion'
-import type { ActualizarEstado, DetalleError, ResumenVuelo, Rol, SeguimientoVuelo } from '../types/tracking/tracking'
-import { AEROPUERTOS, crearDatosPrueba, type DatosPrueba, type SeguimientoPrueba } from './datosPrueba'
+import type { ActualizarEstado, DetalleError, EstadoVuelo, ResumenVuelo, Rol, SeguimientoVuelo } from '../types/tracking/tracking'
+import { AEROPUERTOS, crearDatosPrueba, type DatosPrueba, type SeguimientoPrueba } from '../data/tracking/vuelosMock'
 import { crearError } from './errores'
 import type { FuenteTracking } from './fuente'
 
-// Imita al backend (develop@fa04b6f): mismos códigos de error y mismas reglas. Los estados no avanzan solos.
+// Imita al backend: mismos códigos de error, mismas reglas y evolución automática horaria (RF-05).
 const LATENCIA_MS = 300
+const MAX_PASOS_AUTOMATICOS = 6
+const UMBRAL_EMBARQUE_MIN = 45
+const UMBRAL_EN_VUELO_MIN = 15
 const ESTADOS_VALIDOS = new Set<string>(ESTADOS)
 const MAL_FORMADA = 'La petición está mal formada o contiene un tipo de dato incorrecto'
 const DESTINOS: Record<string, readonly string[]> = {
@@ -22,6 +25,45 @@ const DESTINOS: Record<string, readonly string[]> = {
 // Perezoso: sin efectos al importar, para que el build con fuente http descarte el mock.
 let datosCreados: DatosPrueba | null = null
 const datos = () => (datosCreados ??= crearDatosPrueba())
+
+function siguienteEstadoHorario(seg: SeguimientoPrueba, ahoraStr: string): EstadoVuelo | null {
+  const { salidaEstimada, llegadaEstimada } = horariosEstimados(seg)
+  switch (seg.estadoActual) {
+    case 'PROGRAMADO':
+    case 'RETRASADO':
+      return ahoraStr >= sumarMinutos(salidaEstimada, -UMBRAL_EMBARQUE_MIN) ? 'EMBARCANDO' : null
+    case 'EMBARCANDO':
+      return ahoraStr >= salidaEstimada ? 'DESPEGADO' : null
+    case 'DESPEGADO':
+      return ahoraStr >= sumarMinutos(salidaEstimada, UMBRAL_EN_VUELO_MIN) ? 'EN_VUELO' : null
+    case 'EN_VUELO':
+      return ahoraStr >= llegadaEstimada ? 'ATERRIZADO' : null
+    default:
+      return null
+  }
+}
+
+/** Aplica la evolución horaria automática del sistema (RF-05) igual que EvolucionHoraria del backend. */
+function evolucionarPorHorario(ahora: Date = new Date()): void {
+  const estadoDatos = datos()
+  const ahoraStr = fechaChile(ahora)
+  for (const seg of estadoDatos.seguimientos) {
+    for (let paso = 0; paso < MAX_PASOS_AUTOMATICOS; paso++) {
+      const siguiente = siguienteEstadoHorario(seg, ahoraStr)
+      if (!siguiente) break
+      const anterior = seg.estadoActual
+      seg.historial.unshift({
+        idEvento: estadoDatos.siguienteIdEvento++,
+        estadoAnterior: anterior,
+        estadoNuevo: siguiente,
+        fechaCambio: ahoraStr,
+        origen: 'SISTEMA',
+        motivo: null,
+      })
+      seg.estadoActual = siguiente
+    }
+  }
+}
 
 function exigirId(vueloId: number, ruta: string): void {
   if (!Number.isSafeInteger(vueloId)) throw crearError(400, 'PETICION_MALFORMADA', MAL_FORMADA, ruta)
@@ -84,6 +126,7 @@ export const fuenteMock: FuenteTracking = {
     const ruta = `/api/v1/tracking/vuelos/${vueloId}`
     return responder(ruta, ['PASAJERO', 'ADMINISTRADOR'], () => {
       exigirId(vueloId, ruta)
+      evolucionarPorHorario()
       return aDetalle(buscar(vueloId, ruta, `No existe seguimiento inicializado para el vuelo con ID: ${vueloId}`))
     })
   },
@@ -91,6 +134,7 @@ export const fuenteMock: FuenteTracking = {
   obtenerPorCodigo(codigo) {
     const ruta = `/api/v1/tracking/vuelos/codigo/${encodeURIComponent(codigo)}`
     return responder(ruta, ['PASAJERO', 'ADMINISTRADOR'], () => {
+      evolucionarPorHorario()
       const seg = datos().seguimientos.find((s) => s.codigoVuelo === codigo)
       if (!seg) {
         throw crearError(404, 'VUELO_NO_ENCONTRADO', `No existe seguimiento inicializado para el vuelo con código: ${codigo}`, ruta)
@@ -100,9 +144,10 @@ export const fuenteMock: FuenteTracking = {
   },
 
   misVuelos() {
-    return responder('/api/v1/tracking/mis-vuelos', ['PASAJERO'], () =>
-      datos().seguimientos.filter((s) => datos().misVuelos.includes(s.vueloId)).sort(porSalida).map(aResumen),
-    )
+    return responder('/api/v1/tracking/mis-vuelos', ['PASAJERO'], () => {
+      evolucionarPorHorario()
+      return datos().seguimientos.filter((s) => datos().misVuelos.includes(s.vueloId)).sort(porSalida).map(aResumen)
+    })
   },
 
   tablero(filtro = {}) {
@@ -112,6 +157,7 @@ export const fuenteMock: FuenteTracking = {
         throw crearError(400, 'PETICION_MALFORMADA', MAL_FORMADA, ruta)
       }
       if (filtro.fecha && !esFechaValida(filtro.fecha)) throw crearError(400, 'PETICION_MALFORMADA', MAL_FORMADA, ruta)
+      evolucionarPorHorario()
       const fecha = filtro.fecha ?? hoyChile()
       return datos().seguimientos
         .filter((s) => s.salidaProgramada.startsWith(fecha) && (!filtro.estado || s.estadoActual === filtro.estado))

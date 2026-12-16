@@ -2,9 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { asegurarAeropuertos, fuente } from '../../api/fuente'
 import BuscadorVuelo from '../../components/tracking/BuscadorVuelo.vue'
+import CabeceraTracking from '../../components/tracking/CabeceraTracking.vue'
 import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
 import ListaVuelos from '../../components/tracking/ListaVuelos.vue'
 import MensajeError from '../../components/tracking/MensajeError.vue'
+import PieTracking from '../../components/tracking/PieTracking.vue'
 import { usarSesion } from '../../composables/tracking/sesion'
 import type { ApiError, ResumenVuelo, SeguimientoVuelo } from '../../types/tracking/tracking'
 
@@ -63,35 +65,54 @@ void Promise.all([
 </script>
 
 <template>
-  <p v-if="!listo" class="seguimiento__vacio">Cargando…</p>
-  <div v-else class="seguimiento">
-    <header class="seguimiento__cabecera">
-      <h1>Seguimiento de vuelos</h1>
-      <BuscadorVuelo @encontrado="alEncontrar" @error="errorBusqueda = $event" />
-      <MensajeError :error="errorBusqueda" />
-      <p v-if="sinAeropuertos" class="seguimiento__aviso">
-        No se pudieron cargar los aeropuertos: las horas se muestran en hora de Chile.
-      </p>
-    </header>
+  <div class="seguimiento-vista">
+    <CabeceraTracking />
+    <main class="seguimiento-vista__contenido">
+      <p v-if="!listo" class="seguimiento__vacio">Cargando…</p>
+      <div v-else class="seguimiento">
+        <header class="seguimiento__cabecera">
+          <h1>Seguimiento de vuelos</h1>
+          <BuscadorVuelo @encontrado="alEncontrar" @error="errorBusqueda = $event" />
+          <MensajeError :error="errorBusqueda" />
+          <p v-if="sinAeropuertos" class="seguimiento__aviso">
+            No se pudieron cargar los aeropuertos: las horas se muestran en hora de Chile.
+          </p>
+        </header>
 
-    <div class="seguimiento__cuerpo" :class="{ 'seguimiento__cuerpo--con-lista': rol }">
-      <aside v-if="rol" class="seguimiento__lista">
-        <h2>{{ rol === 'PASAJERO' ? 'Mis vuelos' : 'Vuelos de hoy' }}</h2>
-        <MensajeError :error="errorLista" />
-        <ListaVuelos v-if="!errorLista" :vuelos="vuelos" :seleccionado="seleccionado" @seleccionar="alSeleccionar" />
-      </aside>
+        <div class="seguimiento__cuerpo" :class="{ 'seguimiento__cuerpo--con-lista': rol }">
+          <aside v-if="rol" class="seguimiento__lista">
+            <h2>{{ rol === 'PASAJERO' ? 'Mis vuelos' : 'Vuelos de hoy' }}</h2>
+            <MensajeError :error="errorLista" />
+            <ListaVuelos v-if="!errorLista" :vuelos="vuelos" :seleccionado="seleccionado" @seleccionar="alSeleccionar" />
+          </aside>
 
-      <section class="seguimiento__detalle" aria-label="Detalle del vuelo">
-        <InspectorVuelo v-if="seleccionado !== null" :vuelo-id="seleccionado" :seguimiento="encontrado" />
-        <p v-else class="seguimiento__vacio">
-          Escribe el código de tu vuelo para ver su estado{{ rol ? ' o elige uno de la lista' : '' }}.
-        </p>
-      </section>
-    </div>
+          <section class="seguimiento__detalle" aria-label="Detalle del vuelo">
+            <InspectorVuelo v-if="seleccionado !== null" :vuelo-id="seleccionado" :seguimiento="encontrado" />
+            <p v-else class="seguimiento__vacio">
+              Escribe el código de tu vuelo para ver su estado{{ rol ? ' o elige uno de la lista' : '' }}.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <PieTracking />
   </div>
 </template>
 
 <style scoped>
+.seguimiento-vista {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #102e50;
+}
+.seguimiento-vista__contenido {
+  flex: 1;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.75rem 0 2rem;
+}
 .seguimiento {
   display: grid;
   gap: 1.5rem;

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
-import { MODO_FUENTE } from '../src/modules/tracking/api/fuente'
+import { MODO_FUENTE } from '../src/api/fuente'
 import {
   CLAVE_SESION,
   EVENTO_INICIAR_SESION,
   notificarCambioSesion,
   sesionActual,
   type Sesion,
-} from '../src/modules/tracking/sesion'
-import type { Rol } from '../src/modules/tracking/tipos'
+} from '../src/composables/tracking/sesion'
+import type { Rol } from '../src/types/tracking/tracking'
 import Catalogo from './Catalogo.vue'
 import { resolver, usarRutaActual } from './navegacion'
 
@@ -34,12 +34,12 @@ const resuelta = computed(() => resolver(path.value))
 const vistas = new Map<unknown, Component>()
 const vistaActual = computed(() => {
   const cargar = resuelta.value?.ruta.component
-  if (!cargar) return null
-  if (!vistas.has(cargar)) vistas.set(cargar, defineAsyncComponent(cargar))
+  if (typeof cargar !== 'function') return null
+  if (!vistas.has(cargar)) vistas.set(cargar, defineAsyncComponent(cargar as () => Promise<{ default: Component }>))
   return vistas.get(cargar)
 })
 const accesoDenegado = computed(() => {
-  const rol = resuelta.value?.ruta.meta.rol
+  const rol = resuelta.value?.ruta.meta?.rol as Rol | undefined
   return rol !== undefined && sesion.value?.rol !== rol
 })
 
@@ -141,7 +141,7 @@ onBeforeUnmount(() => window.removeEventListener(EVENTO_INICIAR_SESION, abrirPan
     <Catalogo v-if="path === '/catalogo'" />
     <p v-else-if="!resuelta">No hay una vista para <code>{{ path }}</code>.</p>
     <p v-else-if="accesoDenegado" class="stub-aviso">
-      Esta ruta requiere el rol {{ resuelta.ruta.meta.rol }}. El router de Integración la bloquearía; el stub la
+      Esta ruta requiere el rol {{ resuelta.ruta.meta?.rol }}. El router de Integración la bloquearía; el stub la
       muestra igual para probar la vista.
     </p>
     <component :is="vistaActual" v-if="vistaActual" :key="path" v-bind="resuelta?.props" />
