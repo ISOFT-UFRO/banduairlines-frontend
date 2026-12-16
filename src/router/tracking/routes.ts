@@ -1,14 +1,5 @@
-import type { Component } from 'vue'
+import type { RouteRecordRaw } from 'vue-router'
 import type { Rol } from '../../types/tracking/tracking'
-
-// Compatible con RouteRecordRaw de vue-router, sin importarlo (todavía no está instalado).
-export interface RutaTracking {
-  path: string
-  name: string
-  component: () => Promise<{ default: Component }>
-  props?: boolean | ((ruta: { params: Record<string, string | string[]> }) => Record<string, unknown>)
-  meta: { titulo: string; rol?: Rol }
-}
 
 const VistaSeguimiento = () => import('../../views/tracking/VistaSeguimiento.vue')
 const VistaOperaciones = () => import('../../views/tracking/VistaOperaciones.vue')
@@ -17,7 +8,9 @@ function aVueloId(valor: string | string[] | undefined): number | undefined {
   return typeof valor === 'string' && /^\d{1,15}$/.test(valor) ? Number(valor) : undefined
 }
 
-export const routes: RutaTracking[] = [
+const ROL_ADMIN: Rol = 'ADMINISTRADOR'
+
+export const routes: RouteRecordRaw[] = [
   {
     path: '/tracking',
     name: 'tracking-seguimiento',
@@ -35,7 +28,7 @@ export const routes: RutaTracking[] = [
     path: '/admin/tracking',
     name: 'tracking-operaciones',
     component: VistaOperaciones,
-    meta: { titulo: 'Actualización operacional', rol: 'ADMINISTRADOR' },
+    meta: { titulo: 'Actualización operacional', rol: ROL_ADMIN },
   },
 ]
 

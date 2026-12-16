@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { crearError } from '../src/modules/tracking/api/errores'
+import { crearError } from '../src/api/errores'
 import EstadoBadge from '../src/components/tracking/EstadoBadge.vue'
 import MensajeError from '../src/components/tracking/MensajeError.vue'
 import ModalBase from '../src/components/tracking/ModalBase.vue'
-import { ESTADOS } from '../src/modules/tracking/dominio/estados'
+import { ESTADOS } from '../src/utils/tracking/estados'
 
 const ERRORES = [
   crearError(0, 'SIN_CONEXION', '', '/'),

@@ -19,7 +19,7 @@ export interface FuenteTracking {
   aeropuertos(): Promise<Aeropuerto[]>
 }
 
-export const MODO_FUENTE: 'mock' | 'http' = import.meta.env.VITE_TRACKING_FUENTE === 'mock' ? 'mock' : 'http'
+export const MODO_FUENTE: 'mock' | 'http' = import.meta.env.VITE_TRACKING_FUENTE === 'http' ? 'http' : 'mock'
 
 export const fuente: FuenteTracking = MODO_FUENTE === 'mock' ? fuenteMock : fuenteHttp
 

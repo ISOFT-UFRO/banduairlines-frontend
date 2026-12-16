@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, routerKey } from 'vue-router'
 import { crearError } from '../../api/errores'
-import { asegurarAeropuertos, fuente } from '../../api/fuente'
+import { asegurarAeropuertos, fuente, MODO_FUENTE } from '../../api/fuente'
+import CabeceraTracking from '../../components/tracking/CabeceraTracking.vue'
 import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
 import MensajeError from '../../components/tracking/MensajeError.vue'
 import ModalBase from '../../components/tracking/ModalBase.vue'
 import ModalCambioEstado from '../../components/tracking/ModalCambioEstado.vue'
+import PieTracking from '../../components/tracking/PieTracking.vue'
 import ResumenOperaciones from '../../components/tracking/ResumenOperaciones.vue'
 import TablaOperaciones from '../../components/tracking/TablaOperaciones.vue'
 import { hoyChile } from '../../utils/tracking/tiempo'
@@ -13,6 +16,7 @@ import { usarSesion } from '../../composables/tracking/sesion'
 import type { ApiError, EstadoVuelo, ResumenVuelo } from '../../types/tracking/tracking'
 
 const SIN_SESION = 'Inicia sesión con una cuenta de administrador para ver las operaciones del día.'
+const tieneRouter = inject(routerKey, null) !== null
 const sesion = usarSesion()
 const errorAcceso = computed(() => {
   const rol = sesion.value?.rol
@@ -73,10 +77,23 @@ function alActualizar() {
 watch(fecha, () => void cargar())
 watch(estado, () => void cargar(false))
 
+let intervaloMock: number | undefined
+
+function detenerRefrescoMock() {
+  if (intervaloMock !== undefined) {
+    window.clearInterval(intervaloMock)
+    intervaloMock = undefined
+  }
+}
+
 watch(
   () => errorAcceso.value === null,
   (esAdmin) => {
+    detenerRefrescoMock()
     if (!esAdmin) return
+    if (MODO_FUENTE === 'mock') {
+      intervaloMock = window.setInterval(() => void cargar(), 15_000)
+    }
     if (listo.value) return void cargar()
     void Promise.all([asegurarAeropuertos().catch(() => (sinAeropuertos.value = true)), cargar()]).then(
       () => (listo.value = true),
@@ -84,35 +101,71 @@ watch(
   },
   { immediate: true },
 )
+
+onUnmounted(detenerRefrescoMock)
 </script>
 
 <template>
-  <MensajeError v-if="errorAcceso" :error="errorAcceso" :texto-sin-sesion="SIN_SESION" />
-  <p v-else-if="!listo" class="operaciones__aviso">Cargando…</p>
-  <div v-else class="operaciones">
-    <h1>Actualización operacional</h1>
-    <MensajeError :error="error" :texto-sin-sesion="SIN_SESION" />
-    <p v-if="sinAeropuertos" class="operaciones__aviso">
-      No se pudieron cargar los aeropuertos: las horas se muestran en hora de Chile.
-    </p>
-    <ResumenOperaciones :vuelos="vuelosDia" @filtrar="estado = $event" />
-    <TablaOperaciones
-      v-model:fecha="fecha"
-      v-model:estado="estado"
-      :vuelos="vuelosTabla"
-      :cargando="cargando"
-      @refrescar="cargar()"
-      @actualizar="vueloCambio = $event"
-      @ver-historial="vueloHistorial = $event"
-    />
-    <ModalCambioEstado :vuelo-id="vueloCambio" @cerrar="vueloCambio = null" @actualizado="alActualizar" />
-    <ModalBase :abierto="vueloHistorial !== null" :titulo="`Vuelo ${codigoHistorial}`" @cerrar="vueloHistorial = null">
-      <InspectorVuelo :vuelo-id="vueloHistorial" />
-    </ModalBase>
+  <div class="operaciones-vista">
+    <CabeceraTracking />
+    <main class="operaciones-vista__contenido">
+      <section v-if="errorAcceso" class="operaciones__acceso" aria-label="Acceso restringido">
+        <MensajeError :error="errorAcceso" :texto-sin-sesion="SIN_SESION" />
+        <div v-if="tieneRouter" class="operaciones__acciones-acceso">
+          <RouterLink to="/" class="operaciones__enlace-secundario">Volver al inicio</RouterLink>
+          <RouterLink v-if="errorAcceso.status === 403" to="/tracking" class="operaciones__enlace-secundario">
+            Ir a Seguimiento
+          </RouterLink>
+          <RouterLink
+            v-if="errorAcceso.status === 403"
+            :to="{ path: '/cuentas/inicio-sesion', query: { redirect: '/admin/tracking' } }"
+            class="operaciones__enlace-primario"
+          >
+            Cambiar a cuenta administrador
+          </RouterLink>
+        </div>
+      </section>
+      <p v-else-if="!listo" class="operaciones__aviso">Cargando…</p>
+      <div v-else class="operaciones">
+        <h1>Actualización operacional</h1>
+        <MensajeError :error="error" :texto-sin-sesion="SIN_SESION" />
+        <p v-if="sinAeropuertos" class="operaciones__aviso">
+          No se pudieron cargar los aeropuertos: las horas se muestran en hora de Chile.
+        </p>
+        <ResumenOperaciones :vuelos="vuelosDia" @filtrar="estado = $event" />
+        <TablaOperaciones
+          v-model:fecha="fecha"
+          v-model:estado="estado"
+          :vuelos="vuelosTabla"
+          :cargando="cargando"
+          @refrescar="cargar()"
+          @actualizar="vueloCambio = $event"
+          @ver-historial="vueloHistorial = $event"
+        />
+        <ModalCambioEstado :vuelo-id="vueloCambio" @cerrar="vueloCambio = null" @actualizado="alActualizar" />
+        <ModalBase :abierto="vueloHistorial !== null" :titulo="`Vuelo ${codigoHistorial}`" @cerrar="vueloHistorial = null">
+          <InspectorVuelo :vuelo-id="vueloHistorial" />
+        </ModalBase>
+      </div>
+    </main>
+    <PieTracking />
   </div>
 </template>
 
 <style scoped>
+.operaciones-vista {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #102e50;
+}
+.operaciones-vista__contenido {
+  flex: 1;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.75rem 0 2rem;
+}
 .operaciones {
   display: grid;
   gap: 1.5rem;
@@ -123,5 +176,40 @@ watch(
 .operaciones__aviso {
   margin: 0;
   color: #64748b;
+}
+.operaciones__acceso {
+  display: grid;
+  gap: 1rem;
+  max-width: 680px;
+}
+.operaciones__acciones-acceso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.operaciones__enlace-primario,
+.operaciones__enlace-secundario {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.operaciones__enlace-primario {
+  background: #005ce6;
+  color: #ffffff;
+}
+.operaciones__enlace-primario:hover {
+  background: #004ec4;
+}
+.operaciones__enlace-secundario {
+  background: #ffffff;
+  color: #0b2c5f;
+  border: 1px solid #cbd5e1;
+}
+.operaciones__enlace-secundario:hover {
+  background: #e2e8f0;
 }
 </style>
