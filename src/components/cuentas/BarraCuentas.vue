@@ -73,7 +73,7 @@ img { display: block; }
 .marca img { width: clamp(144px, 13.25vw, 229px); aspect-ratio: 229/65; object-fit: cover; }
 nav, .viajes { display: flex; align-items: center; }
 .sitio { width: min(41vw, 710px); justify-content: space-between; }
-.sitio a:first-child { color: var(--azul); font-weight: 700; }
+.sitio a.router-link-exact-active { color: var(--azul); font-weight: 700; }
 a { text-decoration: none; color: inherit; }
 button { color: inherit; border: 0; padding: 0; background: transparent; text-align: left; }
 .sitio a:hover, .sitio button:hover, .opciones a:hover { color: var(--azul); text-decoration: underline; }
