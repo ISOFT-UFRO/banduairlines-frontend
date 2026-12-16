@@ -1,48 +1,71 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import ConsultaAeronave from '../../components/administracion/ConsultaAeronave.vue'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
+import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
+import DialogoEliminar from '../../components/administracion/DialogoEliminar.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
-import { sesionAdministracion } from '../../services/administracion/api'
-import { aeronavesConocidas, recuperarAeronavesRecientes } from '../../services/administracion/aeronaves'
-import { validarId } from '../../services/administracion/tarifas'
+import { mensajeError } from '../../services/administracion/api'
+import { cambiarEstadoAeronave, eliminarAeronave, estadosAeronave, listarAeronaves, type Aeronave } from '../../services/administracion/aeronaves'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const router = useRouter()
 const search = ref('')
 const model = ref('')
-const showLookup = ref(false)
-const { loading, error, refresh } = usarDatosAdministracion(recuperarAeronavesRecientes)
-const notice = computed(() => route.query.guardada === '1')
-const createdId = computed(() => validarId(route.query.registro))
-const models = computed(() => [...new Set(aeronavesConocidas.value.map(item => item.modelo))].sort())
+const state = ref('')
+const { data: aircraft, loading, error, refresh } = usarDatosAdministracion(listarAeronaves)
+const notice = ref(route.query.guardada === '1' ? 'Aeronave guardada' : '')
+const deactivating = shallowRef<Aeronave>()
+const removing = shallowRef<Aeronave>()
+const saving = ref(false)
+const stateError = ref('')
+const models = computed(() => [...new Set((aircraft.value ?? []).map(item => item.modelo))].sort())
 const rows = computed(() => {
   const term = search.value.trim().toLocaleLowerCase('es-CL')
-  return aeronavesConocidas.value.filter(item =>
+  return (aircraft.value ?? []).filter(item =>
     (!model.value || item.modelo === model.value)
+    && (!state.value || item.estado === state.value)
     && (item.modelo + ' ' + item.matricula).toLocaleLowerCase('es-CL').includes(term),
   )
 })
 
-function selectAircraft() {
-  showLookup.value = false
-  search.value = ''
-  model.value = ''
-}
-
-function openLookup() {
-  if (!sesionAdministracion.value) {
-    emit('request-login')
-    return
+async function changeState(item: Aeronave) {
+  if (saving.value) return
+  const activate = item.estado !== 'ACTIVA'
+  saving.value = true
+  stateError.value = ''
+  notice.value = ''
+  try {
+    await cambiarEstadoAeronave(item.id, activate)
+    notice.value = activate ? 'Aeronave activada' : 'Aeronave desactivada'
+    refresh()
+  } catch (cause) {
+    stateError.value = mensajeError(cause)
+  } finally {
+    saving.value = false
+    deactivating.value = undefined
   }
-  showLookup.value = true
 }
 
+function removed() {
+  removing.value = undefined
+  notice.value = 'Aeronave eliminada'
+  refresh()
+}
+
+function dismissNotice() {
+  notice.value = ''
+  if (route.query.guardada) void router.replace({ query: {} })
+}
+
+function clearFilters() {
+  search.value = model.value = state.value = ''
+}
 </script>
 
 <template>
@@ -56,30 +79,46 @@ function openLookup() {
       <option value="">Todos los modelos</option>
       <option v-for="item in models" :key="item">{{ item }}</option>
     </select>
-    <button type="button" class="admin-button" @click="openLookup">Consultar por ID</button>
+    <select v-model="state" class="admin-button admin-filter" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option>
+      <option v-for="(label, value) in estadosAeronave" :key="value" :value="value">{{ label }}</option>
+    </select>
+    <BotonBorrarFiltros :active="!!(search || model || state)" @clear="clearFilters" />
   </div>
-  <AvisoAdministracion v-if="notice" title="Aeronave guardada"
-    :message="createdId ? 'ID de aeronave: ' + createdId : undefined" @dismiss="router.replace({ query: {} })" />
+  <AvisoAdministracion v-if="notice" :title="notice" @dismiss="dismissNotice" />
+  <p v-if="stateError" class="admin-error" role="alert">{{ stateError }}</p>
 
-  <TablaAdministracion label="Aeronaves" :headers="['Matrícula', 'Modelo', 'Asientos', 'Acciones']"
+  <TablaAdministracion label="Aeronaves" :headers="['Matrícula', 'Modelo', 'Asientos', 'Estado', 'Acciones']"
     table-class="admin-aircraft-table" :empty="!rows.length" :loading="loading" :error="error"
-    :empty-message="aeronavesConocidas.length ? 'No hay resultados para esta búsqueda.' : 'Consulta una aeronave por ID o registra una nueva.'"
+    :empty-message="aircraft?.length ? 'No hay resultados para esta búsqueda.' : 'Todavía no hay aeronaves registradas.'"
     @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
-      <colgroup><col style="width: 15%"><col style="width: 22%"><col style="width: 11.6%"><col></colgroup>
+      <colgroup><col style="width: 15%"><col style="width: 19%"><col style="width: 9%"><col style="width: 15%"><col></colgroup>
     </template>
     <tr v-for="item in rows" :key="item.id">
-      <td>{{ item.matricula }}</td><td>{{ item.modelo }}</td><td>{{ item.totalAsientos }}</td>
+      <td>{{ item.matricula }}</td><td>{{ item.modelo }}</td><td>{{ item.totalAsientos }}</td><td>{{ estadosAeronave[item.estado] }}</td>
       <td>
         <div class="admin-row-actions">
           <RouterLink :to="{ name: 'admin-aeronave-detalle', params: { id: item.id } }" class="admin-button compact">Ver</RouterLink>
-          <button type="button" class="admin-button compact" disabled title="La API no permite editar aeronaves">Editar</button>
-          <button type="button" class="admin-button danger compact" disabled title="La API no permite eliminar aeronaves">Eliminar</button>
+          <RouterLink :to="{ name: 'admin-aeronave-editar', params: { id: item.id } }" class="admin-button compact">Editar</RouterLink>
+          <button v-if="item.estado === 'ACTIVA'" type="button" class="admin-button compact" :disabled="saving" @click="deactivating = item">Desactivar</button>
+          <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(item)">Activar</button>
+          <button type="button" class="admin-button danger compact" :disabled="saving" @click="removing = item">Eliminar</button>
         </div>
       </td>
     </tr>
   </TablaAdministracion>
-  <p class="admin-list-note">El listado reúne las aeronaves consultadas o registradas en esta pestaña.</p>
 
-  <ConsultaAeronave :open="showLookup" @dismiss="showLookup = false" @select="selectAircraft" />
+  <DialogoAdministracion :open="!!deactivating" title="Desactivar aeronave" warning :busy="saving" @dismiss="deactivating = undefined">
+    <p>{{ deactivating?.matricula }} quedará en mantenimiento y no se podrá asignar a nuevos vuelos.</p>
+    <div class="admin-actions">
+      <button type="button" class="admin-button" autofocus :disabled="saving" @click="deactivating = undefined">Cancelar</button>
+      <button type="button" class="admin-button primary" :disabled="saving" @click="deactivating && changeState(deactivating)">{{ saving ? 'Desactivando…' : 'Desactivar' }}</button>
+    </div>
+  </DialogoAdministracion>
+
+  <DialogoEliminar :open="!!removing" title="Eliminar aeronave" :remove="() => eliminarAeronave(removing!.id)"
+    @dismiss="removing = undefined" @removed="removed">
+    <p>Se eliminará {{ removing?.matricula }} junto con sus asientos. Esta acción no se puede deshacer.</p>
+  </DialogoEliminar>
 </template>
