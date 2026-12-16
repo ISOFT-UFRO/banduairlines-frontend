@@ -1,8 +1,12 @@
+<script lang="ts">
+// El retorno sobrevive al marco, que se desmonta al abrir la pantalla de Cuentas.
+let cancelarRetorno: (() => void) | undefined
+</script>
+
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import DialogoAdministracion from './DialogoAdministracion.vue'
-import { abrirCuentaAdministracion } from '../../services/administracion/api'
+import { abrirCuentaAdministracion, sesionAdministracion } from '../../services/administracion/api'
 import logo from '../../assets/administracion/banduairlines.png'
 import account from '../../assets/administracion/cuenta.svg'
 import copyright from '../../assets/administracion/derechos-autor.svg'
@@ -10,29 +14,48 @@ import ufro from '../../assets/administracion/ufro.png'
 import corner from '../../assets/administracion/esquina-pie.svg'
 import '../../styles/administracion.css'
 
-const navigation = [
-  'Inicio', 'Aeronaves', 'Aeropuertos', 'Rutas', 'Viajes', 'Vuelos', 'Tracking', 'Packs y tarifas',
-  'Equipaje', 'Servicios', 'Promociones', 'Configuración', 'Reportes',
-]
-const links: Record<string, string> = {
+const links = {
   Inicio: 'admin-inicio',
   Aeronaves: 'admin-aeronaves',
   Aeropuertos: 'admin-aeropuertos',
   Rutas: 'admin-rutas',
   Viajes: 'admin-viajes',
   Vuelos: 'admin-vuelos',
-  // Pantalla de operaciones del módulo Tracking (src/modules/tracking/routes.ts, ruta /admin/tracking).
-  Tracking: 'tracking-operaciones',
-  'Configuración': 'admin-configuracion',
+  Tracking: 'admin-tracking',
   'Packs y tarifas': 'admin-packs',
   Equipaje: 'admin-equipaje',
   Servicios: 'admin-servicios',
   Promociones: 'admin-promociones',
+  'Configuración': 'admin-configuracion',
+  Reportes: 'reportes',
 }
 
 const route = useRoute()
 const router = useRouter()
-const pending = ref('')
+const eventoIniciarSesion = 'banduairlines:iniciar-sesion'
+const sinAccesoPropio = ['/administracion/configuracion', '/administracion/tracking']
+
+function abrirCuenta() {
+  const origin = route.fullPath
+  abrirCuentaAdministracion(() => {
+    if (!sesionAdministracion.value) volverAlIniciarSesion(origin)
+    void router.push({ name: 'cuentas-inicio-sesion', query: { redirect: origin } })
+  })
+}
+
+function volverAlIniciarSesion(origin: string) {
+  cancelarRetorno?.()
+  const stop = watch(sesionAdministracion, session => {
+    if (!session) return
+    stop()
+    if (router.currentRoute.value.name === 'cuentas-inicio-sesion') void router.push(origin)
+  })
+  cancelarRetorno = stop
+}
+
+onMounted(() => window.addEventListener(eventoIniciarSesion, abrirCuenta))
+onBeforeUnmount(() => window.removeEventListener(eventoIniciarSesion, abrirCuenta))
+
 function selected(name: string) {
   if (name === 'admin-inicio' || !name.startsWith('admin-')) return route.name === name
   const section = name === 'admin-packs' ? 'tarifas' : name.slice('admin-'.length)
@@ -47,13 +70,12 @@ function selected(name: string) {
         <img :src="logo" alt="BanduAirlines">
       </RouterLink>
       <nav class="admin-nav" aria-label="Administración">
-        <template v-for="item in navigation" :key="item">
-          <RouterLink v-if="links[item] && router.hasRoute(links[item])" :to="{ name: links[item] }" :class="{ selected: selected(links[item]) }">{{ item }}</RouterLink>
-          <button v-else-if="!links[item] || item === 'Tracking'" type="button" @click="pending = item">{{ item }}</button>
+        <template v-for="(name, item) in links" :key="item">
+          <RouterLink v-if="router.hasRoute(name)" :to="{ name }" :class="{ selected: selected(name) }">{{ item }}</RouterLink>
         </template>
       </nav>
       <div class="admin-profile">
-        <button type="button" class="admin-profile-trigger" @click="abrirCuentaAdministracion">
+        <button type="button" class="admin-profile-trigger" @click="abrirCuenta">
           <span class="admin-profile-label">Administrador</span><img :src="account" alt="">
         </button>
       </div>
@@ -61,7 +83,7 @@ function selected(name: string) {
 
     <main class="admin-main">
       <RouterView v-slot="{ Component }">
-        <component :is="Component" :key="route.path" v-on="route.path.startsWith('/administracion/configuracion') ? {} : { 'request-login': abrirCuentaAdministracion }" />
+        <component :is="Component" :key="route.path" v-on="sinAccesoPropio.some(path => route.path.startsWith(path)) ? {} : { 'request-login': abrirCuenta }" />
       </RouterView>
     </main>
 
@@ -73,12 +95,6 @@ function selected(name: string) {
       </div>
       <img class="admin-footer-corner" :src="corner" alt="">
     </footer>
-
-    <DialogoAdministracion :open="!!pending" :title="pending" @dismiss="pending = ''">
-      <p v-if="pending === 'Tracking'">Las pantallas de Tracking pertenecen a su propio módulo y se abrirán desde aquí cuando esté conectado al router de la aplicación.</p>
-      <p v-else>Esta sección estará disponible en una próxima entrega de Administración.</p>
-      <div class="admin-actions"><button class="admin-button" autofocus @click="pending = ''">Cerrar</button></div>
-    </DialogoAdministracion>
 
   </div>
 </template>
