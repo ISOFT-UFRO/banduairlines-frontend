@@ -28,6 +28,10 @@ function formatearMoneda(monto: number): string {
   return `$${new Intl.NumberFormat('es-CL').format(monto)}`
 }
 
+function formatearNumero(valor: number): string {
+  return new Intl.NumberFormat('es-CL').format(valor)
+}
+
 async function cargarDetalle() {
   cargando.value = true
   errorCarga.value = null
@@ -137,7 +141,7 @@ onMounted(() => {
                 <article class="metrica-card">
                   <span class="metrica-card__etiqueta">Ventas Concretadas</span>
                   <strong class="metrica-card__valor">
-                    {{ reporte.resumenEjecutivo.ventasConcretadas }} Operaciones Aereas
+                    {{ formatearNumero(reporte.resumenEjecutivo.ventasConcretadas) }} Operaciones Aéreas
                   </strong>
                 </article>
 
@@ -161,15 +165,15 @@ onMounted(() => {
                   <dl class="desglose-lista">
                     <div class="desglose-lista__fila">
                       <dt>Adultos (12+ años)</dt>
-                      <dd>{{ reporte.desgloseDemografico.adultos }}</dd>
+                      <dd>{{ formatearNumero(reporte.desgloseDemografico.adultos) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Niños (2 - 11 años)</dt>
-                      <dd>{{ reporte.desgloseDemografico.ninos }}</dd>
+                      <dd>{{ formatearNumero(reporte.desgloseDemografico.ninos) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Bebés (Menores 2 años)</dt>
-                      <dd>{{ reporte.desgloseDemografico.bebes }}</dd>
+                      <dd>{{ formatearNumero(reporte.desgloseDemografico.bebes) }}</dd>
                     </div>
                   </dl>
                 </article>
@@ -179,15 +183,15 @@ onMounted(() => {
                   <dl class="desglose-lista">
                     <div class="desglose-lista__fila">
                       <dt>Economy</dt>
-                      <dd>{{ reporte.adopcionCabina.economy }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionCabina.economy) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Premium Economy</dt>
-                      <dd>{{ reporte.adopcionCabina.premiumEconomy }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionCabina.premiumEconomy) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Business</dt>
-                      <dd>{{ reporte.adopcionCabina.business }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionCabina.business) }}</dd>
                     </div>
                   </dl>
                 </article>
@@ -197,15 +201,15 @@ onMounted(() => {
                   <dl class="desglose-lista">
                     <div class="desglose-lista__fila">
                       <dt>Light</dt>
-                      <dd>{{ reporte.adopcionTarifa.light }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionTarifa.light) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Basic</dt>
-                      <dd>{{ reporte.adopcionTarifa.basic }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionTarifa.basic) }}</dd>
                     </div>
                     <div class="desglose-lista__fila">
                       <dt>Full</dt>
-                      <dd>{{ reporte.adopcionTarifa.full }}</dd>
+                      <dd>{{ formatearNumero(reporte.adopcionTarifa.full) }}</dd>
                     </div>
                   </dl>
                 </article>
@@ -235,7 +239,7 @@ onMounted(() => {
                     >
                       <td class="tabla-rutas__td">{{ item.ranking }}</td>
                       <td class="tabla-rutas__td">{{ item.ruta }}</td>
-                      <td class="tabla-rutas__td tabla-rutas__td--num">{{ item.cantidad }}</td>
+                      <td class="tabla-rutas__td tabla-rutas__td--num">{{ formatearNumero(item.cantidad) }}</td>
                       <td class="tabla-rutas__td tabla-rutas__td--num">
                         {{ item.participacion.toFixed(1) }}%
                       </td>
