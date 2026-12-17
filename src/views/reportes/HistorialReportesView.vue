@@ -11,6 +11,7 @@ import {
   verificarReporteDisponible,
 } from '../../services/reportes/reportesService'
 import type { ReporteResumen } from '../../types/reportes/reportes'
+import '../../styles/reportes.css'
 
 type TipoMensaje = 'exito' | 'info' | 'error'
 
@@ -161,7 +162,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="pagina-reportes">
+  <div class="pagina-reportes modulo-reportes">
     <HeaderReportes
       activo="Reportes"
       @navegar="manejarNavegacion"
@@ -248,131 +249,3 @@ onMounted(() => {
     <FooterReportes />
   </div>
 </template>
-
-<style scoped>
-/* Anula el ancho fijo de la plantilla inicial de Vite en src/style.css */
-:global(#app) {
-  width: 100%;
-  border-inline: 0;
-}
-
-.pagina-reportes {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 100svh;
-  background: #ffffff;
-  color: #1c1c1c;
-  text-align: left;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-}
-
-.historial-reportes {
-  flex: 1 0 auto;
-  width: 100%;
-  padding: 1.35rem 3.25rem 2.25rem;
-  box-sizing: border-box;
-}
-
-.historial-reportes__contenido {
-  width: 100%;
-  margin: 0 auto;
-}
-
-.historial-reportes__barra-superior {
-  margin-bottom: 1.15rem;
-}
-
-.boton-regresar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-width: 140px;
-  height: 36px;
-  padding: 0 1.35rem;
-  border: 0;
-  border-radius: 6px;
-  background: #005ce6;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-.boton-regresar:hover {
-  background: #00378a;
-}
-
-.boton-regresar:focus-visible {
-  outline: 2px solid #005ce6;
-  outline-offset: 2px;
-}
-
-.alerta-reportes {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-size: 0.875rem;
-}
-
-.alerta-reportes--exito {
-  background: #effaf3;
-  border-color: #b9dfca;
-  color: #1c633b;
-}
-
-.alerta-reportes--info {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #00378a;
-}
-
-.alerta-reportes--error {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
-}
-
-.alerta-reportes__acciones {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.alerta-reportes__cerrar {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0.15rem 0.35rem;
-}
-
-.alerta-reportes__reintentar {
-  border: 1px solid #dc2626;
-  background: #ffffff;
-  color: #991b1b;
-  border-radius: 6px;
-  padding: 0.3rem 0.75rem;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-@media (max-width: 640px) {
-  .historial-reportes {
-    padding: 1.15rem 1rem 2rem;
-  }
-}
-</style>

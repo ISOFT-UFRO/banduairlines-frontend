@@ -4,8 +4,13 @@ import type {
   FiltroReportesParams
 } from '../../types/reportes/reportes.types.ts';
 
-const BASE =
-  'https://dev.isoft.lazycat.app/api/v1/admin/reportes/filtros';
+const API_BASE_URL = (
+  import.meta.env.DEV
+    ? ''
+    : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim()
+).replace(/\/+$/, '');
+
+const BASE = `${API_BASE_URL}/api/v1/admin/reportes/filtros`;
 
 export class ReportesApiError extends Error {
   readonly status: number;

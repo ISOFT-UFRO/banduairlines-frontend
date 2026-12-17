@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import PanelReportesView from './PanelReportesView.vue'
 import ReportesView from './ReportesView.vue'
 import HistorialReportesView from './HistorialReportesView.vue'
 import VerReporteView from './VerReporteView.vue'
+import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import type { ReporteResumen } from '../../types/reportes/reportes'
 
-defineProps<{ token?: string }>()
+const props = defineProps<{ token?: string }>()
 
 type Pantalla = 'panel' | 'filtros' | 'historial' | 'detalle'
 const pantalla = ref<Pantalla>('panel')
 const codigo = ref<number | null>(null)
+
+const tokenSesion = computed(() => {
+  if (props.token) return props.token
+  if (usuarioActual.value?.rol !== 'ADMINISTRADOR') return undefined
+  return obtenerSesion()?.credencialAcceso
+})
 
 function navegar(destino: Pantalla) {
   pantalla.value = destino
@@ -32,7 +39,7 @@ function abrirReporte(reporte: ReporteResumen) {
   />
   <ReportesView
     v-else-if="pantalla === 'filtros'"
-    :token="token"
+    :token="tokenSesion"
     @regresar="navegar('panel')"
   />
   <HistorialReportesView

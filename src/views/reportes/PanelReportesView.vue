@@ -2,8 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import FooterReportes from '../../components/reportes/FooterReportes.vue'
 import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
+import '../../styles/reportes.css'
 
-interface MetricaMes {
+interface MetricaDia {
   vuelosOperados: string
   variacionVuelos: string
   reservasConfirmadas: string
@@ -18,110 +19,132 @@ const emit = defineEmits<{ historial: []; filtros: [] }>()
 
 const aviso = ref<string | null>(null)
 
-const NOMBRES_MESES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
+const NOMBRES_DIAS = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
 ]
 
-// Calcula dinámicamente los 2 meses anteriores y el mes actual
-const mesesDisponibles = computed(() => {
-  const hoy = new Date()
-  const resultado: { key: string; nombre: string; anio: number; mesAnterior: string }[] = []
+const NOMBRES_MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+const fechaReferencia = ref<Date>(new Date())
+
+// Calcula dinámicamente los 2 días anteriores y el día de hoy
+const diasDisponibles = computed(() => {
+  const hoy = fechaReferencia.value
+  const resultado: {
+    key: string
+    etiqueta: string
+    fechaCompleta: string
+    diaAnterior: string
+  }[] = []
 
   for (let offset = 2; offset >= 0; offset--) {
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - offset, 1)
-    const fechaAnterior = new Date(hoy.getFullYear(), hoy.getMonth() - offset - 1, 1)
-    const nombre = NOMBRES_MESES[fecha.getMonth()]
-    const mesAnterior = NOMBRES_MESES[fechaAnterior.getMonth()].toLowerCase()
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - offset)
+    const fechaAnterior = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - offset - 1)
+
+    const nombreDia = NOMBRES_DIAS[fecha.getDay()]
+    const numeroDia = fecha.getDate()
+    const nombreMes = NOMBRES_MESES[fecha.getMonth()]
+
+    const nombreAnterior = NOMBRES_DIAS[fechaAnterior.getDay()].toLowerCase()
+    const numeroAnterior = fechaAnterior.getDate()
 
     resultado.push({
-      key: `${fecha.getFullYear()}-${fecha.getMonth()}`,
-      nombre,
-      anio: fecha.getFullYear(),
-      mesAnterior,
+      key: `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(numeroDia).padStart(2, '0')}`,
+      etiqueta: offset === 0 ? 'Hoy' : `${nombreDia} ${numeroDia}`,
+      fechaCompleta: `${nombreDia} ${numeroDia} de ${nombreMes}`,
+      diaAnterior: `${nombreAnterior} ${numeroAnterior}`,
     })
   }
 
   return resultado
 })
 
-const mesSeleccionadoKey = ref<string>('')
+const diaSeleccionadoKey = ref<string>('')
 const horaActualizacion = ref<string>('')
 
 function actualizarMarcaTiempo() {
   const ahora = new Date()
+  fechaReferencia.value = ahora
   const horas = String(ahora.getHours()).padStart(2, '0')
   const minutos = String(ahora.getMinutes()).padStart(2, '0')
   horaActualizacion.value = `Actualizado hoy, ${horas}:${minutos}`
 }
 
 onMounted(() => {
-  // Selecciona el mes actual por defecto (el último del arreglo de 3 meses)
-  const ultimo = mesesDisponibles.value[mesesDisponibles.value.length - 1]
-  if (ultimo) {
-    mesSeleccionadoKey.value = ultimo.key
-  }
   actualizarMarcaTiempo()
+  const ultimo = diasDisponibles.value[diasDisponibles.value.length - 1]
+  if (ultimo) {
+    diaSeleccionadoKey.value = ultimo.key
+  }
 })
 
-const mesActivoInfo = computed(() => {
+const diaActivoInfo = computed(() => {
   return (
-    mesesDisponibles.value.find((m) => m.key === mesSeleccionadoKey.value) ||
-    mesesDisponibles.value[mesesDisponibles.value.length - 1]
+    diasDisponibles.value.find((d) => d.key === diaSeleccionadoKey.value) ||
+    diasDisponibles.value[diasDisponibles.value.length - 1]
   )
 })
 
-// Datos simulados por índice relativo (0: hace 2 meses, 1: mes anterior, 2: mes actual)
-const datosPorIndice: MetricaMes[] = [
+// Datos simulados diarios por índice relativo (0: anteayer, 1: ayer, 2: hoy)
+const datosPorIndice: MetricaDia[] = [
   {
-    vuelosOperados: '1.142',
-    variacionVuelos: '5,1%',
-    reservasConfirmadas: '28.410',
-    variacionReservas: '7,4%',
-    ingresosProcesados: '$2.110 M',
-    variacionIngresos: '6,8%',
-    ocupacionPromedio: '79,4%',
+    vuelosOperados: '6',
+    variacionVuelos: '2,0%',
+    reservasConfirmadas: '142',
+    variacionReservas: '4,4%',
+    ingresosProcesados: '$4.260.000',
+    variacionIngresos: '5,1%',
+    ocupacionPromedio: '69,5%',
     variacionOcupacion: '1,2%',
   },
   {
-    vuelosOperados: '1.184',
-    variacionVuelos: '6,9%',
-    reservasConfirmadas: '28.972',
-    variacionReservas: '9,3%',
-    ingresosProcesados: '$2.250 M',
-    variacionIngresos: '8,5%',
-    ocupacionPromedio: '81,1%',
-    variacionOcupacion: '1,5%',
+    vuelosOperados: '7',
+    variacionVuelos: '16,7%',
+    reservasConfirmadas: '158',
+    variacionReservas: '11,3%',
+    ingresosProcesados: '$4.740.000',
+    variacionIngresos: '11,3%',
+    ocupacionPromedio: '71,8%',
+    variacionOcupacion: '2,3%',
   },
   {
-    vuelosOperados: '1.284',
-    variacionVuelos: '8,4%',
-    reservasConfirmadas: '32.651',
-    variacionReservas: '12,7%',
-    ingresosProcesados: '$2.480 M',
-    variacionIngresos: '10,2%',
-    ocupacionPromedio: '82,6%',
-    variacionOcupacion: '1,8%',
+    vuelosOperados: '8',
+    variacionVuelos: '14,3%',
+    reservasConfirmadas: '176',
+    variacionReservas: '11,4%',
+    ingresosProcesados: '$5.280.000',
+    variacionIngresos: '11,4%',
+    ocupacionPromedio: '74,2%',
+    variacionOcupacion: '2,4%',
   },
 ]
 
-const metricasActuales = computed<MetricaMes>(() => {
-  const idx = mesesDisponibles.value.findIndex((m) => m.key === mesSeleccionadoKey.value)
+const metricasActuales = computed<MetricaDia>(() => {
+  const idx = diasDisponibles.value.findIndex((d) => d.key === diaSeleccionadoKey.value)
   return datosPorIndice[idx >= 0 ? idx : 2]
 })
 
-function seleccionarMes(key: string) {
-  mesSeleccionadoKey.value = key
+function seleccionarDia(key: string) {
+  diaSeleccionadoKey.value = key
   actualizarMarcaTiempo()
 }
 
@@ -146,22 +169,17 @@ function aNumero(texto: string): number {
   return Number(texto.replace(/[^\d,]/g, '').replace(/\./g, '').replace(',', '.'))
 }
 
-const indiceMesActivo = computed(() => {
-  const idx = mesesDisponibles.value.findIndex((m) => m.key === mesSeleccionadoKey.value)
+const indiceDiaActivo = computed(() => {
+  const idx = diasDisponibles.value.findIndex((d) => d.key === diaSeleccionadoKey.value)
   return idx >= 0 ? idx : 2
 })
 
-const diasDelMes = computed(() => {
-  const info = mesActivoInfo.value
-  if (!info) return 30
-  const [anio, mes] = info.key.split('-').map(Number)
-  return new Date(anio, mes + 1, 0).getDate()
-})
+const HORAS_DEL_DIA = 24
 
-// Series normalizadas (0..1) generadas de forma determinista para cada mes
+// Series normalizadas (0..1) generadas de forma determinista para las 24 horas de cada día
 const series = computed(() => {
-  const n = diasDelMes.value
-  const semilla = indiceMesActivo.value * 1.7 + 0.6
+  const n = HORAS_DEL_DIA
+  const semilla = indiceDiaActivo.value * 1.7 + 0.6
   const ingresos: number[] = []
   const reservas: number[] = []
 
@@ -177,7 +195,7 @@ const series = computed(() => {
 })
 
 const puntos = computed<PuntoGrafico[]>(() => {
-  const n = diasDelMes.value
+  const n = HORAS_DEL_DIA
   const util = ALTO_GRAFICO - MARGEN_SUP - MARGEN_INF
   return series.value.ingresos.map((vi, i) => ({
     x: MARGEN_X + (i / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2),
@@ -213,18 +231,17 @@ const areaIngresos = computed(() => {
   return `${lineaIngresos.value} L ${pts[pts.length - 1].x.toFixed(1)} ${base} L ${pts[0].x.toFixed(1)} ${base} Z`
 })
 
-// Etiquetas del eje X: 01, 07, 14, 21 y último día del mes
+// Etiquetas del eje X: tramos horarios del día
 const etiquetasX = computed(() => {
-  const n = diasDelMes.value
-  const abrev = (mesActivoInfo.value?.nombre ?? '').slice(0, 3)
-  return [1, 7, 14, 21, n].map((dia) => ({
-    texto: `${String(dia).padStart(2, '0')} ${abrev}`,
-    izquierda: ((MARGEN_X + ((dia - 1) / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2)) / ANCHO_GRAFICO) * 100,
+  const n = HORAS_DEL_DIA
+  return [0, 6, 12, 18, 23].map((hora) => ({
+    texto: `${String(hora).padStart(2, '0')}:00`,
+    izquierda: ((MARGEN_X + (hora / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2)) / ANCHO_GRAFICO) * 100,
   }))
 })
 
-// Punto activo (por defecto ~día 21, o el que esté bajo el cursor)
-const indiceDefecto = computed(() => Math.min(20, diasDelMes.value - 1))
+// Punto activo (por defecto ~18:00, o el que esté bajo el cursor)
+const indiceDefecto = computed(() => Math.min(18, HORAS_DEL_DIA - 1))
 const indiceHover = ref<number | null>(null)
 const indiceActivo = computed(() => indiceHover.value ?? indiceDefecto.value)
 const puntoActivo = computed(() => puntos.value[indiceActivo.value])
@@ -236,7 +253,7 @@ function alMoverGrafico(evento: MouseEvent) {
   if (!el) return
   const rect = el.getBoundingClientRect()
   const xSvg = ((evento.clientX - rect.left) / rect.width) * ANCHO_GRAFICO
-  const n = diasDelMes.value
+  const n = HORAS_DEL_DIA
   const idx = Math.round(((xSvg - MARGEN_X) / (ANCHO_GRAFICO - MARGEN_X * 2)) * (n - 1))
   indiceHover.value = Math.min(n - 1, Math.max(0, idx))
 }
@@ -245,20 +262,16 @@ function alSalirGrafico() {
   indiceHover.value = null
 }
 
-// Valores diarios para el tooltip (reparten el total del mes según la serie)
+// Valores horarios para el tooltip (reparten el total del día según la serie)
 const tooltip = computed(() => {
   const i = indiceActivo.value
   const totalIng = aNumero(metricasActuales.value.ingresosProcesados)
   const totalRes = aNumero(metricasActuales.value.reservasConfirmadas)
   const sumaIng = series.value.ingresos.reduce((a, b) => a + b, 0)
   const sumaRes = series.value.reservas.reduce((a, b) => a + b, 0)
-  const abrev = (mesActivoInfo.value?.nombre ?? '').slice(0, 3)
   return {
-    fecha: `${String(i + 1).padStart(2, '0')} ${abrev}`,
-    ingresos: `$${((totalIng * series.value.ingresos[i]) / sumaIng).toLocaleString('es-CL', {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })} M`,
+    fecha: `${String(i).padStart(2, '0')}:00 hrs`,
+    ingresos: `$${Math.round((totalIng * series.value.ingresos[i]) / sumaIng).toLocaleString('es-CL')}`,
     reservas: Math.round((totalRes * series.value.reservas[i]) / sumaRes).toLocaleString('es-CL'),
   }
 })
@@ -272,13 +285,13 @@ interface EstadoPagos {
 }
 
 const pagosPorIndice: EstadoPagos[] = [
-  { aprobados: 16918, pendientes: 788, rechazados: 412, variacionAprobacion: '1,9%' },
-  { aprobados: 17310, pendientes: 760, rechazados: 389, variacionAprobacion: '2,0%' },
-  { aprobados: 17845, pendientes: 742, rechazados: 377, variacionAprobacion: '2,3%' },
+  { aprobados: 142, pendientes: 7, rechazados: 4, variacionAprobacion: '1,4%' },
+  { aprobados: 158, pendientes: 6, rechazados: 3, variacionAprobacion: '1,8%' },
+  { aprobados: 176, pendientes: 5, rechazados: 3, variacionAprobacion: '2,1%' },
 ]
 
 const pagosActuales = computed(() => {
-  const p = pagosPorIndice[indiceMesActivo.value]
+  const p = pagosPorIndice[indiceDiaActivo.value]
   const total = p.aprobados + p.pendientes + p.rechazados
   return {
     total: total.toLocaleString('es-CL'),
@@ -304,27 +317,27 @@ interface RutaOcupacion {
 
 const rutasPorIndice: RutaOcupacion[][] = [
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 90.8 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 88.1 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 85.2 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 81.9 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 76.0 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 72.5 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 68.4 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 61.2 },
   ],
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 91.6 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 89.0 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 86.0 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 82.4 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 78.2 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 74.0 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 70.5 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 64.5 },
   ],
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 92.4 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 89.8 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 86.7 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 83.1 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 80.5 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 76.4 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 72.0 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 67.8 },
   ],
 ]
 
 const rutasActuales = computed(() =>
-  rutasPorIndice[indiceMesActivo.value].map((r, i) => ({
+  rutasPorIndice[indiceDiaActivo.value].map((r, i) => ({
     ...r,
     posicion: String(i + 1).padStart(2, '0'),
     porcentaje: `${r.ocupacion.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
@@ -354,7 +367,7 @@ function abrirFiltros() {
 </script>
 
 <template>
-  <div class="pagina-panel-reportes">
+  <div class="pagina-panel-reportes modulo-reportes">
     <HeaderReportes
       activo="Reportes"
       @navegar="manejarNavegacion"
@@ -375,23 +388,23 @@ function abrirFiltros() {
           </button>
         </div>
 
-        <!-- Barra superior: Título + Hora actualización + Selector de 3 meses -->
+        <!-- Barra superior: Título + Hora actualización + Selector de últimos 3 días -->
         <div class="panel-top">
           <h1 class="panel-top__titulo">Reportes y estadísticas</h1>
 
           <div class="panel-top__controles">
             <span class="panel-top__actualizado">{{ horaActualizacion }}</span>
 
-            <div class="selector-meses" role="group" aria-label="Seleccionar mes">
+            <div class="selector-meses" role="group" aria-label="Seleccionar día">
               <button
-                v-for="mes in mesesDisponibles"
-                :key="mes.key"
+                v-for="dia in diasDisponibles"
+                :key="dia.key"
                 type="button"
                 class="selector-meses__btn"
-                :class="{ 'selector-meses__btn--activo': mes.key === mesSeleccionadoKey }"
-                @click="seleccionarMes(mes.key)"
+                :class="{ 'selector-meses__btn--activo': dia.key === diaSeleccionadoKey }"
+                @click="seleccionarDia(dia.key)"
               >
-                {{ mes.nombre }}
+                {{ dia.etiqueta }}
               </button>
             </div>
           </div>
@@ -422,7 +435,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.vuelosOperados }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionVuelos }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -431,7 +444,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.reservasConfirmadas }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionReservas }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -440,7 +453,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.ingresosProcesados }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionIngresos }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -449,7 +462,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.ocupacionPromedio }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionOcupacion }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
         </section>
@@ -461,8 +474,8 @@ function abrirFiltros() {
               <h2 id="titulo-ingresos-reservas" class="resumen-card__titulo">
                 Ingresos y reservas
               </h2>
-              <p v-if="mesActivoInfo" class="resumen-card__subtitulo">
-                {{ mesActivoInfo.nombre }} {{ mesActivoInfo.anio }} · comparación con {{ mesActivoInfo.mesAnterior }}
+              <p v-if="diaActivoInfo" class="resumen-card__subtitulo">
+                {{ diaActivoInfo.fechaCompleta }} · comparación con {{ diaActivoInfo.diaAnterior }}
               </p>
             </div>
 
@@ -494,7 +507,7 @@ function abrirFiltros() {
                 :viewBox="`0 0 ${ANCHO_GRAFICO} ${ALTO_GRAFICO}`"
                 class="grafico__svg"
                 role="img"
-                aria-label="Gráfico de ingresos y reservas del mes"
+                aria-label="Gráfico de ingresos y reservas del día"
               >
                 <defs>
                   <linearGradient id="gradiente-ingresos" x1="0" y1="0" x2="0" y2="1">
@@ -548,7 +561,7 @@ function abrirFiltros() {
           <div class="resumen-card__cabecera resumen-card__cabecera--centrada">
             <div>
               <h2 id="titulo-estado-pagos" class="resumen-card__titulo">Estado de pagos</h2>
-              <p class="resumen-card__subtitulo">Transacciones del mes</p>
+              <p class="resumen-card__subtitulo">Transacciones del día</p>
             </div>
             <strong class="pagos__total">{{ pagosActuales.total }}</strong>
           </div>
@@ -616,562 +629,3 @@ function abrirFiltros() {
     <FooterReportes />
   </div>
 </template>
-
-<style scoped>
-.pagina-panel-reportes {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 100svh;
-  background: #fafbfc;
-  color: #111827;
-  text-align: left;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
-
-.panel-reportes {
-  flex: 1 0 auto;
-  width: 100%;
-  padding: 1.75rem 2.5rem 2.75rem;
-  box-sizing: border-box;
-}
-
-.panel-reportes__contenido {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.alerta-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #00378a;
-  font-size: 0.875rem;
-}
-
-.alerta-info__cerrar {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0.15rem 0.35rem;
-}
-
-/* Cabecera superior */
-.panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.15rem;
-}
-
-.panel-top__titulo {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #111827;
-  letter-spacing: -0.01em;
-}
-
-.panel-top__controles {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.1rem;
-}
-
-.panel-top__actualizado {
-  font-size: 0.8rem;
-  color: #6b7280;
-}
-
-/* Selector tipo píldora de 3 meses */
-.selector-meses {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 9999px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-}
-
-.selector-meses__btn {
-  padding: 0.45rem 1.05rem;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: #4b5563;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.selector-meses__btn:hover:not(.selector-meses__btn--activo) {
-  color: #111827;
-}
-
-.selector-meses__btn--activo {
-  background: #005ce6;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* Botones de acción */
-.panel-acciones {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.btn-primario {
-  padding: 0.55rem 1.35rem;
-  border: 0;
-  border-radius: 7px;
-  background: #005ce6;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, transform 100ms ease;
-}
-
-.btn-primario:hover {
-  background: #004bc0;
-}
-
-.btn-primario:active {
-  transform: translateY(1px);
-}
-
-/* Grid de 4 KPIs */
-.kpis-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.35rem;
-}
-
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #edf0f5;
-  border-radius: 14px;
-  padding: 1.45rem 1.65rem;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.02);
-}
-
-.kpi-card__etiqueta {
-  font-size: 0.84rem;
-  font-weight: 400;
-  color: #6b7280;
-  margin-bottom: 0.55rem;
-}
-
-.kpi-card__valor {
-  font-size: 1.85rem;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.65rem;
-}
-
-.kpi-card__tendencia {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-}
-
-.kpi-card__positivo {
-  color: #10b981;
-  font-weight: 600;
-}
-
-.kpi-card__periodo {
-  color: #9ca3af;
-}
-
-/* Tarjeta inferior de Ingresos y reservas */
-.resumen-card {
-  background: #ffffff;
-  border: 1px solid #edf0f5;
-  border-radius: 14px;
-  padding: 1.5rem 1.65rem 1.75rem;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.02);
-}
-
-.resumen-card__cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.1rem;
-}
-
-.resumen-card__titulo {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #111827;
-}
-
-.resumen-card__subtitulo {
-  margin: 0;
-  font-size: 0.78rem;
-  color: #9ca3af;
-}
-
-.resumen-card__leyenda {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.78rem;
-  color: #6b7280;
-}
-
-.leyenda-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.leyenda-punto {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-}
-
-.leyenda-punto--ingresos {
-  background: #005ce6;
-}
-
-.leyenda-punto--reservas {
-  background: #7c3aed;
-}
-
-.resumen-card__cifra-principal {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-}
-
-.resumen-card__cifra-etiqueta {
-  margin: 0.3rem 0 0;
-  font-size: 0.78rem;
-  color: #9ca3af;
-}
-
-.resumen-card--separada {
-  margin-top: 1.35rem;
-}
-
-.resumen-card__cabecera--centrada {
-  align-items: center;
-}
-
-/* Gráfico */
-.grafico {
-  margin-top: 0.5rem;
-}
-
-.grafico__lienzo {
-  position: relative;
-  width: 100%;
-  cursor: crosshair;
-}
-
-.grafico__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.grafico__linea {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.grafico__linea--ingresos {
-  stroke: #005ce6;
-}
-
-.grafico__linea--reservas {
-  stroke: #7c3aed;
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-}
-
-.grafico__marcador {
-  fill: #ffffff;
-  stroke: #005ce6;
-  stroke-width: 2.5;
-}
-
-.grafico__tooltip {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.5rem 0.7rem;
-  background: #0f172a;
-  color: #ffffff;
-  border-radius: 8px;
-  font-size: 0.72rem;
-  pointer-events: none;
-  white-space: nowrap;
-  transform: translate(-50%, calc(-100% - 14px));
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
-}
-
-.grafico__tooltip span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.grafico__ejes {
-  position: relative;
-  height: 1.4rem;
-  margin-top: 0.6rem;
-}
-
-.grafico__eje-x {
-  position: absolute;
-  transform: translateX(-50%);
-  font-size: 0.7rem;
-  color: #9ca3af;
-  white-space: nowrap;
-}
-
-/* Estado de pagos */
-.pagos__total {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.pagos__cuerpo {
-  display: flex;
-  align-items: center;
-  gap: 3rem;
-  padding: 1.25rem 0 1.5rem;
-}
-
-.pagos__porcentaje {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 130px;
-}
-
-.pagos__porcentaje-valor {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-}
-
-.pagos__porcentaje-etiqueta {
-  margin-top: 0.15rem;
-  font-size: 0.72rem;
-  color: #9ca3af;
-}
-
-.pagos__lista {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.pagos__fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.76rem;
-}
-
-.pagos__fila-nombre {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #4b5563;
-}
-
-.pagos__fila-cantidad {
-  font-weight: 500;
-  color: #111827;
-}
-
-.pagos__punto {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-}
-
-.pagos__punto--aprobados {
-  background: #005ce6;
-}
-
-.pagos__punto--pendientes {
-  background: #f59e0b;
-}
-
-.pagos__punto--rechazados {
-  background: #ef4444;
-}
-
-.pagos__nota {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 1rem;
-  background: #eff6ff;
-  border-radius: 8px;
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: #00378a;
-}
-
-.pagos__nota-icono {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #005ce6;
-  box-shadow: 0 0 0 3px rgba(0, 92, 230, 0.18);
-}
-
-/* Rutas con mayor ocupación */
-.enlace-accion {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #005ce6;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.enlace-accion:hover {
-  text-decoration: underline;
-}
-
-.rutas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rutas__fila {
-  display: grid;
-  grid-template-columns: 2rem minmax(150px, 1.1fr) minmax(0, 2fr) 3.5rem;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 0;
-  border-top: 1px solid #f1f3f5;
-}
-
-.rutas__posicion {
-  font-size: 0.72rem;
-  color: #9ca3af;
-}
-
-.rutas__info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.rutas__codigo {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #111827;
-}
-
-.rutas__detalle {
-  font-size: 0.7rem;
-  color: #9ca3af;
-}
-
-.rutas__barra {
-  height: 6px;
-  background: #e8f0fe;
-  border-radius: 9999px;
-  overflow: hidden;
-}
-
-.rutas__barra-relleno {
-  height: 100%;
-  background: #005ce6;
-  border-radius: 9999px;
-  transition: width 300ms ease;
-}
-
-.rutas__porcentaje {
-  text-align: right;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: #111827;
-}
-
-@media (max-width: 768px) {
-  .panel-reportes {
-    padding: 1.25rem 1rem 2rem;
-  }
-
-  .kpis-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .panel-acciones {
-    justify-content: stretch;
-  }
-
-  .btn-primario {
-    flex: 1;
-    text-align: center;
-  }
-
-  .pagos__cuerpo {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-  }
-
-  .rutas__fila {
-    grid-template-columns: 1.75rem 1fr 3.5rem;
-  }
-
-  .rutas__barra {
-    grid-column: 2 / -1;
-    grid-row: 2;
-  }
-}
-</style>
