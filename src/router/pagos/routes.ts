@@ -57,6 +57,11 @@ const pagosRoutes: ModuloRouteRecord[] = [
         name: 'pago-boleta',
         component: () => import('../../views/pagos/BoletaView.vue'),
     },
+    {
+        path: '/pago/simulador-flow',
+        name: 'pago-simulador-flow',
+        component: () => import('../../views/pagos/FlowMockPagoView.vue'),
+    },
 ];
 
 export default pagosRoutes;
