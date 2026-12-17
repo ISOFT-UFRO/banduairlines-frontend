@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import CabeceraPerfil from '../../components/cuentas/CabeceraPerfil.vue'
 import { solicitarConSesion } from '../../services/cuentas/inicioSesionService'
 import { crearServicioPagos, type ResumenBoleta } from '../../services/cuentas/historialPagosService'
 import { ErrorApi } from '../../services/cuentas/httpClient'
@@ -86,10 +86,10 @@ onUnmounted(() => { activo = false })
 
 <template>
   <main class="historial">
-    <RouterLink to="/cuentas/perfil">← Volver a mi perfil</RouterLink>
-    <h1>Historial de pagos</h1>
-    <p>Consulta los pagos confirmados de las reservas asociadas a tu cuenta.</p>
+    <CabeceraPerfil />
     <section aria-label="Pagos" :aria-busy="ocupado">
+      <h2>Historial de pagos</h2>
+      <p>Consulta los pagos confirmados de las reservas asociadas a tu cuenta.</p>
       <form @submit.prevent="buscar">
         <label>Código de reserva<input v-model="filtros.codigoReserva" placeholder="Ej. ABC123" /></label>
         <label>Desde<input v-model="filtros.desde" type="date" /></label>
@@ -157,7 +157,8 @@ onUnmounted(() => { activo = false })
 
 <style scoped>
 .historial { box-sizing: border-box; max-width: 1450px; margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; color: #06234b; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; text-align: left; }
-h1 { font-size: clamp(26px, 4vw, 40px); margin: 16px 0 0; }
+.cabecera-perfil { margin-bottom: 24px; }
+section h2 { font-size: 22px; margin: 0; }
 p { margin: 10px 0 18px; }
 section, dialog { padding: clamp(16px, 2vw, 30px); background: white; border: none; border-radius: 14px; color: inherit; }
 dialog { margin: auto; width: min(460px, 80vw); overflow-wrap: anywhere; }
@@ -165,7 +166,7 @@ dialog::backdrop { background: #06234b80; }
 form, nav, .acciones { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 label { display: grid; gap: 6px; flex: 1 1 150px; min-width: 0; font-size: 14px; }
 input, button { font: inherit; color: inherit; background: white; padding: 9px 12px; border: 1px solid #bbc6d3; border-radius: 7px; min-width: 0; }
-button, a { color: #0057cc; font-size: 14px; border-color: #005be7; cursor: pointer; }
+button { color: #0057cc; font-size: 14px; border-color: #005be7; cursor: pointer; }
 button:hover:enabled, .principal { background: #005be7; color: white; }
 button:disabled { opacity: .5; cursor: default; }
 small { display: block; margin: 10px 0 22px; color: #475569; }
