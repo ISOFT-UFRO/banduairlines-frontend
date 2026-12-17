@@ -1,4 +1,4 @@
-import type { TramoReserva } from './reserva'
+import type { EstadoReserva, TramoReserva } from './reserva'
 
 // EstadoVuelo.java (Backend)
 export type EstadoVuelo =
@@ -23,7 +23,7 @@ export interface TramoItinerario extends TramoReserva {
 
 export interface Itinerario {
   pnr: string
-  cancelada: boolean
+  estadoReserva: EstadoReserva
   // Mientras se reasigna un vuelo los tramos no se muestran.
   enReasignacion: boolean
   actualizadoEn: string

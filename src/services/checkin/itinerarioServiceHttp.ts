@@ -57,7 +57,7 @@ export function crearItinerarioServiceHttp(): ItinerarioService {
 
       return {
         pnr: reserva.pnr,
-        cancelada: reserva.estado === 'CANCELADA',
+        estadoReserva: reserva.estado,
         enReasignacion: false,
         actualizadoEn: ahora.toISOString(),
         tramos: reserva.tramos.map((tramo): TramoItinerario => {

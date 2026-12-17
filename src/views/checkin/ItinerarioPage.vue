@@ -40,12 +40,13 @@ const migaPan = computed<ElementoMigaPan[]>(() => [
   { etiqueta: 'Itinerario' },
 ])
 
+const cancelada = computed(() => itinerario.value?.estadoReserva === 'CANCELADA')
 const tramos = computed(() => {
-  if (!itinerario.value || itinerario.value.enReasignacion || itinerario.value.cancelada) return []
+  if (!itinerario.value || itinerario.value.enReasignacion || cancelada.value) return []
   return itinerario.value.tramos
 })
 const conexiones = computed(() => tramos.value.map((tramo, i) => textoConexion(tramo, tramos.value[i + 1])))
-const mostrarCheckin = computed(() => ofreceCheckin(tramos.value))
+const mostrarCheckin = computed(() => itinerario.value?.estadoReserva === 'CONFIRMADA' && ofreceCheckin(tramos.value))
 const hayEstados = computed(() => tramos.value.some((tramo) => tramo.estado !== null))
 
 const subtitulo = computed(() => {
@@ -143,7 +144,7 @@ watch(() => props.pnr, cargar, { immediate: true })
           No mostramos los tramos mientras tanto. Te avisaremos cuando el nuevo vuelo esté confirmado.
         </AlertaAviso>
 
-        <AlertaAviso v-else-if="itinerario?.cancelada" role="status" tono="advertencia" titulo="Esta reserva está cancelada">
+        <AlertaAviso v-else-if="cancelada" role="status" tono="advertencia" titulo="Esta reserva está cancelada">
           Sus vuelos ya no forman parte de tu viaje.
         </AlertaAviso>
 

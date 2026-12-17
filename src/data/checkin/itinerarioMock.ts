@@ -33,7 +33,7 @@ const MINUTOS_DESDE_DESPEGUE = 40
 
 export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario, ahora: Date): Itinerario {
   // Son los mismos vuelos de la reserva que usa la cancelación.
-  const { tramos } = crearReservaDemo(pnr, 'normal', ahora)
+  const { estado, tramos } = crearReservaDemo(pnr, 'normal', ahora)
   const salidaOriginal = Date.parse(tramos[0]?.salida ?? ahora.toISOString())
   const desfase = escenario === 'en-vuelo' ? ahora.getTime() - MINUTOS_DESDE_DESPEGUE * MS_POR_MINUTO - salidaOriginal : 0
   const mover = (fecha: string, minutos = 0) =>
@@ -41,7 +41,7 @@ export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario,
 
   return {
     pnr,
-    cancelada: false,
+    estadoReserva: estado,
     enReasignacion: escenario === 'reasignacion',
     actualizadoEn: new Date(ahora.getTime() - 2 * MS_POR_MINUTO).toISOString(),
     tramos: SITUACIONES[escenario].flatMap((situacion, indice) => {
