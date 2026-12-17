@@ -1,4 +1,4 @@
-<script setup lang="ts">
+A<script setup lang="ts">
 import { ref } from 'vue'
 import { buscarReserva, type ReservaCheckin } from '../../services/checkin/reservasService'
 
