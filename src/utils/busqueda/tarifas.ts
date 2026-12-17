@@ -82,7 +82,25 @@ function posicionPack(pack: PackTarifario) {
   return posicion === -1 ? ORDEN_PACKS.length : posicion
 }
 
-/** Tarifas de una cabina, ordenadas como en el diseño (Light, Plus, Top). */
+/**
+ * Nombres de los packs presentes en los resultados, para usarlos como columnas.
+ * Primero los conocidos (Basic, Light, Full) y después el resto por precio.
+ */
+export function packsDeOpciones(opciones: { tarifas: TarifaItinerario[] }[]): string[] {
+  const minimos = new Map<string, { nombre: string, pack: PackTarifario, precio: number }>()
+  for (const tarifa of opciones.flatMap(opcion => opcion.tarifas)) {
+    const nombre = tarifa.pack.nombre.trim()
+    const clave = nombre.toLowerCase()
+    const actual = minimos.get(clave)
+    if (!actual) minimos.set(clave, { nombre, pack: tarifa.pack, precio: tarifa.precioPorPasajero })
+    else actual.precio = Math.min(actual.precio, tarifa.precioPorPasajero)
+  }
+  return [...minimos.values()]
+    .sort((a, b) => posicionPack(a.pack) - posicionPack(b.pack) || a.precio - b.precio)
+    .map(item => item.nombre)
+}
+
+/** Tarifas de una cabina, ordenadas por pack (Basic, Light, Full) y precio. */
 export function tarifasDeCabina(tarifas: TarifaItinerario[], clave: string) {
   return tarifas
     .filter(tarifa => claveCabina(tarifa) === clave)

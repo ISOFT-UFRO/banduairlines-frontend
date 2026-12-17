@@ -25,7 +25,7 @@ const {
   validarCabinas,
 } = await import('../../utils/busqueda/cabinas.ts')
 
-const { claveCabina, etiquetaCabina, opcionesPorCabina } = await import('../../utils/busqueda/tarifas.ts')
+const { claveCabina, etiquetaCabina, opcionesPorCabina, packsDeOpciones } = await import('../../utils/busqueda/tarifas.ts')
 
 test('cabinasDesdeAsientos agrupa asientos por clase y recurre a Economy si no hay asientos', () => {
   const desdeAsientos = cabinasDesdeAsientos([
@@ -182,4 +182,15 @@ test('opcionesPorCabina agrupa tarifas por cabina y conserva combinaciones mixta
   assert.equal(opciones.length, 1)
   assert.equal(claveCabina(opciones[0].tarifa), 'ECONOMY+BUSINESS')
   assert.equal(etiquetaCabina('ECONOMY+BUSINESS'), 'Economy + Business')
+})
+
+test('packsDeOpciones arma las columnas con los packs que manda el back', () => {
+  const tarifa = (nombre, precioPorPasajero) => ({ pack: { nombre }, precioPorPasajero, tramos: [] })
+  const opciones = [
+    { tarifas: [tarifa('Full', 120000), tarifa('Basic', 40000)] },
+    { tarifas: [tarifa('Light', 60000), tarifa('Promo verano', 35000), tarifa(' basic ', 38000)] },
+  ]
+
+  assert.deepEqual(packsDeOpciones(opciones), ['Basic', 'Light', 'Full', 'Promo verano'])
+  assert.deepEqual(packsDeOpciones([]), [])
 })

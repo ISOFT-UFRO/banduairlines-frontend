@@ -6,5 +6,5 @@ export const CLASES_CABINA: { clase: ClaseCabina; etiqueta: string }[] = [
   { clase: 'BUSINESS', etiqueta: 'Business' },
 ]
 
-/** Orden en que se muestran los packs, de menor a mayor beneficio. */
-export const ORDEN_PACKS = ['light', 'plus', 'top']
+/** Orden en que se muestran los packs que envía el back, de menor a mayor beneficio. */
+export const ORDEN_PACKS = ['basic', 'light', 'full']
