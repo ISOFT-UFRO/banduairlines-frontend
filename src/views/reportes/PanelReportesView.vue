@@ -4,7 +4,7 @@ import FooterReportes from '../../components/reportes/FooterReportes.vue'
 import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
 import '../../styles/reportes.css'
 
-interface MetricaMes {
+interface MetricaDia {
   vuelosOperados: string
   variacionVuelos: string
   reservasConfirmadas: string
@@ -19,110 +19,132 @@ const emit = defineEmits<{ historial: []; filtros: [] }>()
 
 const aviso = ref<string | null>(null)
 
-const NOMBRES_MESES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
+const NOMBRES_DIAS = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
 ]
 
-// Calcula dinámicamente los 2 meses anteriores y el mes actual
-const mesesDisponibles = computed(() => {
-  const hoy = new Date()
-  const resultado: { key: string; nombre: string; anio: number; mesAnterior: string }[] = []
+const NOMBRES_MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+const fechaReferencia = ref<Date>(new Date())
+
+// Calcula dinámicamente los 2 días anteriores y el día de hoy
+const diasDisponibles = computed(() => {
+  const hoy = fechaReferencia.value
+  const resultado: {
+    key: string
+    etiqueta: string
+    fechaCompleta: string
+    diaAnterior: string
+  }[] = []
 
   for (let offset = 2; offset >= 0; offset--) {
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - offset, 1)
-    const fechaAnterior = new Date(hoy.getFullYear(), hoy.getMonth() - offset - 1, 1)
-    const nombre = NOMBRES_MESES[fecha.getMonth()]
-    const mesAnterior = NOMBRES_MESES[fechaAnterior.getMonth()].toLowerCase()
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - offset)
+    const fechaAnterior = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - offset - 1)
+
+    const nombreDia = NOMBRES_DIAS[fecha.getDay()]
+    const numeroDia = fecha.getDate()
+    const nombreMes = NOMBRES_MESES[fecha.getMonth()]
+
+    const nombreAnterior = NOMBRES_DIAS[fechaAnterior.getDay()].toLowerCase()
+    const numeroAnterior = fechaAnterior.getDate()
 
     resultado.push({
-      key: `${fecha.getFullYear()}-${fecha.getMonth()}`,
-      nombre,
-      anio: fecha.getFullYear(),
-      mesAnterior,
+      key: `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(numeroDia).padStart(2, '0')}`,
+      etiqueta: offset === 0 ? 'Hoy' : `${nombreDia} ${numeroDia}`,
+      fechaCompleta: `${nombreDia} ${numeroDia} de ${nombreMes}`,
+      diaAnterior: `${nombreAnterior} ${numeroAnterior}`,
     })
   }
 
   return resultado
 })
 
-const mesSeleccionadoKey = ref<string>('')
+const diaSeleccionadoKey = ref<string>('')
 const horaActualizacion = ref<string>('')
 
 function actualizarMarcaTiempo() {
   const ahora = new Date()
+  fechaReferencia.value = ahora
   const horas = String(ahora.getHours()).padStart(2, '0')
   const minutos = String(ahora.getMinutes()).padStart(2, '0')
   horaActualizacion.value = `Actualizado hoy, ${horas}:${minutos}`
 }
 
 onMounted(() => {
-  // Selecciona el mes actual por defecto (el último del arreglo de 3 meses)
-  const ultimo = mesesDisponibles.value[mesesDisponibles.value.length - 1]
-  if (ultimo) {
-    mesSeleccionadoKey.value = ultimo.key
-  }
   actualizarMarcaTiempo()
+  const ultimo = diasDisponibles.value[diasDisponibles.value.length - 1]
+  if (ultimo) {
+    diaSeleccionadoKey.value = ultimo.key
+  }
 })
 
-const mesActivoInfo = computed(() => {
+const diaActivoInfo = computed(() => {
   return (
-    mesesDisponibles.value.find((m) => m.key === mesSeleccionadoKey.value) ||
-    mesesDisponibles.value[mesesDisponibles.value.length - 1]
+    diasDisponibles.value.find((d) => d.key === diaSeleccionadoKey.value) ||
+    diasDisponibles.value[diasDisponibles.value.length - 1]
   )
 })
 
-// Datos simulados por índice relativo (0: hace 2 meses, 1: mes anterior, 2: mes actual)
-const datosPorIndice: MetricaMes[] = [
+// Datos simulados por índice relativo (0: anteayer, 1: ayer, 2: hoy)
+const datosPorIndice: MetricaDia[] = [
   {
-    vuelosOperados: '1.142',
+    vuelosOperados: '39',
     variacionVuelos: '5,1%',
-    reservasConfirmadas: '28.410',
+    reservasConfirmadas: '948',
     variacionReservas: '7,4%',
-    ingresosProcesados: '$2.110 M',
+    ingresosProcesados: '$74,2 M',
     variacionIngresos: '6,8%',
     ocupacionPromedio: '79,4%',
     variacionOcupacion: '1,2%',
   },
   {
-    vuelosOperados: '1.184',
+    vuelosOperados: '41',
     variacionVuelos: '6,9%',
-    reservasConfirmadas: '28.972',
+    reservasConfirmadas: '1.032',
     variacionReservas: '9,3%',
-    ingresosProcesados: '$2.250 M',
+    ingresosProcesados: '$79,8 M',
     variacionIngresos: '8,5%',
     ocupacionPromedio: '81,1%',
     variacionOcupacion: '1,5%',
   },
   {
-    vuelosOperados: '1.284',
+    vuelosOperados: '44',
     variacionVuelos: '8,4%',
-    reservasConfirmadas: '32.651',
+    reservasConfirmadas: '1.124',
     variacionReservas: '12,7%',
-    ingresosProcesados: '$2.480 M',
+    ingresosProcesados: '$85,4 M',
     variacionIngresos: '10,2%',
     ocupacionPromedio: '82,6%',
     variacionOcupacion: '1,8%',
   },
 ]
 
-const metricasActuales = computed<MetricaMes>(() => {
-  const idx = mesesDisponibles.value.findIndex((m) => m.key === mesSeleccionadoKey.value)
+const metricasActuales = computed<MetricaDia>(() => {
+  const idx = diasDisponibles.value.findIndex((d) => d.key === diaSeleccionadoKey.value)
   return datosPorIndice[idx >= 0 ? idx : 2]
 })
 
-function seleccionarMes(key: string) {
-  mesSeleccionadoKey.value = key
+function seleccionarDia(key: string) {
+  diaSeleccionadoKey.value = key
   actualizarMarcaTiempo()
 }
 
@@ -147,22 +169,17 @@ function aNumero(texto: string): number {
   return Number(texto.replace(/[^\d,]/g, '').replace(/\./g, '').replace(',', '.'))
 }
 
-const indiceMesActivo = computed(() => {
-  const idx = mesesDisponibles.value.findIndex((m) => m.key === mesSeleccionadoKey.value)
+const indiceDiaActivo = computed(() => {
+  const idx = diasDisponibles.value.findIndex((d) => d.key === diaSeleccionadoKey.value)
   return idx >= 0 ? idx : 2
 })
 
-const diasDelMes = computed(() => {
-  const info = mesActivoInfo.value
-  if (!info) return 30
-  const [anio, mes] = info.key.split('-').map(Number)
-  return new Date(anio, mes + 1, 0).getDate()
-})
+const HORAS_DEL_DIA = 24
 
-// Series normalizadas (0..1) generadas de forma determinista para cada mes
+// Series normalizadas (0..1) generadas de forma determinista para las 24 horas de cada día
 const series = computed(() => {
-  const n = diasDelMes.value
-  const semilla = indiceMesActivo.value * 1.7 + 0.6
+  const n = HORAS_DEL_DIA
+  const semilla = indiceDiaActivo.value * 1.7 + 0.6
   const ingresos: number[] = []
   const reservas: number[] = []
 
@@ -178,7 +195,7 @@ const series = computed(() => {
 })
 
 const puntos = computed<PuntoGrafico[]>(() => {
-  const n = diasDelMes.value
+  const n = HORAS_DEL_DIA
   const util = ALTO_GRAFICO - MARGEN_SUP - MARGEN_INF
   return series.value.ingresos.map((vi, i) => ({
     x: MARGEN_X + (i / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2),
@@ -214,18 +231,17 @@ const areaIngresos = computed(() => {
   return `${lineaIngresos.value} L ${pts[pts.length - 1].x.toFixed(1)} ${base} L ${pts[0].x.toFixed(1)} ${base} Z`
 })
 
-// Etiquetas del eje X: 01, 07, 14, 21 y último día del mes
+// Etiquetas del eje X: tramos horarios del día
 const etiquetasX = computed(() => {
-  const n = diasDelMes.value
-  const abrev = (mesActivoInfo.value?.nombre ?? '').slice(0, 3)
-  return [1, 7, 14, 21, n].map((dia) => ({
-    texto: `${String(dia).padStart(2, '0')} ${abrev}`,
-    izquierda: ((MARGEN_X + ((dia - 1) / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2)) / ANCHO_GRAFICO) * 100,
+  const n = HORAS_DEL_DIA
+  return [0, 6, 12, 18, 23].map((hora) => ({
+    texto: `${String(hora).padStart(2, '0')}:00`,
+    izquierda: ((MARGEN_X + (hora / (n - 1)) * (ANCHO_GRAFICO - MARGEN_X * 2)) / ANCHO_GRAFICO) * 100,
   }))
 })
 
-// Punto activo (por defecto ~día 21, o el que esté bajo el cursor)
-const indiceDefecto = computed(() => Math.min(20, diasDelMes.value - 1))
+// Punto activo (por defecto ~18:00, o el que esté bajo el cursor)
+const indiceDefecto = computed(() => Math.min(18, HORAS_DEL_DIA - 1))
 const indiceHover = ref<number | null>(null)
 const indiceActivo = computed(() => indiceHover.value ?? indiceDefecto.value)
 const puntoActivo = computed(() => puntos.value[indiceActivo.value])
@@ -237,7 +253,7 @@ function alMoverGrafico(evento: MouseEvent) {
   if (!el) return
   const rect = el.getBoundingClientRect()
   const xSvg = ((evento.clientX - rect.left) / rect.width) * ANCHO_GRAFICO
-  const n = diasDelMes.value
+  const n = HORAS_DEL_DIA
   const idx = Math.round(((xSvg - MARGEN_X) / (ANCHO_GRAFICO - MARGEN_X * 2)) * (n - 1))
   indiceHover.value = Math.min(n - 1, Math.max(0, idx))
 }
@@ -246,16 +262,15 @@ function alSalirGrafico() {
   indiceHover.value = null
 }
 
-// Valores diarios para el tooltip (reparten el total del mes según la serie)
+// Valores horarios para el tooltip (reparten el total del día según la serie)
 const tooltip = computed(() => {
   const i = indiceActivo.value
   const totalIng = aNumero(metricasActuales.value.ingresosProcesados)
   const totalRes = aNumero(metricasActuales.value.reservasConfirmadas)
   const sumaIng = series.value.ingresos.reduce((a, b) => a + b, 0)
   const sumaRes = series.value.reservas.reduce((a, b) => a + b, 0)
-  const abrev = (mesActivoInfo.value?.nombre ?? '').slice(0, 3)
   return {
-    fecha: `${String(i + 1).padStart(2, '0')} ${abrev}`,
+    fecha: `${String(i).padStart(2, '0')}:00 hrs`,
     ingresos: `$${((totalIng * series.value.ingresos[i]) / sumaIng).toLocaleString('es-CL', {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
@@ -273,13 +288,13 @@ interface EstadoPagos {
 }
 
 const pagosPorIndice: EstadoPagos[] = [
-  { aprobados: 16918, pendientes: 788, rechazados: 412, variacionAprobacion: '1,9%' },
-  { aprobados: 17310, pendientes: 760, rechazados: 389, variacionAprobacion: '2,0%' },
-  { aprobados: 17845, pendientes: 742, rechazados: 377, variacionAprobacion: '2,3%' },
+  { aprobados: 564, pendientes: 26, rechazados: 14, variacionAprobacion: '1,9%' },
+  { aprobados: 582, pendientes: 24, rechazados: 12, variacionAprobacion: '2,0%' },
+  { aprobados: 612, pendientes: 22, rechazados: 11, variacionAprobacion: '2,3%' },
 ]
 
 const pagosActuales = computed(() => {
-  const p = pagosPorIndice[indiceMesActivo.value]
+  const p = pagosPorIndice[indiceDiaActivo.value]
   const total = p.aprobados + p.pendientes + p.rechazados
   return {
     total: total.toLocaleString('es-CL'),
@@ -325,7 +340,7 @@ const rutasPorIndice: RutaOcupacion[][] = [
 ]
 
 const rutasActuales = computed(() =>
-  rutasPorIndice[indiceMesActivo.value].map((r, i) => ({
+  rutasPorIndice[indiceDiaActivo.value].map((r, i) => ({
     ...r,
     posicion: String(i + 1).padStart(2, '0'),
     porcentaje: `${r.ocupacion.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
@@ -376,23 +391,23 @@ function abrirFiltros() {
           </button>
         </div>
 
-        <!-- Barra superior: Título + Hora actualización + Selector de 3 meses -->
+        <!-- Barra superior: Título + Hora actualización + Selector de últimos 3 días -->
         <div class="panel-top">
           <h1 class="panel-top__titulo">Reportes y estadísticas</h1>
 
           <div class="panel-top__controles">
             <span class="panel-top__actualizado">{{ horaActualizacion }}</span>
 
-            <div class="selector-meses" role="group" aria-label="Seleccionar mes">
+            <div class="selector-meses" role="group" aria-label="Seleccionar día">
               <button
-                v-for="mes in mesesDisponibles"
-                :key="mes.key"
+                v-for="dia in diasDisponibles"
+                :key="dia.key"
                 type="button"
                 class="selector-meses__btn"
-                :class="{ 'selector-meses__btn--activo': mes.key === mesSeleccionadoKey }"
-                @click="seleccionarMes(mes.key)"
+                :class="{ 'selector-meses__btn--activo': dia.key === diaSeleccionadoKey }"
+                @click="seleccionarDia(dia.key)"
               >
-                {{ mes.nombre }}
+                {{ dia.etiqueta }}
               </button>
             </div>
           </div>
@@ -423,7 +438,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.vuelosOperados }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionVuelos }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -432,7 +447,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.reservasConfirmadas }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionReservas }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -441,7 +456,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.ingresosProcesados }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionIngresos }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
 
@@ -450,7 +465,7 @@ function abrirFiltros() {
             <strong class="kpi-card__valor">{{ metricasActuales.ocupacionPromedio }}</strong>
             <div class="kpi-card__tendencia">
               <span class="kpi-card__positivo">↑ {{ metricasActuales.variacionOcupacion }}</span>
-              <span class="kpi-card__periodo">en el mes</span>
+              <span class="kpi-card__periodo">en el día</span>
             </div>
           </article>
         </section>
@@ -462,8 +477,8 @@ function abrirFiltros() {
               <h2 id="titulo-ingresos-reservas" class="resumen-card__titulo">
                 Ingresos y reservas
               </h2>
-              <p v-if="mesActivoInfo" class="resumen-card__subtitulo">
-                {{ mesActivoInfo.nombre }} {{ mesActivoInfo.anio }} · comparación con {{ mesActivoInfo.mesAnterior }}
+              <p v-if="diaActivoInfo" class="resumen-card__subtitulo">
+                {{ diaActivoInfo.fechaCompleta }} · comparación con {{ diaActivoInfo.diaAnterior }}
               </p>
             </div>
 
@@ -495,7 +510,7 @@ function abrirFiltros() {
                 :viewBox="`0 0 ${ANCHO_GRAFICO} ${ALTO_GRAFICO}`"
                 class="grafico__svg"
                 role="img"
-                aria-label="Gráfico de ingresos y reservas del mes"
+                aria-label="Gráfico de ingresos y reservas del día"
               >
                 <defs>
                   <linearGradient id="gradiente-ingresos" x1="0" y1="0" x2="0" y2="1">
@@ -549,7 +564,7 @@ function abrirFiltros() {
           <div class="resumen-card__cabecera resumen-card__cabecera--centrada">
             <div>
               <h2 id="titulo-estado-pagos" class="resumen-card__titulo">Estado de pagos</h2>
-              <p class="resumen-card__subtitulo">Transacciones del mes</p>
+              <p class="resumen-card__subtitulo">Transacciones del día</p>
             </div>
             <strong class="pagos__total">{{ pagosActuales.total }}</strong>
           </div>
