@@ -196,3 +196,297 @@ onUnmounted(() => {
     </div>
   </main>
 </template>
+
+<style scoped>
+.confirmada-page {
+  min-height: 100vh;
+  background-color: #d8dade;
+  padding: 40px 16px 56px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  color: #111827;
+}
+
+.confirmada-container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.confirmada-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.check-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background-color: #bbf7d0;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.check-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.confirmada-title {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.confirmada-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.reserva-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+  margin-bottom: 26px;
+}
+
+.codigo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 32px;
+  background-color: #00449e;
+  color: #ffffff;
+  flex-wrap: wrap;
+}
+
+.codigo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codigo-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #dbeafe;
+}
+
+.codigo-valor {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+}
+
+.codigo-caption {
+  font-size: 12.5px;
+  color: #dbeafe;
+}
+
+.btn-copiar {
+  height: 40px;
+  padding: 0 26px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #00449e;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.btn-copiar:hover {
+  background-color: #eff6ff;
+}
+
+.reserva-detalle {
+  padding: 26px 32px;
+}
+
+.vuelo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.vuelo-ruta {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.vuelo-meta {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.badge-pago {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background-color: #bbf7d0;
+  color: #166534;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.tabla-wrapper {
+  overflow-x: auto;
+  margin-bottom: 22px;
+}
+
+.pasajeros-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.pasajeros-table thead th {
+  padding: 0 16px 8px 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: #6b7280;
+}
+
+.pasajeros-table tbody td {
+  padding: 7px 16px 7px 0;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.total-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.total-valor {
+  font-size: 22px;
+  font-weight: 800;
+  color: #00449e;
+  font-variant-numeric: tabular-nums;
+}
+
+.acciones-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.btn-primario {
+  height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #00449e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primario:hover {
+  background-color: #00357a;
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-secundario {
+  height: 44px;
+  padding: 0 26px;
+  border: 1.5px solid #00449e;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #00449e;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-secundario:hover {
+  background-color: #eff6ff;
+}
+
+.checkin-hint {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+.cuenta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border: 1.5px dashed #9ca3af;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #374151;
+  flex-wrap: wrap;
+}
+
+.crear-cuenta-link {
+  color: #00449e;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .confirmada-title {
+    font-size: 24px;
+  }
+
+  .codigo-banner,
+  .reserva-detalle {
+    padding: 20px;
+  }
+
+  .codigo-valor {
+    font-size: 30px;
+  }
+}
+</style>
