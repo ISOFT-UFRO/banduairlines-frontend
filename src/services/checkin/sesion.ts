@@ -1,6 +1,6 @@
 import { computed, shallowRef, type ComputedRef } from 'vue'
 
-// Copia del contrato de sesión de Tracking (src/modules/tracking/sesion.ts), sin importarlo, solo copiar y pegar
+// Copia del contrato de sesión de Tracking (src/composables/tracking/sesion.ts), sin importarlo, solo copiar y pegar
 // por el aislamiento entre módulos. Mantener igual hasta que Integración lo lleve a core/.
 // Contrato con quien escriba la sesión (core/ de Integración; por ahora integracion_stub/):
 // guarda { token, rol, nombre } en sessionStorage y luego dispara EVENTO_SESION_CAMBIADA.

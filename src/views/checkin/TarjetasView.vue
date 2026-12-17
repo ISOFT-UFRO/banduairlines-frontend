@@ -7,12 +7,17 @@ import TarjetaEmbarqueCard from '../../components/checkin/TarjetaEmbarqueCard.vu
 import { obtenerReserva } from '../../services/checkin/reservaGuardada'
 import { obtenerToken, SesionRequeridaError } from '../../services/checkin/sesion'
 import { listarTarjetas, listarTarjetasInvitado, type TarjetaEmbarque } from '../../services/checkin/tarjetasService'
+import '../../styles/checkin.css'
 
 const route = useRoute()
 
 const tarjetas = ref<TarjetaEmbarque[]>([])
 const cargando = ref(false)
 const error = ref<string | null>(null)
+const sesionExpirada = ref(false)
+
+// Tras iniciar sesión, Cuentas devuelve al usuario a esta misma pantalla.
+const inicioSesion = computed(() => ({ path: '/cuentas/inicio-sesion', query: { redirect: route.fullPath } }))
 const pasajeroActivo = ref<string | null>(null)
 
 const codigo = computed(() => String(route.params.codigo ?? '').toUpperCase())
@@ -61,16 +66,17 @@ function consultarTarjetas(codigoPnr: string): Promise<TarjetaEmbarque[]> {
 
 async function cargarTarjetas(codigoPnr: string) {
   error.value = null
+  sesionExpirada.value = false
   cargando.value = true
   try {
     tarjetas.value = await consultarTarjetas(codigoPnr)
     pasajeroActivo.value = pasajeros.value[0]?.id ?? null
   } catch (e) {
     tarjetas.value = []
-    error.value =
-      e instanceof SesionRequeridaError
-        ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus tarjetas de embarque.'
-        : 'No pudimos cargar tus tarjetas de embarque. Intenta nuevamente más tarde.'
+    sesionExpirada.value = e instanceof SesionRequeridaError
+    error.value = sesionExpirada.value
+      ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus tarjetas de embarque.'
+      : 'No pudimos cargar tus tarjetas de embarque. Intenta nuevamente más tarde.'
   } finally {
     cargando.value = false
   }
@@ -82,8 +88,8 @@ watch(codigo, cargarTarjetas, { immediate: true })
 <template>
   <main class="pagina">
     <div class="contenido">
-      <header class="encabezado">
-        <RouterLink :to="volver" class="volver">
+      <header class="encabezado-pagina">
+        <RouterLink :to="volver" class="enlace-volver">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
@@ -96,7 +102,10 @@ watch(codigo, cargarTarjetas, { immediate: true })
       </header>
 
       <p v-if="cargando" class="mensaje">Cargando tarjetas de embarque...</p>
-      <div v-else-if="error" class="mensaje mensaje-error" role="alert">{{ error }}</div>
+      <div v-else-if="error" class="mensaje mensaje-error" role="alert">
+        <p>{{ error }}</p>
+        <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
+      </div>
       <SinTarjetas v-else-if="tarjetas.length === 0" :volver="volver" />
       <div v-else class="disposicion">
         <div class="lista">
@@ -133,11 +142,11 @@ watch(codigo, cargarTarjetas, { immediate: true })
   text-align: left;
 }
 
-.encabezado {
+.encabezado-pagina {
   margin-bottom: 16px;
 }
 
-.volver {
+.enlace-volver {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -146,7 +155,7 @@ watch(codigo, cargarTarjetas, { immediate: true })
   text-decoration: none;
 }
 
-.volver:hover {
+.enlace-volver:hover {
   text-decoration: underline;
 }
 
@@ -177,6 +186,30 @@ watch(codigo, cargarTarjetas, { immediate: true })
 .mensaje-error {
   border: 1px solid #c62828;
   color: #c62828;
+}
+
+.mensaje-error p {
+  margin: 0;
+}
+
+.boton-sesion {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: #005ae0;
+  font-size: 11px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.boton-sesion:hover {
+  background: #0049b8;
+}
+
+.boton-sesion:focus-visible {
+  outline: 2px solid #005ae0;
+  outline-offset: 2px;
 }
 
 .disposicion {

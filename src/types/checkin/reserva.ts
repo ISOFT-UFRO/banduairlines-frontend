@@ -22,10 +22,10 @@ export interface PasajeroReserva {
   apellido: string
   tipo: TipoPasajero
   checkinRealizado: boolean
+  recibeCupon: boolean
 }
 
 export interface PackTarifario {
-  codigo: string
   nombre: string
   permiteReembolso: boolean
 }

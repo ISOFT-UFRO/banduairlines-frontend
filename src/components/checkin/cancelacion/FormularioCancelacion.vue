@@ -30,13 +30,13 @@ const id = useId()
         contacto de la reserva. También los verás en pantalla al terminar.
       </p>
 
-      <div class="campo">
-        <label :for="`${id}-motivo`" class="campo__etiqueta">Motivo de la cancelación (opcional)</label>
+      <div class="campo-motivo">
+        <label :for="`${id}-motivo`" class="campo-motivo__etiqueta">Motivo de la cancelación (opcional)</label>
         <select
           :id="`${id}-motivo`"
           v-model="motivo"
-          class="campo__control"
-          :class="{ 'campo__control--vacio': motivo === null }"
+          class="campo-motivo__control"
+          :class="{ 'campo-motivo__control--vacio': motivo === null }"
         >
           <option :value="null">Selecciona un motivo</option>
           <option v-for="opcion in OPCIONES_MOTIVO" :key="opcion.valor" :value="opcion.valor">
@@ -73,20 +73,20 @@ const id = useId()
   gap: 16px;
 }
 
-.campo {
+.campo-motivo {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.campo__etiqueta {
+.campo-motivo__etiqueta {
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
   color: var(--color-texto);
 }
 
-.campo__control {
+.campo-motivo__control {
   height: 46px;
   padding: 0 14px;
   border: 1px solid var(--color-borde);
@@ -96,16 +96,16 @@ const id = useId()
   color: var(--color-texto);
 }
 
-.campo__control:focus-visible {
+.campo-motivo__control:focus-visible {
   border-color: var(--color-primario);
   outline-offset: 0;
 }
 
-.campo__control--vacio {
+.campo-motivo__control--vacio {
   color: var(--color-texto-tenue);
 }
 
-.campo__control option {
+.campo-motivo__control option {
   color: var(--color-texto);
 }
 

@@ -74,7 +74,7 @@ const fechaCancelacion = computed(
             <li>Estado de la reserva: Cancelada</li>
             <li>{{ textoAsientos }}</li>
             <li>Capacidad de equipaje liberada</li>
-            <li v-if="cantidad > 0">Te enviaremos los cupones a {{ resultado.correoEnvio }}</li>
+            <li v-if="cantidad > 0">Te enviaremos los cupones a {{ reserva.correoContacto }}</li>
           </ul>
         </TarjetaSeccion>
 

@@ -39,7 +39,7 @@ const {
   resultado,
   intentoFallido,
   mensajeErrorCarga,
-  errorReintentable,
+  codigoErrorCarga,
   modalAbierto,
   procesando,
   formulario,
@@ -48,7 +48,6 @@ const {
   cantidadCupones,
   hayPasajerosConCheckin,
   correoEnvio,
-  codigoEjemplo,
   vencimientoEjemplo,
 } = cancelacion
 
@@ -67,12 +66,14 @@ const subtitulo = computed(() =>
 )
 
 // Check-In aún no tiene pantalla de detalle de reserva: se vuelve a la lista, donde está su tarjeta.
-// 'reservar-vuelos' va al inicio hasta que Búsqueda registre su ruta.
+// 'reservar-vuelos' va al inicio, que es la búsqueda de vuelos.
 const RUTA_POR_DESTINO: Record<DestinoNavegacion, RouteLocationRaw> = {
   'mis-reservas': { name: 'checkin-reservas' },
   'detalle-reserva': { name: 'checkin-reservas' },
   inicio: '/',
   'reservar-vuelos': '/',
+  'iniciar-sesion': '/cuentas/inicio-sesion',
+  'buscar-reserva': { name: 'checkin-formulario' },
 }
 
 const router = useRouter()
@@ -80,6 +81,17 @@ const router = useRouter()
 function navegar(destino: DestinoNavegacion) {
   router.push(RUTA_POR_DESTINO[destino])
 }
+
+const noCancelable = computed(() => codigoErrorCarga.value === 'RESERVA_NO_CANCELABLE')
+
+// Salida del error cuando volver a cargar no cambia nada; null si se puede reintentar.
+const accionError = computed<{ etiqueta: string; destino: DestinoNavegacion } | null>(() => {
+  if (codigoErrorCarga.value === 'NO_AUTENTICADO') return { etiqueta: 'Iniciar sesión', destino: 'iniciar-sesion' }
+  if (codigoErrorCarga.value === 'RESERVA_NO_ENCONTRADA' && props.esVisitante) {
+    return { etiqueta: 'Buscar mi reserva', destino: 'buscar-reserva' }
+  }
+  return null
+})
 
 function descargarCupones() {
   // Provisorio: el navegador permite "Guardar como PDF" desde la impresión.
@@ -109,13 +121,16 @@ watch(() => props.pnr, cancelacion.cargar)
       <div v-else-if="paso === 'error-carga'" class="cancelar-reserva__error" role="alert">
         <AlertaAviso
           tono="peligro"
-          :titulo="errorReintentable ? 'No pudimos continuar con la cancelación' : 'Esta reserva no se puede cancelar'"
+          :titulo="noCancelable ? 'Esta reserva no se puede cancelar' : 'No pudimos continuar con la cancelación'"
         >
           {{ mensajeErrorCarga }}
         </AlertaAviso>
         <div class="cancelar-reserva__acciones">
-          <BotonAccion v-if="errorReintentable" variante="primario" @click="cancelacion.cargar">Reintentar</BotonAccion>
-          <BotonAccion :variante="errorReintentable ? 'secundario' : 'primario'" @click="navegar('detalle-reserva')">
+          <BotonAccion v-if="accionError" variante="primario" @click="navegar(accionError.destino)">
+            {{ accionError.etiqueta }}
+          </BotonAccion>
+          <BotonAccion v-else-if="!noCancelable" variante="primario" @click="cancelacion.cargar">Reintentar</BotonAccion>
+          <BotonAccion :variante="noCancelable ? 'primario' : 'secundario'" @click="navegar('detalle-reserva')">
             Volver a la reserva
           </BotonAccion>
         </div>
@@ -143,7 +158,6 @@ watch(() => props.pnr, cancelacion.cargar)
               <ResumenReembolso
                 :pack="reserva.pack"
                 :cantidad-cupones="cantidadCupones"
-                :codigo-ejemplo="codigoEjemplo"
                 :vencimiento-ejemplo="vencimientoEjemplo"
               />
               <FormularioCancelacion
