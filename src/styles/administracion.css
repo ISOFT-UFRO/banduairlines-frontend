@@ -485,8 +485,10 @@
 .admin-main .operaciones > * { min-width: 0; }
 .admin-main .operaciones table { position: relative; }
 
-/* Dentro de Administración ya hay cabecera y pie: se ocultan los que trae Tracking. */
+/* Dentro de Administración ya hay cabecera y pie: se ocultan los que trae Tracking y la barra redundante de Búsqueda Admin. */
 .admin-main .cabecera-tracking,
-.admin-main .pie-tracking { display: none; }
+.admin-main .pie-tracking,
+.admin-shell .admin-main .adm-nav { display: none; }
 .admin-main .operaciones-vista { min-height: 0; }
 .admin-main .operaciones-vista__contenido { width: 100%; padding: 0; }
+.admin-shell .admin-main .cc-pagina { margin-block: 0 32px; }

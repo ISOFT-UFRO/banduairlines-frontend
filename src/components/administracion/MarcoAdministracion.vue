@@ -28,12 +28,13 @@ const links = {
   Promociones: 'admin-promociones',
   'Configuración': 'admin-configuracion',
   Reportes: 'reportes',
+  Buscador: 'busqueda-vuelos',
 }
 
 const route = useRoute()
 const router = useRouter()
 const eventoIniciarSesion = 'banduairlines:iniciar-sesion'
-const sinAccesoPropio = ['/administracion/configuracion', '/administracion/tracking']
+const sinAccesoPropio = ['/administracion/configuracion', '/administracion/tracking', '/administracion/vuelos/cabinas']
 
 function abrirCuenta() {
   const origin = route.fullPath
