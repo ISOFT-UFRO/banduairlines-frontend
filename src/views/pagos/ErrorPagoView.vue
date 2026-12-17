@@ -20,8 +20,20 @@ const { router, escuchaPadre } = usarNavegacionPagos();
 
 function reintentar(): void {
   emit('reintentar');
-  // Sin un padre que decida, se vuelve al resumen de la compra (contrato de Reservas) o al inicio.
-  if (router && !escuchaPadre('reintentar')) void router.push(destinoReintento(props.reservaId));
+  if (router && !escuchaPadre('reintentar')) {
+    const queryActual = router.currentRoute?.value.query;
+    if (queryActual?.mock === 'true') {
+      void router.push({
+        path: '/pago/resumen-mock',
+        query: {
+          ...queryActual,
+          mock: 'true',
+        },
+      });
+      return;
+    }
+    void router.push(destinoReintento(props.reservaId));
+  }
 }
 
 const tituloError = computed<string>(() => {
