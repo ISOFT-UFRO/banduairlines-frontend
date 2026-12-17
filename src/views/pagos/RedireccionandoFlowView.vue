@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
 import { urlFlowSegura } from '../../services/pagos/navegacion';
+import { useRoute, useRouter } from 'vue-router';
+
+const route = useRoute();
+const router = useRouter();
 
 interface Props {
   urlFlow?: string;
@@ -10,8 +14,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   urlFlow: '',
-  autoRedirigir: false,
-  delayMs: 2500,
+  autoRedirigir: true,
+  delayMs: 2000,
 });
 
 const emit = defineEmits<{
@@ -21,16 +25,26 @@ const emit = defineEmits<{
 let timerRedireccion: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(() => {
-  if (props.autoRedirigir) {
-    timerRedireccion = setTimeout(() => {
-      emit('redirigir');
-      // Flow es externo: se sale de la SPA, pero solo hacia http(s) o un fragmento.
-      const destino = urlFlowSegura(props.urlFlow);
-      if (destino) {
-        window.location.href = destino;
-      }
-    }, props.delayMs);
-  }
+  if (!props.autoRedirigir) return;
+
+  timerRedireccion = setTimeout(() => {
+    emit('redirigir');
+
+    // Si no viene una URL externa de Flow, vamos al simulador local.
+    if (!props.urlFlow) {
+      void router?.push({
+        path: '/pago/simulador-flow',
+        query: route?.query,
+      });
+      return;
+    }
+
+    // Flow es externo: se sale de la SPA, pero solo hacia http(s) o un fragmento.
+    const destino = urlFlowSegura(props.urlFlow);
+    if (destino) {
+      window.location.href = destino;
+    }
+  }, props.delayMs);
 });
 
 onUnmounted(() => {
