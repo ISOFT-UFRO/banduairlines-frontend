@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [vue()],
   // Compila los componentes aunque solo estén instaladas las dependencias de test.
   oxc: { tsconfig: false },
-  resolve: { dedupe: ['vue'] },
+  // Las vistas y las pruebas deben compartir una sola copia de vue y vue-router.
+  resolve: { dedupe: ['vue', 'vue-router'] },
   test: {
     environment: 'jsdom',
     setupFiles: ['./setup.js'],

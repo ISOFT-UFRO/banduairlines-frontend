@@ -1,31 +1,46 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
+import { resolverDestinoRetorno, usarNavegacionPagos } from '../../services/pagos/navegacion';
 
 interface Props {
   autoRedirigir?: boolean;
   delayMs?: number;
+  /** Lo agrega el backend al redirigir desde Flow: /pago/resultado?pagoId={id}. */
+  pagoId?: number | null;
+  reservaId?: number | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   autoRedirigir: false,
   delayMs: 2500,
+  pagoId: null,
+  reservaId: null,
 });
 
 const emit = defineEmits<{
   (e: 'completado'): void;
 }>();
 
+const { router, escuchaPadre } = usarNavegacionPagos();
 let timer: ReturnType<typeof setTimeout> | null = null;
+let activa = true;
 
 onMounted(() => {
-  if (props.autoRedirigir) {
-    timer = setTimeout(() => {
-      emit('completado');
-    }, props.delayMs);
-  }
+  if (!props.autoRedirigir) return;
+  // Sin un padre que decida, la vista lleva a la confirmación de Reservas (o al reintento si fue rechazado).
+  const navegarSola = router !== null && !escuchaPadre('completado');
+  const destino = navegarSola ? resolverDestinoRetorno(props.pagoId, props.reservaId) : null;
+  timer = setTimeout(async () => {
+    timer = null;
+    emit('completado');
+    if (!destino) return;
+    const ruta = await destino;
+    if (activa) await router?.replace(ruta);
+  }, props.delayMs);
 });
 
 onUnmounted(() => {
+  activa = false;
   if (timer !== null) {
     clearTimeout(timer);
     timer = null;
