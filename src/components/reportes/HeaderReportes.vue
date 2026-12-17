@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import iconoAdministrador from '../../assets/reportes/icono-administrador.svg'
-import logoBanduAirlines from '../../assets/reportes/logo-banduairlines.png'
+import logoBanduAirlines from '../../assets/reportes/logo-banduairlines-topbar.png'
 import '../../styles/reportes.css'
 
 const props = withDefaults(
@@ -53,20 +53,11 @@ const rutasSeccion: Record<string, string> = {
 }
 
 function irInicio() {
-  if (router.hasRoute('admin-inicio')) {
-    void router.push({ name: 'admin-inicio' })
-  } else {
-    emit('navegar', 'Inicio')
-  }
+  emit('navegar', 'Inicio')
 }
 
 function manejarNavegacion(item: string) {
   if (item === props.activo) return
-  const nombreRuta = rutasSeccion[item]
-  if (nombreRuta && router.hasRoute(nombreRuta)) {
-    void router.push({ name: nombreRuta })
-    return
-  }
   emit('navegar', item)
 }
 </script>
@@ -74,7 +65,20 @@ function manejarNavegacion(item: string) {
 <template>
   <header class="header-reportes">
     <div class="header-reportes__superior">
+      <RouterLink
+        v-if="router.hasRoute('admin-inicio')"
+        :to="{ name: 'admin-inicio' }"
+        class="header-reportes__logo-btn"
+        aria-label="BanduAirlines, inicio de Administración"
+      >
+        <img
+          :src="logoBanduAirlines"
+          alt="BanduAirlines"
+          class="header-reportes__logo"
+        />
+      </RouterLink>
       <button
+        v-else
         type="button"
         class="header-reportes__logo-btn"
         aria-label="BanduAirlines, inicio de Administración"
@@ -88,39 +92,37 @@ function manejarNavegacion(item: string) {
       </button>
 
       <nav class="header-reportes__nav" aria-label="Administración">
-        <ul class="header-reportes__lista">
-          <li
-            v-for="item in elementosMenu"
-            :key="item"
-            class="header-reportes__item"
+        <template v-for="item in elementosMenu" :key="item">
+          <RouterLink
+            v-if="rutasSeccion[item] && router.hasRoute(rutasSeccion[item])"
+            :to="{ name: rutasSeccion[item] }"
+            class="header-reportes__enlace"
+            :class="{ 'header-reportes__enlace--activo': item === activo }"
+            :aria-current="item === activo ? 'page' : undefined"
           >
-            <button
-              type="button"
-              class="header-reportes__enlace"
-              :class="{ 'header-reportes__enlace--activo': item === activo }"
-              :aria-current="item === activo ? 'page' : undefined"
-              @click="manejarNavegacion(item)"
-            >
-              {{ item }}
-            </button>
-          </li>
-        </ul>
+            {{ item }}
+          </RouterLink>
+          <button
+            v-else
+            type="button"
+            class="header-reportes__enlace"
+            :class="{ 'header-reportes__enlace--activo': item === activo }"
+            :aria-current="item === activo ? 'page' : undefined"
+            @click="manejarNavegacion(item)"
+          >
+            {{ item }}
+          </button>
+        </template>
       </nav>
 
       <div class="header-reportes__usuario">
         <button
           type="button"
-          class="header-reportes__rol"
-          @click="emit('perfil')"
-        >
-          Administrador
-        </button>
-        <button
-          type="button"
-          class="header-reportes__avatar"
+          class="header-reportes__perfil-btn"
           aria-label="Menú de cuenta Administrador"
           @click="emit('perfil')"
         >
+          <span class="header-reportes__rol">Administrador</span>
           <img
             :src="iconoAdministrador"
             alt=""
