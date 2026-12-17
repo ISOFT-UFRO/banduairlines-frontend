@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import iconoAdministrador from '../../assets/reportes/icono-administrador.svg'
 import logoBanduAirlines from '../../assets/reportes/logo-banduairlines-topbar.png'
+import { usuarioActual } from '../../services/cuentas/inicioSesionService'
+import { esAdministradorEnSesion } from '../../utils/busqueda/autenticacionAdmin'
 import '../../styles/reportes.css'
 
 const props = withDefaults(
@@ -18,6 +20,7 @@ const emit = defineEmits<{
   perfil: []
 }>()
 
+const route = useRoute()
 const router = useRouter()
 
 const elementosMenu = [
@@ -34,6 +37,7 @@ const elementosMenu = [
   'Promociones',
   'Configuración',
   'Reportes',
+  'Buscador',
 ]
 
 const rutasSeccion: Record<string, string> = {
@@ -43,13 +47,27 @@ const rutasSeccion: Record<string, string> = {
   Rutas: 'admin-rutas',
   Viajes: 'admin-viajes',
   Vuelos: 'admin-vuelos',
-  Tracking: 'tracking-operaciones',
+  Tracking: 'admin-tracking',
   'Packs y tarifas': 'admin-packs',
   Equipaje: 'admin-equipaje',
   Servicios: 'admin-servicios',
   Promociones: 'admin-promociones',
   Configuración: 'admin-configuracion',
   Reportes: 'reportes',
+  Buscador: 'busqueda-vuelos',
+}
+
+function abrirPerfil() {
+  const autenticado = usuarioActual.value?.rol === 'ADMINISTRADOR' || esAdministradorEnSesion()
+  if (autenticado && router.hasRoute('cuentas-perfil')) {
+    void router.push({ name: 'cuentas-perfil' })
+    return
+  }
+  if (router.hasRoute('cuentas-inicio-sesion')) {
+    void router.push({ name: 'cuentas-inicio-sesion', query: { redirect: route.fullPath } })
+    return
+  }
+  emit('perfil')
 }
 
 function irInicio() {
@@ -120,7 +138,7 @@ function manejarNavegacion(item: string) {
           type="button"
           class="header-reportes__perfil-btn"
           aria-label="Menú de cuenta Administrador"
-          @click="emit('perfil')"
+          @click="abrirPerfil"
         >
           <span class="header-reportes__rol">Administrador</span>
           <img

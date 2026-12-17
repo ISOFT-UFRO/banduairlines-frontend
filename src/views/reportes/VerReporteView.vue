@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { inject, onMounted, ref } from 'vue'
+import { routeLocationKey, routerKey } from 'vue-router'
 import FooterReportes from '../../components/reportes/FooterReportes.vue'
 import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
 import { obtenerDetalleReporte } from '../../services/reportes/verReporteService'
@@ -18,6 +19,9 @@ const props = withDefaults(
 const emit = defineEmits<{
   volver: []
 }>()
+
+const route = inject(routeLocationKey, null)
+const router = inject(routerKey, null)
 
 const reporte = ref<ReporteDetalle | null>(null)
 const cargando = ref(false)
@@ -47,6 +51,9 @@ async function cargarDetalle() {
 
 function manejarVolver() {
   emit('volver')
+  if (route?.name === 'reportes-detalle' && router) {
+    void router.push({ name: 'reportes' })
+  }
 }
 
 function manejarNavegacion(seccion: string) {
