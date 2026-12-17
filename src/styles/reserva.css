@@ -77,14 +77,14 @@
   color: var(--color-texto-suave);
 }
 
-.modulo-reservas .panel {
+.modulo-reservas .panel-reserva {
   background: #fff;
   border-radius: var(--bandu-radio-panel);
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
 }
 
-.modulo-reservas .panel h2 {
+.modulo-reservas .panel-reserva h2 {
   margin: 0 0 0.9rem;
   font-size: 1.05rem;
   font-weight: 600;
@@ -177,15 +177,15 @@
   color: #4a3a00;
 }
 
-.modulo-reservas .campo {
+.modulo-reservas .campo-reserva {
   display: grid;
   gap: 0.15rem;
   font-size: 0.72rem;
   color: var(--color-texto-suave);
 }
 
-.modulo-reservas .campo input,
-.modulo-reservas .campo select {
+.modulo-reservas .campo-reserva input,
+.modulo-reservas .campo-reserva select {
   width: 100%;
   padding: 0.35rem 0;
   border: none;
@@ -196,8 +196,8 @@
   border-radius: 0;
 }
 
-.modulo-reservas .campo input:focus,
-.modulo-reservas .campo select:focus {
+.modulo-reservas .campo-reserva input:focus,
+.modulo-reservas .campo-reserva select:focus {
   outline: none;
   border-bottom-color: var(--bandu-azul);
   box-shadow: 0 2px 0 0 var(--bandu-azul);

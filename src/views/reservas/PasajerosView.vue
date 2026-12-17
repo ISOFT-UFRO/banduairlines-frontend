@@ -181,7 +181,7 @@ async function continuar() {
           <section
             v-for="(pasajero, i) in reserva.pasajeros"
             :key="pasajero.ref"
-            class="panel"
+            class="panel-reserva"
             :class="{ 'panel-enfocado': enfocado === i }"
             :aria-labelledby="`titulo-pasajero-${i}`"
             @focusin="enfocado = i"
@@ -201,7 +201,7 @@ async function continuar() {
             </header>
 
             <div class="fila-campos">
-              <label class="campo" :class="{ 'campo-error': error(i, 'nombres') }">
+              <label class="campo-reserva" :class="{ 'campo-error': error(i, 'nombres') }">
                 <span>Nombres</span>
                 <input
                   v-model.trim="pasajero.nombres"
@@ -212,7 +212,7 @@ async function continuar() {
                 />
                 <small v-if="error(i, 'nombres')" class="mensaje-campo" role="alert">{{ error(i, 'nombres') }}</small>
               </label>
-              <label class="campo" :class="{ 'campo-error': error(i, 'apellidos') }">
+              <label class="campo-reserva" :class="{ 'campo-error': error(i, 'apellidos') }">
                 <span>Apellidos</span>
                 <input
                   v-model.trim="pasajero.apellidos"
@@ -223,7 +223,7 @@ async function continuar() {
                 />
                 <small v-if="error(i, 'apellidos')" class="mensaje-campo" role="alert">{{ error(i, 'apellidos') }}</small>
               </label>
-              <label class="campo" :class="{ 'campo-error': error(i, 'fechaNacimiento') }">
+              <label class="campo-reserva" :class="{ 'campo-error': error(i, 'fechaNacimiento') }">
                 <span>Fecha de nacimiento</span>
                 <input
                   v-model="pasajero.fechaNacimiento"
@@ -236,7 +236,7 @@ async function continuar() {
             </div>
 
             <div class="fila-campos documento">
-              <label class="campo">
+              <label class="campo-reserva">
                 <span>Tipo de documento</span>
                 <select v-model="pasajero.tipoDocumento" @change="formatearDocumento(pasajero)">
                   <option value="RUT">RUT</option>
@@ -244,7 +244,7 @@ async function continuar() {
                   <option value="OTRO">Otro</option>
                 </select>
               </label>
-              <label class="campo" :class="{ 'campo-error': error(i, 'numeroDocumento') }">
+              <label class="campo-reserva" :class="{ 'campo-error': error(i, 'numeroDocumento') }">
                 <span>Número de documento</span>
                 <input
                   v-model.trim="pasajero.numeroDocumento"
@@ -275,7 +275,7 @@ async function continuar() {
                 </span>
               </p>
               <label
-                class="campo responsable"
+                class="campo-reserva responsable"
                 :class="{ 'campo-error': error(i, 'refResponsable') }"
               >
                 <span>Adulto responsable</span>
@@ -303,11 +303,11 @@ async function continuar() {
             </template>
           </section>
 
-          <section class="panel" aria-labelledby="titulo-contacto">
+          <section class="panel-reserva" aria-labelledby="titulo-contacto">
             <h2 id="titulo-contacto" class="sin-margen">Datos de contacto</h2>
             <p class="subtitulo-panel">Aquí te enviaremos el código de reserva y el comprobante.</p>
             <div class="fila-campos contacto">
-              <label class="campo" :class="{ 'campo-error': errorContacto('correo') }">
+              <label class="campo-reserva" :class="{ 'campo-error': errorContacto('correo') }">
                 <span>Correo electrónico</span>
                 <input
                   v-model.trim="reserva.contacto.correo"
@@ -318,7 +318,7 @@ async function continuar() {
                 />
                 <small v-if="errorContacto('correo')" class="mensaje-campo" role="alert">{{ errorContacto('correo') }}</small>
               </label>
-              <label class="campo" :class="{ 'campo-error': errorContacto('telefono') }">
+              <label class="campo-reserva" :class="{ 'campo-error': errorContacto('telefono') }">
                 <span>Teléfono</span>
                 <input
                   v-model.trim="reserva.contacto.telefono"

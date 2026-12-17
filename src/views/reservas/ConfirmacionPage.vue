@@ -200,7 +200,7 @@ async function guardarEnMisViajes() {
           </button>
         </section>
 
-        <section class="panel" aria-label="Detalle del viaje">
+        <section class="panel-reserva" aria-label="Detalle del viaje">
           <header class="trayecto">
             <div>
               <h2>

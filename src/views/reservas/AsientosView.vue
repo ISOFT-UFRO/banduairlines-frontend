@@ -280,7 +280,7 @@ function continuar() {
             />
 
             <div class="lateral">
-              <section class="panel leyenda" aria-labelledby="titulo-leyenda">
+              <section class="panel-reserva leyenda" aria-labelledby="titulo-leyenda">
                 <h2 id="titulo-leyenda">Leyenda</h2>
                 <ul>
                   <li><span class="muestra libre" /> Disponible · {{ precios.estandar }}</li>

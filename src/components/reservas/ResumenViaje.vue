@@ -30,7 +30,7 @@ const codigosAsientos = computed(() =>
 </script>
 
 <template>
-  <aside v-if="datos && primero && ultimo && reserva.total" class="resumen" aria-label="Resumen de tu viaje">
+  <aside v-if="datos && primero && ultimo && reserva.total" class="resumen-viaje" aria-label="Resumen de tu viaje">
     <p class="sobretitulo">TU VIAJE</p>
     <h2>{{ primero.origen }} {{ idaYVuelta ? '⇄' : '→' }} {{ ultimo.destino }}</h2>
     <p class="detalle">
@@ -66,7 +66,7 @@ const codigosAsientos = computed(() =>
 </template>
 
 <style scoped>
-.resumen {
+.resumen-viaje {
   background: #fff;
   border-radius: var(--bandu-radio-panel);
   padding: 1.25rem;

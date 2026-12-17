@@ -198,7 +198,7 @@ function rechazarNuevoPrecio() {
 
           <p v-if="errorCarga" class="aviso aviso-error" role="alert">{{ errorCarga }}</p>
 
-          <section class="panel" aria-labelledby="titulo-vuelo">
+          <section class="panel-reserva" aria-labelledby="titulo-vuelo">
             <header class="cabecera">
               <h2 id="titulo-vuelo">Vuelo</h2>
               <RouterLink :to="rutas.inicio" class="enlace-subrayado">Cambiar</RouterLink>
@@ -206,7 +206,7 @@ function rechazarNuevoPrecio() {
             <p
               v-for="tramo in datos.itinerario"
               :key="tramo.tramoId"
-              class="linea"
+              class="linea-reserva"
             >
               {{ tramo.origen }} {{ formatearHora(tramo.salidaProgramada) }} →
               {{ tramo.destino }} {{ formatearHora(tramo.llegadaProgramada) }} ·
@@ -216,7 +216,7 @@ function rechazarNuevoPrecio() {
             <p class="nota">{{ textoTarifa }}</p>
           </section>
 
-          <section class="panel" aria-labelledby="titulo-pasajeros">
+          <section class="panel-reserva" aria-labelledby="titulo-pasajeros">
             <header class="cabecera">
               <h2 id="titulo-pasajeros">Pasajeros, asientos y equipaje</h2>
               <a :href="hrefPaso('pasajeros')" class="enlace-subrayado">Editar</a>
@@ -245,15 +245,15 @@ function rechazarNuevoPrecio() {
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="titulo-contacto">
+          <section class="panel-reserva" aria-labelledby="titulo-contacto">
             <header class="cabecera">
               <h2 id="titulo-contacto">Contacto</h2>
               <a :href="hrefPaso('pasajeros')" class="enlace-subrayado">Editar</a>
             </header>
-            <p class="linea">{{ datos.contacto?.correo }} · {{ datos.contacto?.telefono }}</p>
+            <p class="linea-reserva">{{ datos.contacto?.correo }} · {{ datos.contacto?.telefono }}</p>
           </section>
 
-          <section class="panel" aria-labelledby="titulo-promocion">
+          <section class="panel-reserva" aria-labelledby="titulo-promocion">
             <h2 id="titulo-promocion" class="titulo-icono">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                 <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Z M9 15l6-6 M9.5 9.5h.01 M14.5 14.5h.01" fill="none" stroke="#6b6b70" stroke-width="1.5" stroke-linecap="round" />
@@ -261,7 +261,7 @@ function rechazarNuevoPrecio() {
               ¿Tienes un código promocional?
             </h2>
             <form class="promocion" @submit.prevent="aplicarCodigo">
-              <label class="campo">
+              <label class="campo-reserva">
                 <span>Código</span>
                 <input
                   v-model.trim="codigo"
@@ -300,7 +300,7 @@ function rechazarNuevoPrecio() {
           </div>
         </section>
 
-        <aside class="panel total" aria-labelledby="titulo-total">
+        <aside class="panel-reserva total" aria-labelledby="titulo-total">
           <h2 id="titulo-total">Detalle del total</h2>
           <dl>
             <div v-for="linea in lineas" :key="linea.concepto" :class="{ descuento: linea.concepto === 'DESCUENTO' }">
@@ -355,7 +355,7 @@ function rechazarNuevoPrecio() {
   margin-bottom: 0.6rem;
 }
 
-.linea {
+.linea-reserva {
   margin: 0 0 0.25rem;
   font-size: 0.85rem;
 }
@@ -402,7 +402,7 @@ td {
   gap: 1rem;
 }
 
-.promocion .campo {
+.promocion .campo-reserva {
   flex: 1;
 }
 

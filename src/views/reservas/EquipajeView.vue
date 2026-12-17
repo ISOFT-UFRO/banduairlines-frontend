@@ -90,7 +90,7 @@ async function continuar() {
             <section
               v-for="{ p, indice } in pasajeros"
               :key="p.ref"
-              class="panel"
+              class="panel-reserva"
               :aria-labelledby="`titulo-equipaje-${indice}`"
             >
               <header class="cabecera">

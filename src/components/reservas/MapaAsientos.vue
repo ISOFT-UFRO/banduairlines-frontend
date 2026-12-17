@@ -109,7 +109,7 @@ function alPulsar(asiento: AsientoMapa) {
 
 <template>
   <div class="avion" :class="{ bloqueado }" role="group" aria-label="Mapa de asientos">
-    <div class="fila encabezado" :style="{ gridTemplateColumns: plantilla }" aria-hidden="true">
+    <div class="fila encabezado-columnas" :style="{ gridTemplateColumns: plantilla }" aria-hidden="true">
       <template v-for="columna in mapa.columnas" :key="columna">
         <span>{{ columna }}</span>
         <span v-if="mapa.pasillosDespuesDe.includes(columna)" />
@@ -164,7 +164,7 @@ function alPulsar(asiento: AsientoMapa) {
   justify-items: center;
 }
 
-.encabezado {
+.encabezado-columnas {
   font-size: 0.7rem;
   color: var(--color-texto-suave);
   margin-bottom: 0.25rem;
