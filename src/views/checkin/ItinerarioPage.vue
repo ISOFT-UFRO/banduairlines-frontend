@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import AlertaAviso from '../../components/checkin/base/AlertaAviso.vue'
 import BotonAccion from '../../components/checkin/base/BotonAccion.vue'
 import MigaPan from '../../components/checkin/base/MigaPan.vue'
@@ -91,54 +93,64 @@ watch(() => props.pnr, cargar, { immediate: true })
 </script>
 
 <template>
-  <div class="checkin-modulo itinerario">
-    <div class="itinerario__contenido">
-      <MigaPan :elementos="migaPan" @navegar="volver" />
+  <div class="checkin-marco">
+    <NavbarGlobal />
+    <div class="checkin-modulo itinerario">
+      <div class="itinerario__contenido">
+        <MigaPan :elementos="migaPan" @navegar="volver" />
 
-      <header class="itinerario__encabezado">
-        <div>
-          <h1 class="itinerario__titulo">Itinerario de tu viaje</h1>
-          <p class="itinerario__subtitulo">{{ subtitulo }}</p>
+        <header class="itinerario__encabezado">
+          <div>
+            <h1 class="itinerario__titulo">Itinerario de tu viaje</h1>
+            <p class="itinerario__subtitulo">{{ subtitulo }}</p>
+          </div>
+          <p v-if="tramos.length" class="itinerario__actualizacion">
+            Estado actualizado {{ actualizacion }} · fuente: Tracking
+          </p>
+        </header>
+
+        <p v-if="cargando" class="itinerario__cargando" role="status">Cargando tu itinerario…</p>
+
+        <AlertaAviso v-else-if="itinerario?.enReasignacion" role="status" tono="advertencia" titulo="Tu vuelo se está reasignando">
+          No mostramos los tramos mientras tanto. Te avisaremos cuando el nuevo vuelo esté confirmado.
+        </AlertaAviso>
+
+        <AlertaAviso v-else-if="!tramos.length" role="alert" tono="peligro" titulo="Itinerario no disponible">
+          Ocurrió un error interno al cargar tu itinerario. Inténtalo nuevamente en unos minutos.
+        </AlertaAviso>
+
+        <ol v-else class="itinerario__tramos">
+          <li v-for="(tramo, indice) in tramos" :key="`${tramo.numeroVuelo}-${tramo.salida}`" class="itinerario__tramo">
+            <TarjetaTramo :tramo="tramo" :numero="indice + 1" :inicio-viaje="tramos[0]!.salida" />
+            <p v-if="conexiones[indice]" class="itinerario__conexion">{{ conexiones[indice] }}</p>
+          </li>
+        </ol>
+
+        <AlertaAviso v-if="avisoCheckin" role="status" titulo="El check-in aún no está disponible desde aquí">
+          Intenta nuevamente más tarde.
+        </AlertaAviso>
+
+        <div v-if="!cargando" class="itinerario__acciones">
+          <BotonAccion @click="volver">Volver a la reserva</BotonAccion>
+          <BotonAccion v-if="mostrarCheckin" variante="primario" @click="hacerCheckin">Hacer check-in</BotonAccion>
+          <BotonAccion v-else-if="!itinerario" variante="primario" @click="cargar">Reintentar</BotonAccion>
         </div>
-        <p v-if="tramos.length" class="itinerario__actualizacion">
-          Estado actualizado {{ actualizacion }} · fuente: Tracking
-        </p>
-      </header>
-
-      <p v-if="cargando" class="itinerario__cargando" role="status">Cargando tu itinerario…</p>
-
-      <AlertaAviso v-else-if="itinerario?.enReasignacion" role="status" tono="advertencia" titulo="Tu vuelo se está reasignando">
-        No mostramos los tramos mientras tanto. Te avisaremos cuando el nuevo vuelo esté confirmado.
-      </AlertaAviso>
-
-      <AlertaAviso v-else-if="!tramos.length" role="alert" tono="peligro" titulo="Itinerario no disponible">
-        Ocurrió un error interno al cargar tu itinerario. Inténtalo nuevamente en unos minutos.
-      </AlertaAviso>
-
-      <ol v-else class="itinerario__tramos">
-        <li v-for="(tramo, indice) in tramos" :key="`${tramo.numeroVuelo}-${tramo.salida}`" class="itinerario__tramo">
-          <TarjetaTramo :tramo="tramo" :numero="indice + 1" :inicio-viaje="tramos[0]!.salida" />
-          <p v-if="conexiones[indice]" class="itinerario__conexion">{{ conexiones[indice] }}</p>
-        </li>
-      </ol>
-
-      <AlertaAviso v-if="avisoCheckin" role="status" titulo="El check-in aún no está disponible desde aquí">
-        Intenta nuevamente más tarde.
-      </AlertaAviso>
-
-      <div v-if="!cargando" class="itinerario__acciones">
-        <BotonAccion @click="volver">Volver a la reserva</BotonAccion>
-        <BotonAccion v-if="mostrarCheckin" variante="primario" @click="hacerCheckin">Hacer check-in</BotonAccion>
-        <BotonAccion v-else-if="!itinerario" variante="primario" @click="cargar">Reintentar</BotonAccion>
       </div>
     </div>
+    <FooterGlobal />
   </div>
 </template>
 
 <style scoped>
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .itinerario {
-  flex-grow: 1;
-  min-height: 100%;
+  flex: 1;
+  min-height: 0;
   padding: 36px 24px 64px;
 }
 

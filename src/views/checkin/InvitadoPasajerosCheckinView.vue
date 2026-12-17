@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CabeceraBusqueda from '../../components/busqueda/CabeceraBusqueda.vue'
+import { RouterLink, useRoute } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import BotonAccion from '../../components/checkin/base/BotonAccion.vue'
 import InsigniaEstado from '../../components/checkin/base/InsigniaEstado.vue'
 import ModalDialogo from '../../components/checkin/base/ModalDialogo.vue'
@@ -13,7 +14,6 @@ import {
 import '../../styles/checkin.css'
 
 const route = useRoute()
-const router = useRouter()
 
 const pnr = computed(() =>
   typeof route.query.pnr === 'string' ? route.query.pnr.trim().toUpperCase() : '',
@@ -29,10 +29,6 @@ const modalAbierto = ref(false)
 const error = ref<string | null>(null)
 const exito = ref<string | null>(null)
 let solicitudActual = 0
-
-function irAlFormulario(): void {
-  void router.push({ name: 'checkin-invitado-formulario' })
-}
 
 function yaRealizoCheckin(pasajero: PasajeroInvitadoCheckin): boolean {
   return pasajero.check_in === true || pasajero.check_in === 'REALIZADO'
@@ -117,10 +113,8 @@ async function confirmarCheckin(): Promise<void> {
 </script>
 
 <template>
-  <div class="checkin-modulo">
-    <div class="topbar-invitado">
-      <CabeceraBusqueda @volver-al-buscador="irAlFormulario" />
-    </div>
+  <div class="checkin-modulo checkin-marco">
+    <NavbarGlobal />
 
     <main class="pagina-invitado">
       <div class="pagina-invitado__contenido">
@@ -257,17 +251,21 @@ async function confirmarCheckin(): Promise<void> {
         </ModalDialogo>
       </div>
     </main>
+
+    <FooterGlobal />
   </div>
 </template>
 
 <style scoped>
-.topbar-invitado {
-  border-bottom: 1px solid #d6deea;
-  background: #fff;
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 .pagina-invitado {
-  min-height: 100svh;
+  flex: 1;
+  min-height: 0;
   padding: 38px 0 56px;
   background: #d9d9d9;
 }

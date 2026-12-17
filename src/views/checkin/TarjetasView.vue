@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import PasajerosNav, { type PasajeroNav } from '../../components/checkin/PasajerosNav.vue'
 import SinTarjetas from '../../components/checkin/SinTarjetas.vue'
 import TarjetaEmbarqueCard from '../../components/checkin/TarjetaEmbarqueCard.vue'
@@ -86,49 +88,60 @@ watch(codigo, cargarTarjetas, { immediate: true })
 </script>
 
 <template>
-  <main class="pagina">
-    <div class="contenido">
-      <header class="encabezado-pagina">
-        <RouterLink :to="volver" class="enlace-volver">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-          Volver a Mis reservas
-        </RouterLink>
-        <h1 class="titulo">Mis tarjetas de embarque</h1>
-        <p class="subtitulo">
-          Reserva {{ codigo }}<template v-if="ruta"> · {{ ruta }}</template>
-        </p>
-      </header>
+  <div class="checkin-marco">
+    <NavbarGlobal />
+    <main class="pagina">
+      <div class="contenido">
+        <header class="encabezado-pagina">
+          <RouterLink :to="volver" class="enlace-volver">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+            Volver a Mis reservas
+          </RouterLink>
+          <h1 class="titulo">Mis tarjetas de embarque</h1>
+          <p class="subtitulo">
+            Reserva {{ codigo }}<template v-if="ruta"> · {{ ruta }}</template>
+          </p>
+        </header>
 
-      <p v-if="cargando" class="mensaje">Cargando tarjetas de embarque...</p>
-      <div v-else-if="error" class="mensaje mensaje-error" role="alert">
-        <p>{{ error }}</p>
-        <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
-      </div>
-      <SinTarjetas v-else-if="tarjetas.length === 0" :volver="volver" />
-      <div v-else class="disposicion">
-        <div class="lista">
-          <TarjetaEmbarqueCard
-            v-for="tarjeta in tarjetas"
-            :id="idElemento(tarjeta)"
-            :key="tarjeta.numero_ticket"
-            :tarjeta="tarjeta"
-          />
+        <p v-if="cargando" class="mensaje">Cargando tarjetas de embarque...</p>
+        <div v-else-if="error" class="mensaje mensaje-error" role="alert">
+          <p>{{ error }}</p>
+          <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
         </div>
-        <aside class="lateral">
-          <PasajerosNav :pasajeros="pasajeros" :activo="pasajeroActivo" @seleccionar="irAPasajero" />
-        </aside>
+        <SinTarjetas v-else-if="tarjetas.length === 0" :volver="volver" />
+        <div v-else class="disposicion">
+          <div class="lista">
+            <TarjetaEmbarqueCard
+              v-for="tarjeta in tarjetas"
+              :id="idElemento(tarjeta)"
+              :key="tarjeta.numero_ticket"
+              :tarjeta="tarjeta"
+            />
+          </div>
+          <aside class="lateral">
+            <PasajerosNav :pasajeros="pasajeros" :activo="pasajeroActivo" @seleccionar="irAPasajero" />
+          </aside>
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+    <FooterGlobal />
+  </div>
 </template>
 
 <style scoped>
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #d9d9d9;
+}
+
 .pagina {
   box-sizing: border-box;
   flex: 1;
-  min-height: 100svh;
+  min-height: 0;
   padding: 32px 16px 48px;
   background: #d9d9d9;
   font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;

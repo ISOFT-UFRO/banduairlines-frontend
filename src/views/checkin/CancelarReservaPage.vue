@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, toRef, watch } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import AlertaAviso from '../../components/checkin/base/AlertaAviso.vue'
 import BotonAccion from '../../components/checkin/base/BotonAccion.vue'
 import MigaPan from '../../components/checkin/base/MigaPan.vue'
@@ -112,109 +114,119 @@ watch(() => props.pnr, cancelacion.cargar)
 </script>
 
 <template>
-  <div ref="raiz" class="checkin-modulo cancelar-reserva">
-    <div class="cancelar-reserva__contenido">
-      <MigaPan :elementos="migaPan" @navegar="navegar" />
+  <div class="checkin-marco">
+    <NavbarGlobal />
+    <div ref="raiz" class="checkin-modulo cancelar-reserva">
+      <div class="cancelar-reserva__contenido">
+        <MigaPan :elementos="migaPan" @navegar="navegar" />
 
-      <p v-if="paso === 'cargando'" class="cancelar-reserva__cargando" role="status">Cargando tu reserva…</p>
+        <p v-if="paso === 'cargando'" class="cancelar-reserva__cargando" role="status">Cargando tu reserva…</p>
 
-      <div v-else-if="paso === 'error-carga'" class="cancelar-reserva__error" role="alert">
-        <AlertaAviso
-          tono="peligro"
-          :titulo="noCancelable ? 'Esta reserva no se puede cancelar' : 'No pudimos continuar con la cancelación'"
-        >
-          {{ mensajeErrorCarga }}
-        </AlertaAviso>
-        <div class="cancelar-reserva__acciones">
-          <BotonAccion v-if="accionError" variante="primario" @click="navegar(accionError.destino)">
-            {{ accionError.etiqueta }}
-          </BotonAccion>
-          <BotonAccion v-else-if="!noCancelable" variante="primario" @click="cancelacion.cargar">Reintentar</BotonAccion>
-          <BotonAccion :variante="noCancelable ? 'primario' : 'secundario'" @click="navegar('detalle-reserva')">
-            Volver a la reserva
-          </BotonAccion>
+        <div v-else-if="paso === 'error-carga'" class="cancelar-reserva__error" role="alert">
+          <AlertaAviso
+            tono="peligro"
+            :titulo="noCancelable ? 'Esta reserva no se puede cancelar' : 'No pudimos continuar con la cancelación'"
+          >
+            {{ mensajeErrorCarga }}
+          </AlertaAviso>
+          <div class="cancelar-reserva__acciones">
+            <BotonAccion v-if="accionError" variante="primario" @click="navegar(accionError.destino)">
+              {{ accionError.etiqueta }}
+            </BotonAccion>
+            <BotonAccion v-else-if="!noCancelable" variante="primario" @click="cancelacion.cargar">Reintentar</BotonAccion>
+            <BotonAccion :variante="noCancelable ? 'primario' : 'secundario'" @click="navegar('detalle-reserva')">
+              Volver a la reserva
+            </BotonAccion>
+          </div>
         </div>
-      </div>
 
-      <template v-else-if="reserva">
-        <template v-if="paso === 'revision'">
-          <header class="cancelar-reserva__encabezado">
-            <h1 class="cancelar-reserva__titulo" tabindex="-1">Cancelar reserva {{ reserva.pnr }}</h1>
-            <p class="cancelar-reserva__subtitulo">{{ subtitulo }}</p>
-          </header>
+        <template v-else-if="reserva">
+          <template v-if="paso === 'revision'">
+            <header class="cancelar-reserva__encabezado">
+              <h1 class="cancelar-reserva__titulo" tabindex="-1">Cancelar reserva {{ reserva.pnr }}</h1>
+              <p class="cancelar-reserva__subtitulo">{{ subtitulo }}</p>
+            </header>
 
-          <RevisionPasajerosCheckin
-            v-if="hayPasajerosConCheckin"
-            v-model:acepta-sin-cupon="formulario.aceptaSinCupon"
+            <RevisionPasajerosCheckin
+              v-if="hayPasajerosConCheckin"
+              v-model:acepta-sin-cupon="formulario.aceptaSinCupon"
+              :reserva="reserva"
+              :pasajeros-con-checkin="conCheckin"
+              :pasajeros-con-cupon="conCupon"
+              @continuar="cancelacion.abrirConfirmacion"
+              @volver="navegar('detalle-reserva')"
+            />
+
+            <div v-else class="cancelar-reserva__columnas">
+              <div class="cancelar-reserva__principal">
+                <ResumenReembolso
+                  :pack="reserva.pack"
+                  :cantidad-cupones="cantidadCupones"
+                  :vencimiento-ejemplo="vencimientoEjemplo"
+                />
+                <FormularioCancelacion
+                  v-model:motivo="formulario.motivo"
+                  v-model:acepta-condiciones="formulario.aceptaCondiciones"
+                  :con-cupones="cantidadCupones > 0"
+                  :correo-envio="correoEnvio"
+                  @volver="navegar('detalle-reserva')"
+                  @confirmar="cancelacion.abrirConfirmacion"
+                />
+              </div>
+            </div>
+
+            <ModalConfirmarCancelacion
+              :abierto="modalAbierto"
+              :reserva="reserva"
+              :cantidad-cupones="cantidadCupones"
+              :correo-envio="correoEnvio"
+              :procesando="procesando"
+              @cerrar="cancelacion.cerrarConfirmacion"
+              @confirmar="cancelacion.confirmarCancelacion"
+            />
+          </template>
+
+          <CancelacionExitosa
+            v-else-if="paso === 'exitosa' && resultado"
+            :resultado="resultado"
             :reserva="reserva"
-            :pasajeros-con-checkin="conCheckin"
-            :pasajeros-con-cupon="conCupon"
-            @continuar="cancelacion.abrirConfirmacion"
-            @volver="navegar('detalle-reserva')"
+            :es-visitante="esVisitante"
+            @navegar="navegar"
+            @descargar="descargarCupones"
           />
 
-          <div v-else class="cancelar-reserva__columnas">
-            <div class="cancelar-reserva__principal">
-              <ResumenReembolso
-                :pack="reserva.pack"
-                :cantidad-cupones="cantidadCupones"
-                :vencimiento-ejemplo="vencimientoEjemplo"
-              />
-              <FormularioCancelacion
-                v-model:motivo="formulario.motivo"
-                v-model:acepta-condiciones="formulario.aceptaCondiciones"
-                :con-cupones="cantidadCupones > 0"
-                :correo-envio="correoEnvio"
-                @volver="navegar('detalle-reserva')"
-                @confirmar="cancelacion.abrirConfirmacion"
-              />
-            </div>
-          </div>
-
-          <ModalConfirmarCancelacion
-            :abierto="modalAbierto"
+          <CancelacionFueraDePlazo
+            v-else-if="paso === 'fuera-de-plazo'"
             :reserva="reserva"
-            :cantidad-cupones="cantidadCupones"
-            :correo-envio="correoEnvio"
-            :procesando="procesando"
-            @cerrar="cancelacion.cerrarConfirmacion"
-            @confirmar="cancelacion.confirmarCancelacion"
+            :ahora="ahora"
+            @navegar="navegar"
+          />
+
+          <ErrorEmisionCupones
+            v-else-if="paso === 'error-emision' && intentoFallido"
+            :pnr="reserva.pnr"
+            :intento="intentoFallido"
+            :reintentando="procesando"
+            @reintentar="cancelacion.confirmarCancelacion"
+            @navegar="navegar"
           />
         </template>
-
-        <CancelacionExitosa
-          v-else-if="paso === 'exitosa' && resultado"
-          :resultado="resultado"
-          :reserva="reserva"
-          :es-visitante="esVisitante"
-          @navegar="navegar"
-          @descargar="descargarCupones"
-        />
-
-        <CancelacionFueraDePlazo
-          v-else-if="paso === 'fuera-de-plazo'"
-          :reserva="reserva"
-          :ahora="ahora"
-          @navegar="navegar"
-        />
-
-        <ErrorEmisionCupones
-          v-else-if="paso === 'error-emision' && intentoFallido"
-          :pnr="reserva.pnr"
-          :intento="intentoFallido"
-          :reintentando="procesando"
-          @reintentar="cancelacion.confirmarCancelacion"
-          @navegar="navegar"
-        />
-      </template>
+      </div>
     </div>
+    <FooterGlobal />
   </div>
 </template>
 
 <style scoped>
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .cancelar-reserva {
-  flex-grow: 1;
-  min-height: 100%;
+  flex: 1;
+  min-height: 0;
   padding: 36px 24px 64px;
 }
 
@@ -286,6 +298,13 @@ watch(() => props.pnr, cancelacion.cargar)
 @media (max-width: 960px) {
   .cancelar-reserva__columnas {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .checkin-marco > :deep(.cabecera-global),
+  .checkin-marco > :deep(.pie-global) {
+    display: none;
   }
 }
 </style>
