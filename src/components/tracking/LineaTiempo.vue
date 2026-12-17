@@ -61,6 +61,14 @@ function esAlerta(evento: EventoEstado): boolean {
 </template>
 
 <style scoped>
+/* Búsqueda define un ".linea" global (height: 1px): aquí se anula. */
+.linea {
+  display: block;
+  height: auto;
+  flex: none;
+  background: none;
+  place-content: normal;
+}
 .linea__cabecera {
   display: flex;
   flex-wrap: wrap;
