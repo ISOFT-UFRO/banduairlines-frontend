@@ -24,6 +24,7 @@ const secciones = [
 
 const menuAbierto = ref(false)
 const sesion = ref<SesionCompartida | null>(null)
+const esAdministrador = computed(() => sesion.value?.rol === 'ADMINISTRADOR')
 
 function leerSesion(): SesionCompartida | null {
   try {
@@ -122,6 +123,24 @@ function ir(ruta: string) {
         >
           {{ seccion.texto }}
         </button>
+        <template v-if="esAdministrador">
+          <button
+            type="button"
+            class="nav-admin"
+            :aria-current="esActiva('/administracion') ? 'page' : undefined"
+            @click="ir('/administracion')"
+          >
+            Administración
+          </button>
+          <button
+            type="button"
+            class="nav-cabinas"
+            :aria-current="esActiva('/administracion/vuelos/cabinas') ? 'page' : undefined"
+            @click="ir('/administracion/vuelos/cabinas')"
+          >
+            Configurar cabinas
+          </button>
+        </template>
       </nav>
 
       <div class="accesos">
@@ -231,6 +250,15 @@ nav > :nth-child(2) {
 
 nav > :nth-child(4) {
   max-width: 6.6em;
+}
+
+nav > .nav-admin {
+  max-width: none;
+  white-space: nowrap;
+}
+
+nav > .nav-cabinas {
+  max-width: 6em;
 }
 
 nav [aria-current],
