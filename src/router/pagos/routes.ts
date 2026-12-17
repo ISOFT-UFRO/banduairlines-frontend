@@ -15,7 +15,8 @@ const pagosRoutes: ModuloRouteRecord[] = [
         name: 'pago-redireccionando',
         component: () => import('../../views/pagos/RedireccionandoFlowView.vue'),
         props: ({ query }) => ({
-            autoRedirigir: textoQuery(query, 'auto') === 'true',
+            autoRedirigir: textoQuery(query, 'auto') !== 'false',
+            delayMs: 2000,
             urlFlow: urlFlowSegura(textoQuery(query, 'urlFlow')),
         }),
     },
@@ -26,8 +27,8 @@ const pagosRoutes: ModuloRouteRecord[] = [
         props: ({ query }) => {
             const pagoId = idQuery(query, 'pagoId');
             return {
-                // Con pagoId (retorno real desde Flow) siempre se continúa hacia la confirmación.
-                autoRedirigir: textoQuery(query, 'auto') === 'true' || pagoId !== null,
+                autoRedirigir: textoQuery(query, 'auto') !== 'false' || pagoId !== null,
+                delayMs: 2000,
                 pagoId,
                 reservaId: idQuery(query, 'reservaId'),
             };
