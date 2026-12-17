@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
 import FooterGlobal from '../../core/FooterGlobal.vue'
 import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import AlertaAviso from '../../components/checkin/base/AlertaAviso.vue'
@@ -8,16 +8,15 @@ import BotonAccion from '../../components/checkin/base/BotonAccion.vue'
 import MigaPan from '../../components/checkin/base/MigaPan.vue'
 import TarjetaTramo from '../../components/checkin/itinerario/TarjetaTramo.vue'
 import { useReloj } from '../../composables/checkin/useReloj'
-import { itinerarioService, type ItinerarioService } from '../../services/checkin/index'
+import { codigoDeError, itinerarioService, type ItinerarioService } from '../../services/checkin/index'
+import { obtenerToken } from '../../services/checkin/sesion'
+import type { CodigoErrorCancelacion } from '../../types/checkin/cancelacion'
 import type { Itinerario } from '../../types/checkin/itinerario'
 import type { ElementoMigaPan } from '../../types/checkin/navegacion'
 import { MS_POR_MINUTO, pluralizar } from '../../utils/checkin/cancelacion'
 import { formatearDuracion, formatearFechaConDia } from '../../utils/checkin/fechas'
-import { ofreceCheckin, textoConexion } from '../../utils/checkin/itinerario'
+import { ofreceCheckin, rutaItinerario, textoConexion } from '../../utils/checkin/itinerario'
 import '../../styles/checkin.css'
-
-// La pantalla de check-in (RF-06) todavía no está registrada en el router.
-const RUTA_CHECKIN = '/checkin/checkin'
 
 const props = withDefaults(
   defineProps<{
@@ -33,7 +32,7 @@ const router = useRouter()
 const ahora = useReloj()
 const itinerario = ref<Itinerario | null>(null)
 const cargando = ref(true)
-const avisoCheckin = ref(false)
+const codigoError = ref<CodigoErrorCancelacion>('DESCONOCIDO')
 
 const migaPan = computed<ElementoMigaPan[]>(() => [
   { etiqueta: 'Mis reservas', destino: 'mis-reservas' },
@@ -41,16 +40,19 @@ const migaPan = computed<ElementoMigaPan[]>(() => [
   { etiqueta: 'Itinerario' },
 ])
 
-const tramos = computed(() => (itinerario.value?.enReasignacion ? [] : (itinerario.value?.tramos ?? [])))
+const tramos = computed(() => {
+  if (!itinerario.value || itinerario.value.enReasignacion || itinerario.value.cancelada) return []
+  return itinerario.value.tramos
+})
 const conexiones = computed(() => tramos.value.map((tramo, i) => textoConexion(tramo, tramos.value[i + 1])))
 const mostrarCheckin = computed(() => ofreceCheckin(tramos.value))
+const hayEstados = computed(() => tramos.value.some((tramo) => tramo.estado !== null))
 
 const subtitulo = computed(() => {
   const primero = tramos.value[0]
-  const ultimo = tramos.value[tramos.value.length - 1]
-  if (!primero || !ultimo) return `Reserva ${props.pnr}`
+  if (!primero) return `Reserva ${props.pnr}`
   return [
-    `${primero.origen.ciudad} → ${ultimo.destino.ciudad}`,
+    rutaItinerario(tramos.value),
     formatearFechaConDia(primero.salida),
     pluralizar(tramos.value.length, 'tramo', 'tramos'),
     `reserva ${props.pnr}`,
@@ -66,15 +68,41 @@ const actualizacion = computed(() => {
 async function cargar() {
   cargando.value = true
   itinerario.value = null
-  avisoCheckin.value = false
   try {
     itinerario.value = await props.servicio.obtenerItinerario(props.pnr)
-  } catch {
-    itinerario.value = null
+  } catch (error) {
+    codigoError.value = codigoDeError(error)
   } finally {
     cargando.value = false
   }
 }
+
+// Qué mostrar y a dónde enviar al usuario cuando reintentar no sirve.
+const problema = computed<{ titulo: string; texto: string; accion?: { etiqueta: string; ruta: RouteLocationRaw } }>(() => {
+  if (codigoError.value === 'NO_AUTENTICADO') {
+    return {
+      titulo: 'Tu sesión expiró',
+      texto: 'Inicia sesión nuevamente para ver tu itinerario.',
+      accion: {
+        etiqueta: 'Iniciar sesión',
+        ruta: { path: '/cuentas/inicio-sesion', query: { redirect: router.currentRoute.value.fullPath } },
+      },
+    }
+  }
+  if (codigoError.value === 'RESERVA_NO_ENCONTRADA') {
+    return obtenerToken()
+      ? { titulo: 'No encontramos esta reserva', texto: `La reserva ${props.pnr} no está asociada a tu cuenta.` }
+      : {
+          titulo: 'Primero busca tu reserva',
+          texto: 'Para ver el itinerario sin iniciar sesión, búscala con tu correo y tu código de reserva.',
+          accion: { etiqueta: 'Buscar mi reserva', ruta: { name: 'checkin-formulario' } },
+        }
+  }
+  return {
+    titulo: 'Itinerario no disponible',
+    texto: 'Ocurrió un error interno al cargar tu itinerario. Inténtalo nuevamente en unos minutos.',
+  }
+})
 
 // Check-In aún no tiene pantalla de detalle de reserva: se vuelve a la lista, donde está su tarjeta.
 function volver() {
@@ -82,11 +110,11 @@ function volver() {
 }
 
 function hacerCheckin() {
-  if (!router.getRoutes().some((ruta) => ruta.path === RUTA_CHECKIN)) {
-    avisoCheckin.value = true
-    return
-  }
-  router.push({ path: RUTA_CHECKIN, query: { codigo: props.pnr } })
+  router.push(
+    obtenerToken()
+      ? { name: 'checkin-pasajeros', query: { codigo: props.pnr } }
+      : { name: 'checkin-invitado-formulario' },
+  )
 }
 
 watch(() => props.pnr, cargar, { immediate: true })
@@ -104,7 +132,7 @@ watch(() => props.pnr, cargar, { immediate: true })
             <h1 class="itinerario__titulo">Itinerario de tu viaje</h1>
             <p class="itinerario__subtitulo">{{ subtitulo }}</p>
           </div>
-          <p v-if="tramos.length" class="itinerario__actualizacion">
+          <p v-if="hayEstados" class="itinerario__actualizacion">
             Estado actualizado {{ actualizacion }} · fuente: Tracking
           </p>
         </header>
@@ -115,8 +143,12 @@ watch(() => props.pnr, cargar, { immediate: true })
           No mostramos los tramos mientras tanto. Te avisaremos cuando el nuevo vuelo esté confirmado.
         </AlertaAviso>
 
-        <AlertaAviso v-else-if="!tramos.length" role="alert" tono="peligro" titulo="Itinerario no disponible">
-          Ocurrió un error interno al cargar tu itinerario. Inténtalo nuevamente en unos minutos.
+        <AlertaAviso v-else-if="itinerario?.cancelada" role="status" tono="advertencia" titulo="Esta reserva está cancelada">
+          Sus vuelos ya no forman parte de tu viaje.
+        </AlertaAviso>
+
+        <AlertaAviso v-else-if="!tramos.length" role="alert" tono="peligro" :titulo="problema.titulo">
+          {{ problema.texto }}
         </AlertaAviso>
 
         <ol v-else class="itinerario__tramos">
@@ -126,13 +158,16 @@ watch(() => props.pnr, cargar, { immediate: true })
           </li>
         </ol>
 
-        <AlertaAviso v-if="avisoCheckin" role="status" titulo="El check-in aún no está disponible desde aquí">
-          Intenta nuevamente más tarde.
-        </AlertaAviso>
-
         <div v-if="!cargando" class="itinerario__acciones">
           <BotonAccion @click="volver">Volver a la reserva</BotonAccion>
           <BotonAccion v-if="mostrarCheckin" variante="primario" @click="hacerCheckin">Hacer check-in</BotonAccion>
+          <BotonAccion
+            v-else-if="!itinerario && problema.accion"
+            variante="primario"
+            @click="router.push(problema.accion.ruta)"
+          >
+            {{ problema.accion.etiqueta }}
+          </BotonAccion>
           <BotonAccion v-else-if="!itinerario" variante="primario" @click="cargar">Reintentar</BotonAccion>
         </div>
       </div>

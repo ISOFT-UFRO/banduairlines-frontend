@@ -15,10 +15,6 @@ function minutosEntre(desde: string, hasta: string): number {
   return Math.round((Date.parse(hasta) - Date.parse(desde)) / MS_POR_MINUTO)
 }
 
-function horaEstimada(programada: string, retrasoMinutos: number): string {
-  return formatearHora(new Date(Date.parse(programada) + retrasoMinutos * MS_POR_MINUTO))
-}
-
 export function duracionTramo(tramo: TramoReserva): string {
   return formatearDuracion(minutosEntre(tramo.salida, tramo.llegada))
 }
@@ -29,6 +25,12 @@ export function textoConexion(tramo: TramoReserva, siguiente: TramoReserva | und
   const espera = minutosEntre(tramo.llegada, siguiente.salida)
   if (espera < 0 || espera >= HORAS_MAXIMAS_CONEXION * 60) return null
   return `Conexión en ${tramo.destino.ciudad} (${tramo.destino.codigo}) · ${formatearDuracion(espera)}`
+}
+
+/** Ciudades de la ida; en un viaje de ida y vuelta no se toma el regreso como destino. */
+export function rutaItinerario(tramos: TramoReserva[]): string {
+  const finDeLaIda = tramos.findIndex((tramo, indice) => !textoConexion(tramo, tramos[indice + 1]))
+  return `${tramos[0]?.origen.ciudad ?? ''} → ${tramos[finDeLaIda]?.destino.ciudad ?? ''}`
 }
 
 /** Días de calendario entre la fecha del viaje y otra fecha del itinerario. */
@@ -42,9 +44,11 @@ export function diasDespues(inicio: string, fecha: string): number {
 
 export function presentarEstado(tramo: TramoItinerario): PresentacionEstado {
   const puerta = `Puerta de embarque: ${tramo.puerta ?? 'por confirmar'}`
-  const { retrasoMinutos } = tramo
+  const { retrasoMinutos, salidaEstimada, llegadaEstimada } = tramo
 
   switch (tramo.estado) {
+    case null:
+      return { etiqueta: 'Estado no disponible', tono: 'neutro', detalle: 'Revisa los paneles del aeropuerto' }
     case 'PROGRAMADO':
       return { etiqueta: 'A tiempo', tono: 'exito', detalle: puerta }
     case 'EMBARCANDO':
@@ -54,14 +58,19 @@ export function presentarEstado(tramo: TramoItinerario): PresentacionEstado {
       return {
         etiqueta: `Retrasado ${formatearDuracion(retrasoMinutos)}`,
         tono: 'advertencia',
-        detalle: `Nueva salida estimada ${horaEstimada(tramo.salida, retrasoMinutos)} · llegada estimada ${horaEstimada(tramo.llegada, retrasoMinutos)}`,
+        detalle:
+          salidaEstimada && llegadaEstimada
+            ? `Nueva salida estimada ${formatearHora(salidaEstimada)} · llegada estimada ${formatearHora(llegadaEstimada)}`
+            : 'Confirma la hora de salida en los paneles del aeropuerto',
       }
     case 'DESPEGADO':
     case 'EN_VUELO':
       return {
         etiqueta: tramo.estado === 'DESPEGADO' ? 'Despegado' : 'En vuelo',
         tono: 'info',
-        detalle: `Llegada estimada ${horaEstimada(tramo.llegada, retrasoMinutos)}`,
+        detalle: llegadaEstimada
+          ? `Llegada estimada ${formatearHora(llegadaEstimada)}`
+          : `Llegada programada ${formatearHora(tramo.llegada)}`,
       }
     case 'ATERRIZADO':
       return { etiqueta: 'Aterrizado', tono: 'neutro', detalle: `El vuelo ya llegó a ${tramo.destino.ciudad}` }

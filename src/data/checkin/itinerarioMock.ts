@@ -36,10 +36,12 @@ export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario,
   const { tramos } = crearReservaDemo(pnr, 'normal', ahora)
   const salidaOriginal = Date.parse(tramos[0]?.salida ?? ahora.toISOString())
   const desfase = escenario === 'en-vuelo' ? ahora.getTime() - MINUTOS_DESDE_DESPEGUE * MS_POR_MINUTO - salidaOriginal : 0
-  const mover = (fecha: string) => new Date(Date.parse(fecha) + desfase).toISOString()
+  const mover = (fecha: string, minutos = 0) =>
+    new Date(Date.parse(fecha) + desfase + minutos * MS_POR_MINUTO).toISOString()
 
   return {
     pnr,
+    cancelada: false,
     enReasignacion: escenario === 'reasignacion',
     actualizadoEn: new Date(ahora.getTime() - 2 * MS_POR_MINUTO).toISOString(),
     tramos: SITUACIONES[escenario].flatMap((situacion, indice) => {
@@ -50,6 +52,8 @@ export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario,
         ...situacion,
         salida: mover(tramo.salida),
         llegada: mover(tramo.llegada),
+        salidaEstimada: mover(tramo.salida, situacion.retrasoMinutos),
+        llegadaEstimada: mover(tramo.llegada, situacion.retrasoMinutos),
         aeronave: AERONAVES[indice] ?? null,
       }
     }),
