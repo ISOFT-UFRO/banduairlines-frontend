@@ -67,6 +67,11 @@ const pagosRoutes: ModuloRouteRecord[] = [
         name: 'pago-resumen-mock',
         component: () => import('../../views/pagos/ResumenCompraMockView.vue'),
     },
+    {
+        path: '/pago/confirmado-mock',
+        name: 'pago-confirmado-mock',
+        component: () => import('../../views/pagos/ReservaConfirmadaMockView.vue'),
+    },
 ];
 
 export default pagosRoutes;
