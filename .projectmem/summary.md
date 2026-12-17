@@ -15,9 +15,12 @@ Replace this placeholder with a concise description of what this project does, w
 - Merge: Merge pull request #92 from ISOFT-UFRO/feature/pagos-fix-integracion
 - Merge: Merge pull request ISOFT-UFRO/feature/integracion/integracion-modulo-pagos-checkin
 - New feature: feat(pantalla): adaptacion mock [src/views/pagos/VolviendoBanduAirlinesView.vue]
+- New feature: feat(pantalla): logica mock flow [src/views/pagos/FlowMockPagoView.vue]
 
 ## Key files
 - `src/views/pagos/VolviendoBanduAirlinesView.vue`
+- `src/views/pagos/FlowMockPagoView.vue`
+- `.codegraph/.gitignore`
 
 ## Open questions
 - None logged yet.
