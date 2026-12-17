@@ -37,7 +37,7 @@ function claveVuelo(codigo: string, salida: string): string {
 function estadoInformado(vuelo: VueloApi | undefined, tramo: TramoReserva, ahora: Date): EstadoVuelo | null {
   if (!vuelo) return null
   if (vuelo.estado !== 'PROGRAMADO') return vuelo.estado
-  // El retraso viene de Tracking, pero el estado no: puede seguir en PROGRAMADO con el vuelo retrasado o ya en viaje.
+  // Sin seguimiento en Tracking el estado puede seguir en PROGRAMADO aunque el vuelo esté retrasado o ya haya salido.
   if (Date.parse(tramo.salida) <= ahora.getTime()) return null
   return vuelo.retraso_minutos > 0 ? 'RETRASADO' : 'PROGRAMADO'
 }

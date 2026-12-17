@@ -1,9 +1,12 @@
-import type { TramoItinerario } from '../../types/checkin/itinerario'
+import type { EstadoVuelo, TramoItinerario } from '../../types/checkin/itinerario'
 import type { TramoReserva } from '../../types/checkin/reserva'
 import { MS_POR_MINUTO } from './cancelacion'
 import { formatearDuracion, formatearHora } from './fechas'
 
 const HORAS_MAXIMAS_CONEXION = 24
+const HORAS_APERTURA_CHECKIN = 48
+const HORAS_CIERRE_CHECKIN = 1
+const ESTADOS_CON_CHECKIN: (EstadoVuelo | null)[] = ['PROGRAMADO', 'EMBARCANDO', 'RETRASADO']
 
 export interface PresentacionEstado {
   etiqueta: string
@@ -79,8 +82,14 @@ export function presentarEstado(tramo: TramoItinerario): PresentacionEstado {
   }
 }
 
-/** El check-in deja de ofrecerse cuando el primer vuelo ya salió o fue cancelado. */
-export function ofreceCheckin(tramos: TramoItinerario[]): boolean {
-  const estado = tramos[0]?.estado
-  return estado === 'PROGRAMADO' || estado === 'EMBARCANDO' || estado === 'RETRASADO'
+/** Algún vuelo está dentro del plazo del check-in: de 48 h a 1 h antes de su salida. */
+export function ofreceCheckin(tramos: TramoItinerario[], ahora: Date): boolean {
+  return tramos.some((tramo) => {
+    const minutos = minutosEntre(ahora.toISOString(), tramo.salida)
+    return (
+      ESTADOS_CON_CHECKIN.includes(tramo.estado) &&
+      minutos >= HORAS_CIERRE_CHECKIN * 60 &&
+      minutos <= HORAS_APERTURA_CHECKIN * 60
+    )
+  })
 }

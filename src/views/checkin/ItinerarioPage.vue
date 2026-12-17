@@ -46,7 +46,9 @@ const tramos = computed(() => {
   return itinerario.value.tramos
 })
 const conexiones = computed(() => tramos.value.map((tramo, i) => textoConexion(tramo, tramos.value[i + 1])))
-const mostrarCheckin = computed(() => itinerario.value?.estadoReserva === 'CONFIRMADA' && ofreceCheckin(tramos.value))
+const mostrarCheckin = computed(
+  () => itinerario.value?.estadoReserva === 'CONFIRMADA' && ofreceCheckin(tramos.value, ahora.value),
+)
 const hayEstados = computed(() => tramos.value.some((tramo) => tramo.estado !== null))
 
 const subtitulo = computed(() => {
