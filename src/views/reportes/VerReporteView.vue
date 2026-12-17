@@ -175,7 +175,7 @@ onMounted(() => {
                 </article>
 
                 <article class="desglose-card">
-                  <span class="desglose-card__subtitulo">Adopción de Oferta Comercial</span>
+                  <span class="desglose-card__subtitulo">Clase de Cabina</span>
                   <dl class="desglose-lista">
                     <div class="desglose-lista__fila">
                       <dt>Economy</dt>
@@ -193,7 +193,7 @@ onMounted(() => {
                 </article>
 
                 <article class="desglose-card desglose-card--compacta">
-                  <span class="desglose-card__subtitulo">Adopción de Oferta Comercial</span>
+                  <span class="desglose-card__subtitulo">Familia Tarifaria</span>
                   <dl class="desglose-lista">
                     <div class="desglose-lista__fila">
                       <dt>Light</dt>
