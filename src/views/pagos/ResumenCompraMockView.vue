@@ -128,7 +128,8 @@ function manejarTimeoutPago(): void {
   mostrandoModalPago.value = false;
   void router.push({
     path: '/pago/tiempo-agotado',
-    query: { reservaId: RESERVA_ID_DEMO },
+    // Se conserva mock=true para que "Volver a intentar" regrese al resumen mock y no al flujo real.
+    query: construirQueryFlujo(),
   });
 }
 
