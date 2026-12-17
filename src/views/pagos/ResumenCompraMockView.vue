@@ -417,3 +417,456 @@ onUnmounted(() => {
     />
   </main>
 </template>
+
+<style scoped>
+.resumen-page {
+  min-height: 100vh;
+  background-color: #d8dade;
+  padding: 28px 16px 48px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  color: #111827;
+}
+
+.resumen-container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.stepper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 24px;
+  margin-bottom: 28px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  flex-wrap: wrap;
+}
+
+.stepper-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.stepper-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #4b5563;
+}
+
+.stepper-active {
+  color: #00449e;
+  font-weight: 700;
+}
+
+.step-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.step-check {
+  background-color: #bbf7d0;
+  color: #166534;
+}
+
+.step-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.step-number {
+  background-color: #00449e;
+  color: #ffffff;
+}
+
+.stepper-line {
+  width: 36px;
+  height: 1.5px;
+  background-color: #cbd5e1;
+}
+
+.stepper-line-active {
+  background-color: #00449e;
+}
+
+.hold-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border: 1px solid #00449e;
+  border-radius: 9999px;
+  color: #00449e;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.hold-timer strong {
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+.resumen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 24px;
+  align-items: start;
+}
+
+.resumen-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  margin-bottom: 4px;
+}
+
+.page-title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.aviso-mock {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+}
+
+.info-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.link-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #00449e;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.vuelo-linea {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.vuelo-tarifa {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.tabla-wrapper {
+  overflow-x: auto;
+}
+
+.pasajeros-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.pasajeros-table thead th {
+  padding: 0 12px 10px 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: #6b7280;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.pasajeros-table tbody td {
+  padding: 10px 12px 4px 0;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.texto-suave {
+  color: #6b7280;
+}
+
+.contacto-linea {
+  margin: 0;
+  font-size: 14px;
+  color: #111827;
+}
+
+.promo-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.promo-icon {
+  width: 20px;
+  height: 20px;
+  color: #6b7280;
+}
+
+.promo-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.promo-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.promo-input-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.promo-input-group input {
+  width: 100%;
+  padding: 8px 2px;
+  border: none;
+  border-bottom: 1.5px solid #9ca3af;
+  font-family: inherit;
+  font-size: 14px;
+  color: #111827;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.promo-input-group input:focus {
+  outline: none;
+  border-bottom-color: #00449e;
+}
+
+.promo-ok {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.promo-error {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: #b91c1c;
+}
+
+.btn-outline {
+  height: 40px;
+  padding: 0 28px;
+  border: 1.5px solid #00449e;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #00449e;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-outline:hover {
+  background-color: #eff6ff;
+}
+
+.volver-row {
+  margin-top: 6px;
+}
+
+.btn-volver {
+  padding: 0 34px;
+}
+
+.total-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 24px 22px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  position: sticky;
+  top: 24px;
+}
+
+.total-title {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.detalle-lista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detalle-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #374151;
+}
+
+.detalle-fila dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.detalle-descuento {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.total-divider {
+  margin: 16px 0 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.total-pagar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.total-pagar-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.total-pagar-valor {
+  font-size: 20px;
+  font-weight: 800;
+  color: #00449e;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-continuar {
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #00449e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-continuar:hover:not(:disabled) {
+  background-color: #00357a;
+}
+
+.btn-continuar:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.btn-card-icon {
+  width: 20px;
+  height: 15px;
+}
+
+.legal-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+@media (max-width: 880px) {
+  .resumen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .total-card {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .stepper-line {
+    display: none;
+  }
+
+  .promo-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style>
