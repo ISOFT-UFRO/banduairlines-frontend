@@ -104,37 +104,37 @@ const diaActivoInfo = computed(() => {
   )
 })
 
-// Datos simulados por índice relativo (0: anteayer, 1: ayer, 2: hoy)
+// Datos simulados diarios por índice relativo (0: anteayer, 1: ayer, 2: hoy)
 const datosPorIndice: MetricaDia[] = [
   {
-    vuelosOperados: '39',
-    variacionVuelos: '5,1%',
-    reservasConfirmadas: '948',
-    variacionReservas: '7,4%',
-    ingresosProcesados: '$74,2 M',
-    variacionIngresos: '6,8%',
-    ocupacionPromedio: '79,4%',
+    vuelosOperados: '6',
+    variacionVuelos: '2,0%',
+    reservasConfirmadas: '142',
+    variacionReservas: '4,4%',
+    ingresosProcesados: '$4.260.000',
+    variacionIngresos: '5,1%',
+    ocupacionPromedio: '69,5%',
     variacionOcupacion: '1,2%',
   },
   {
-    vuelosOperados: '41',
-    variacionVuelos: '6,9%',
-    reservasConfirmadas: '1.032',
-    variacionReservas: '9,3%',
-    ingresosProcesados: '$79,8 M',
-    variacionIngresos: '8,5%',
-    ocupacionPromedio: '81,1%',
-    variacionOcupacion: '1,5%',
+    vuelosOperados: '7',
+    variacionVuelos: '16,7%',
+    reservasConfirmadas: '158',
+    variacionReservas: '11,3%',
+    ingresosProcesados: '$4.740.000',
+    variacionIngresos: '11,3%',
+    ocupacionPromedio: '71,8%',
+    variacionOcupacion: '2,3%',
   },
   {
-    vuelosOperados: '44',
-    variacionVuelos: '8,4%',
-    reservasConfirmadas: '1.124',
-    variacionReservas: '12,7%',
-    ingresosProcesados: '$85,4 M',
-    variacionIngresos: '10,2%',
-    ocupacionPromedio: '82,6%',
-    variacionOcupacion: '1,8%',
+    vuelosOperados: '8',
+    variacionVuelos: '14,3%',
+    reservasConfirmadas: '176',
+    variacionReservas: '11,4%',
+    ingresosProcesados: '$5.280.000',
+    variacionIngresos: '11,4%',
+    ocupacionPromedio: '74,2%',
+    variacionOcupacion: '2,4%',
   },
 ]
 
@@ -271,10 +271,7 @@ const tooltip = computed(() => {
   const sumaRes = series.value.reservas.reduce((a, b) => a + b, 0)
   return {
     fecha: `${String(i).padStart(2, '0')}:00 hrs`,
-    ingresos: `$${((totalIng * series.value.ingresos[i]) / sumaIng).toLocaleString('es-CL', {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })} M`,
+    ingresos: `$${Math.round((totalIng * series.value.ingresos[i]) / sumaIng).toLocaleString('es-CL')}`,
     reservas: Math.round((totalRes * series.value.reservas[i]) / sumaRes).toLocaleString('es-CL'),
   }
 })
@@ -288,9 +285,9 @@ interface EstadoPagos {
 }
 
 const pagosPorIndice: EstadoPagos[] = [
-  { aprobados: 564, pendientes: 26, rechazados: 14, variacionAprobacion: '1,9%' },
-  { aprobados: 582, pendientes: 24, rechazados: 12, variacionAprobacion: '2,0%' },
-  { aprobados: 612, pendientes: 22, rechazados: 11, variacionAprobacion: '2,3%' },
+  { aprobados: 142, pendientes: 7, rechazados: 4, variacionAprobacion: '1,4%' },
+  { aprobados: 158, pendientes: 6, rechazados: 3, variacionAprobacion: '1,8%' },
+  { aprobados: 176, pendientes: 5, rechazados: 3, variacionAprobacion: '2,1%' },
 ]
 
 const pagosActuales = computed(() => {
@@ -320,22 +317,22 @@ interface RutaOcupacion {
 
 const rutasPorIndice: RutaOcupacion[][] = [
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 90.8 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 88.1 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 85.2 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 81.9 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 76.0 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 72.5 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 68.4 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 61.2 },
   ],
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 91.6 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 89.0 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 86.0 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 82.4 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 78.2 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 74.0 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 70.5 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 64.5 },
   ],
   [
-    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 92.4 },
-    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 89.8 },
-    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 86.7 },
-    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 83.1 },
+    { codigo: 'SCL → CJC', detalle: 'Santiago — Calama', ocupacion: 80.5 },
+    { codigo: 'SCL → PMC', detalle: 'Santiago — Puerto Montt', ocupacion: 76.4 },
+    { codigo: 'SCL → ZCO', detalle: 'Santiago — Temuco', ocupacion: 72.0 },
+    { codigo: 'SCL → ANF', detalle: 'Santiago — Antofagasta', ocupacion: 67.8 },
   ],
 ]
 
