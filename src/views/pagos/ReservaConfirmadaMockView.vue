@@ -96,3 +96,103 @@ onUnmounted(() => {
   }
 });
 </script>
+
+<template>
+  <main class="confirmada-page">
+    <div class="confirmada-container">
+      <header class="confirmada-header">
+        <span class="check-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5.5 12.5L10 17L18.5 7.5"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <div>
+          <h1 class="confirmada-title">Tu reserva está confirmada</h1>
+          <p class="confirmada-subtitle">
+            Enviamos el detalle y el comprobante a {{ emailContacto }}
+          </p>
+        </div>
+      </header>
+
+      <section class="reserva-card" aria-label="Detalle de reserva confirmada">
+        <div class="codigo-banner">
+          <div class="codigo-info">
+            <span class="codigo-eyebrow">CÓDIGO DE RESERVA</span>
+            <strong class="codigo-valor">{{ codigoEspaciado }}</strong>
+            <span class="codigo-caption">Úsalo para hacer check-in y gestionar tu viaje.</span>
+          </div>
+
+          <button type="button" class="btn-copiar" @click="copiarCodigo">
+            {{ copiado ? 'Código copiado' : 'Copiar código' }}
+          </button>
+        </div>
+
+        <div class="reserva-detalle">
+          <div class="vuelo-header">
+            <div>
+              <h2 class="vuelo-ruta">SCL 07:15 → PMC 09:00</h2>
+              <p class="vuelo-meta">Miércoles 14 de octubre de 2026 · BD 204 · Tarifa Light</p>
+            </div>
+            <span class="badge-pago">Pago aprobado</span>
+          </div>
+
+          <div class="tabla-wrapper">
+            <table class="pasajeros-table">
+              <thead>
+                <tr>
+                  <th>PASAJERO</th>
+                  <th>ASIENTO</th>
+                  <th>EQUIPAJE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="pasajero in pasajeros" :key="pasajero.asiento">
+                  <td>{{ pasajero.nombre }}</td>
+                  <td>{{ pasajero.asiento }}</td>
+                  <td>{{ pasajero.equipaje }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="total-row">
+            <span class="total-label">Total pagado</span>
+            <strong class="total-valor">{{ totalPagadoFormateado }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="acciones-row">
+        <button type="button" class="btn-primario" @click="descargarComprobante">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 4V15.5M12 15.5L7.5 11M12 15.5L16.5 11M5 19.5H19"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Descargar comprobante</span>
+        </button>
+
+        <button type="button" class="btn-secundario" @click="irACheckin">
+          Ir a check-in
+        </button>
+
+        <span class="checkin-hint">El check-in abre 48 horas antes del vuelo.</span>
+      </div>
+
+      <aside class="cuenta-banner">
+        <span>¿Quieres ver este viaje en Mis Viajes? Crea una cuenta con tu correo.</span>
+        <RouterLink to="/cuentas/registro" class="crear-cuenta-link">Crear cuenta</RouterLink>
+      </aside>
+    </div>
+  </main>
+</template>
