@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import InfoReservaModal from '../../components/checkin/InfoReservaModal.vue'
 import ReservaCard from '../../components/checkin/ReservaCard.vue'
 import SinReservas from '../../components/checkin/SinReservas.vue'
@@ -90,44 +92,55 @@ function verTarjetasDesdeInfo(reserva: ReservaCheckin) {
 </script>
 
 <template>
-  <main class="pagina">
-    <div class="contenido">
-      <header class="encabezado-pagina">
-        <h1 class="titulo">Mis reservas</h1>
-        <p class="subtitulo">Visualiza tus reservas</p>
-      </header>
+  <div class="checkin-marco">
+    <NavbarGlobal />
+    <main class="pagina">
+      <div class="contenido">
+        <header class="encabezado-pagina">
+          <h1 class="titulo">Mis reservas</h1>
+          <p class="subtitulo">Visualiza tus reservas</p>
+        </header>
 
-      <p v-if="cargando" class="mensaje">Cargando reservas...</p>
-      <div v-else-if="error" class="mensaje mensaje-error" role="alert">
-        <p>{{ error }}</p>
-        <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
+        <p v-if="cargando" class="mensaje">Cargando reservas...</p>
+        <div v-else-if="error" class="mensaje mensaje-error" role="alert">
+          <p>{{ error }}</p>
+          <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
+        </div>
+        <SinReservas v-else-if="reservas.length === 0" />
+        <div v-else class="lista">
+          <ReservaCard
+            v-for="reserva in reservas"
+            :key="reserva.codigo_pnr"
+            :reserva="reserva"
+            :puede-realizar-checkin="puedeRealizarCheckin"
+            :puede-modificar="puedeModificar"
+            @ver-tarjetas="verTarjetas"
+            @realizar-checkin="irAPantalla(PANTALLAS.realizarCheckin, $event)"
+            @cancelar="cancelarReserva"
+            @info="reservaInfo = $event"
+            @modificar="irAPantalla(PANTALLAS.modificarReserva, $event)"
+          />
+        </div>
       </div>
-      <SinReservas v-else-if="reservas.length === 0" />
-      <div v-else class="lista">
-        <ReservaCard
-          v-for="reserva in reservas"
-          :key="reserva.codigo_pnr"
-          :reserva="reserva"
-          :puede-realizar-checkin="puedeRealizarCheckin"
-          :puede-modificar="puedeModificar"
-          @ver-tarjetas="verTarjetas"
-          @realizar-checkin="irAPantalla(PANTALLAS.realizarCheckin, $event)"
-          @cancelar="cancelarReserva"
-          @info="reservaInfo = $event"
-          @modificar="irAPantalla(PANTALLAS.modificarReserva, $event)"
-        />
-      </div>
-    </div>
 
-    <InfoReservaModal :reserva="reservaInfo" @cerrar="reservaInfo = null" @ver-tarjetas="verTarjetasDesdeInfo" />
-  </main>
+      <InfoReservaModal :reserva="reservaInfo" @cerrar="reservaInfo = null" @ver-tarjetas="verTarjetasDesdeInfo" />
+    </main>
+    <FooterGlobal />
+  </div>
 </template>
 
 <style scoped>
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #d9d9d9;
+}
+
 .pagina {
   box-sizing: border-box;
   flex: 1;
-  min-height: 100svh;
+  min-height: 0;
   padding: 32px 16px 48px;
   background: #d9d9d9;
   font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;

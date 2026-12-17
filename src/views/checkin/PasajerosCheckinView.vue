@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import CabeceraBusqueda from '../../components/busqueda/CabeceraBusqueda.vue'
+import { useRoute } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import BotonAccion from '../../components/checkin/base/BotonAccion.vue'
 import InsigniaEstado from '../../components/checkin/base/InsigniaEstado.vue'
 import ModalDialogo from '../../components/checkin/base/ModalDialogo.vue'
@@ -14,7 +15,6 @@ import { SesionRequeridaError } from '../../services/checkin/sesion'
 import '../../styles/checkin.css'
 
 const route = useRoute()
-const router = useRouter()
 
 const codigo = computed(() =>
   typeof route.query.codigo === 'string' ? route.query.codigo.trim().toUpperCase() : '',
@@ -27,10 +27,6 @@ const modalAbierto = ref(false)
 const error = ref<string | null>(null)
 const exito = ref<string | null>(null)
 let solicitudActual = 0
-
-function irAlBuscador(): void {
-  void router.push({ name: 'checkin-formulario' })
-}
 
 function yaRealizoCheckin(pasajero: PasajeroCheckin): boolean {
   return pasajero.check_in === true || pasajero.check_in === 'REALIZADO'
@@ -114,10 +110,8 @@ async function confirmarCheckin(): Promise<void> {
 </script>
 
 <template>
-  <div class="checkin-modulo">
-    <div class="topbar-checkin">
-      <CabeceraBusqueda @volver-al-buscador="irAlBuscador" />
-    </div>
+  <div class="checkin-modulo checkin-marco">
+    <NavbarGlobal />
 
     <main class="pagina-checkin">
         <div class="pagina-checkin__contenido">
@@ -245,17 +239,21 @@ async function confirmarCheckin(): Promise<void> {
           </ModalDialogo>
         </div>
     </main>
+
+    <FooterGlobal />
   </div>
 </template>
 
 <style scoped>
-.topbar-checkin {
-  border-bottom: 1px solid #d6deea;
-  background: #fff;
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 .pagina-checkin {
-  min-height: 100svh;
+  flex: 1;
+  min-height: 0;
   padding: 38px 0 56px;
   background: #d9d9d9;
 }

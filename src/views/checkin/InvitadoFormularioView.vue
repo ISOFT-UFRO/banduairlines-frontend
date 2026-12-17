@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import { listarPasajerosInvitado } from '../../services/checkin/invitadoCheckinService'
 import '../../styles/checkin.css'
 
@@ -40,53 +42,65 @@ async function buscarPasajeros(): Promise<void> {
 </script>
 
 <template>
-  <main class="checkin-modulo invitado-formulario">
-    <form class="tarjeta-invitado" novalidate @submit.prevent="buscarPasajeros">
-      <p class="tarjeta-invitado__marca">BANDUAIRLINES · CHECK IN</p>
-      <h1 class="tarjeta-invitado__titulo">Check In</h1>
-      <p class="tarjeta-invitado__descripcion">Ingresa los datos de tu reserva</p>
+  <div class="checkin-marco">
+    <NavbarGlobal />
+    <main class="checkin-modulo invitado-formulario">
+      <form class="tarjeta-invitado" novalidate @submit.prevent="buscarPasajeros">
+        <p class="tarjeta-invitado__marca">BANDUAIRLINES · CHECK IN</p>
+        <h1 class="tarjeta-invitado__titulo">Check In</h1>
+        <p class="tarjeta-invitado__descripcion">Ingresa los datos de tu reserva</p>
 
-      <p v-if="error" class="tarjeta-invitado__error" role="alert">{{ error }}</p>
+        <p v-if="error" class="tarjeta-invitado__error" role="alert">{{ error }}</p>
 
-      <div class="tarjeta-invitado__campos">
-        <label class="tarjeta-invitado__campo">
-          <span>PNR</span>
-          <input
-            v-model="pnr"
-            type="text"
-            autocomplete="off"
-            maxlength="12"
-            placeholder="X7K2QP"
-            :disabled="cargando"
-            required
-          />
-        </label>
-        <label class="tarjeta-invitado__campo">
-          <span>Apellidos Titular</span>
-          <input
-            v-model="apellidos"
-            type="text"
-            autocomplete="family-name"
-            placeholder="Morales"
-            :disabled="cargando"
-            required
-          />
-        </label>
-      </div>
+        <div class="tarjeta-invitado__campos">
+          <label class="tarjeta-invitado__campo">
+            <span>PNR</span>
+            <input
+              v-model="pnr"
+              type="text"
+              autocomplete="off"
+              maxlength="12"
+              placeholder="X7K2QP"
+              :disabled="cargando"
+              required
+            />
+          </label>
+          <label class="tarjeta-invitado__campo">
+            <span>Apellidos Titular</span>
+            <input
+              v-model="apellidos"
+              type="text"
+              autocomplete="family-name"
+              placeholder="Morales"
+              :disabled="cargando"
+              required
+            />
+          </label>
+        </div>
 
-      <div class="tarjeta-invitado__acciones">
-        <button type="submit" :disabled="cargando">
-          {{ cargando ? 'Buscando...' : 'Check In' }}
-        </button>
-      </div>
-    </form>
-  </main>
+        <div class="tarjeta-invitado__acciones">
+          <button type="submit" :disabled="cargando">
+            {{ cargando ? 'Buscando...' : 'Check In' }}
+          </button>
+        </div>
+      </form>
+    </main>
+    <FooterGlobal />
+  </div>
 </template>
 
 <style scoped>
+.checkin-marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #d9d9d9;
+}
+
 .invitado-formulario {
   display: flex;
-  min-height: 100svh;
+  flex: 1;
+  min-height: 0;
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
