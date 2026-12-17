@@ -22,6 +22,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../../views/checkin/TarjetasView.vue'),
   },
   {
+    path: '/checkin/reservas/:codigo/itinerario',
+    name: 'checkin-itinerario',
+    component: () => import('../../views/checkin/ItinerarioPage.vue'),
+    props: (ruta) => ({ pnr: String(ruta.params.codigo) }),
+  },
+  {
     path: '/checkin/reservas/:codigo/cancelar',
     name: 'checkin-cancelar-reserva',
     component: () => import('../../views/checkin/CancelarReservaPage.vue'),
