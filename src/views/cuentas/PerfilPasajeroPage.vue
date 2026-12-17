@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BotonCerrarSesion from '../../components/cuentas/BotonCerrarSesion.vue'
+import CabeceraPerfil from '../../components/cuentas/CabeceraPerfil.vue'
 import { listarAdministradores } from '../../services/cuentas/administracionCuentasService'
 import { useRouter } from 'vue-router'
 import { inject, nextTick, onMounted, reactive, shallowRef, useId } from 'vue'
@@ -26,7 +26,6 @@ onMounted(async () => {
   }
 })
 const pantalla = shallowRef<'perfil' | 'datos' | 'correo' | 'clave'>('perfil')
-const existeRF7 = Object.keys(import.meta.glob('./ProgramaFrecuentePage.vue')).length > 0
 function ruta(destino: string) {
   void router.push(destino)
 }
@@ -42,7 +41,6 @@ const estadoCorreo = estado()
 const estadoClave = estado()
 const avisoPerfil = shallowRef('')
 const sesionVencida = shallowRef(false)
-const niveles: Record<string, string> = { BASICO: 'Básico', PLATA: 'Plata', ORO: 'Oro' }
 
 function manejarSesionVencida(error: unknown): boolean {
   if (!sesionPerfilVencida(error)) return false
@@ -206,17 +204,9 @@ function fecha(iso: string) {
       </section>
       <template v-else-if="perfil">
         <template v-if="pantalla === 'perfil'">
-          <h1 ref="tituloVista" tabindex="-1">Mi cuenta</h1>
-          <p class="persona">{{ perfil.nombres }} {{ perfil.apellidos }}</p>
-          <p v-if="perfil.nivel" class="nivel">Nivel actual: {{ niveles[perfil.nivel] }}</p>
-          <nav class="pestanas" aria-label="Secciones de mi cuenta">
-            <button type="button" class="primario" aria-current="page">Datos personales</button>
-            <button v-if="perfil.rol === 'PASAJERO' && existeRF7" type="button" @click="ruta('/cuentas/fidelizacion')">Nivel y beneficios</button>
-            <button v-if="perfil.rol === 'PASAJERO'" type="button" @click="ruta('/checkin/reservas')">Mostrar reservas vigentes</button>
-            <button v-if="perfil.rol === 'PASAJERO'" type="button" @click="ruta('/cuentas/historial-pagos')">Historial de pagos</button>
-            <button v-if="puedeAdministrar" type="button" @click="ruta('/cuentas/administradores')">Administrar cuentas de administrador</button>
-            <BotonCerrarSesion class="salir" />
-          </nav>
+          <CabeceraPerfil :perfil="perfil" :puede-administrar="puedeAdministrar">
+            <h1 ref="tituloVista" tabindex="-1">Mi cuenta</h1>
+          </CabeceraPerfil>
           <p v-if="avisoPerfil" class="aviso" role="status">{{ avisoPerfil }}</p>
           <div class="rejilla">
             <section class="tarjeta">
@@ -306,10 +296,7 @@ function fecha(iso: string) {
 h1, h2, p, dl, dt, dd { margin: 0; }
 h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.17; }
 h2 { font-size: 22px; line-height: 1.25; }
-.persona { margin-top: 4px; }
-.nivel { color: #0057bb; font-size: .87rem; }
-.pestanas { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 24px; }
-.pestanas button { min-width: min(100%, 174px); }
+.cabecera-perfil { margin-bottom: 24px; }
 .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .tarjeta { border-radius: 14px; background: white; padding: clamp(18px, 2vw, 30px); display: grid; align-content: start; gap: 12px; box-sizing: border-box; min-width: 0; }
 .baja { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
@@ -333,9 +320,7 @@ input { box-sizing: border-box; min-height: 42px; width: 100%; padding: 6px 8px;
 .ayuda { font-size: .88rem; color: #475569; }
 [role='alert'] { color: #9d1d2f; }
 :focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
-.pestanas .salir { margin-left: auto; min-width: auto; }
 @media (max-width: 740px) {
   .rejilla { grid-template-columns: 1fr; }
-  .pestanas button { width: 100%; }
 }
 </style>
