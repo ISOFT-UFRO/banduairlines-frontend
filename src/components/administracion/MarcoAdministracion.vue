@@ -39,6 +39,10 @@ const sinAccesoPropio = ['/administracion/configuracion', '/administracion/track
 function abrirCuenta() {
   const origin = route.fullPath
   abrirCuentaAdministracion(() => {
+    if (sesionAdministracion.value && router.hasRoute('cuentas-perfil')) {
+      void router.push({ name: 'cuentas-perfil' })
+      return
+    }
     if (!sesionAdministracion.value) volverAlIniciarSesion(origin)
     void router.push({ name: 'cuentas-inicio-sesion', query: { redirect: origin } })
   })

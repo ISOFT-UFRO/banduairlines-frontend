@@ -45,6 +45,7 @@ const accionesRapidas = [
   { label: 'Configurar tarifa', route: 'admin-tarifa-nueva' },
   { label: 'Nueva promoción', route: 'admin-promociones-nuevo' },
   { label: 'Programar vuelo', route: 'admin-vuelo-nuevo' },
+  { label: 'Gestionar administradores', route: 'cuentas-administradores' },
 ]
 </script>
 

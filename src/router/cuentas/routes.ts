@@ -66,7 +66,13 @@ const routes = [
   {
     path: '/cuentas/administradores',
     name: 'cuentas-administradores',
-    component: protegerVista(AdministracionCuentasPage),
+    component: protegerVista(AdministracionCuentasPage, {
+      permitir: usuario => usuario.rol === 'ADMINISTRADOR',
+      tituloSinPermiso: 'Acceso restringido',
+      mensajeSinPermiso: 'La gestión de cuentas administrativas está disponible solo para administradores.',
+      accionSinPermiso: 'Volver a mi perfil',
+      destinoSinPermiso: '/cuentas/perfil',
+    }),
   },
   rutaProgramaFrecuente,
   {
