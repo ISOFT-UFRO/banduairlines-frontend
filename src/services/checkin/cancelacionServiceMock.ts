@@ -2,7 +2,6 @@ import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE, PORCENTAJE_DES
 import type { CuponReembolso, ResultadoCancelacion, SolicitudCancelacion } from '../../types/checkin/cancelacion'
 import type { Reserva } from '../../types/checkin/reserva'
 import {
-  codigoCupon,
   motivoNoCancelable,
   MS_POR_MINUTO,
   nombreCompleto,
@@ -29,6 +28,14 @@ export const ESCENARIOS: EscenarioCancelacion[] = [
   'pendiente-pago',
 ]
 
+// Mismo formato que CancelacionService.java: RB + 10 caracteres, sin O/0 ni I/1.
+const ALFABETO_CUPON = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+function generarCodigoCupon(): string {
+  const sufijo = Array.from({ length: 10 }, () => ALFABETO_CUPON[Math.floor(Math.random() * ALFABETO_CUPON.length)])
+  return `RB${sufijo.join('')}`
+}
+
 function esperar(ms: number): Promise<void> {
   return new Promise((resolver) => setTimeout(resolver, ms))
 }
@@ -45,23 +52,39 @@ export function crearReservaDemo(pnr: string, escenario: EscenarioCancelacion, a
   const salida1 = primeraSalidaDemo(escenario, ahora)
   const desde = (minutos: number) => new Date(salida1.getTime() + minutos * MS_POR_MINUTO).toISOString()
   const sinReembolso = escenario === 'sin-reembolso'
+  const conCheckin = escenario === 'con-checkin'
 
   return {
     pnr,
     estado: escenario === 'pendiente-pago' ? 'PENDIENTE_PAGO' : 'CONFIRMADA',
     correoContacto: 'camila.fuentes@correo.cl',
     pack: sinReembolso
-      ? { codigo: 'LIGHT', nombre: 'Pack Light', permiteReembolso: false }
-      : { codigo: 'PLUS', nombre: 'Pack Plus', permiteReembolso: true },
+      ? { nombre: 'Pack Light', permiteReembolso: false }
+      : { nombre: 'Pack Plus', permiteReembolso: true },
     pasajeros: [
-      { idPasajero: 1, nombre: 'Camila', apellido: 'Fuentes', tipo: 'ADULTO', checkinRealizado: false },
-      { idPasajero: 2, nombre: 'Sofía', apellido: 'Morales', tipo: 'NINO', checkinRealizado: false },
+      {
+        idPasajero: 1,
+        nombre: 'Camila',
+        apellido: 'Fuentes',
+        tipo: 'ADULTO',
+        checkinRealizado: false,
+        recibeCupon: !sinReembolso,
+      },
+      {
+        idPasajero: 2,
+        nombre: 'Sofía',
+        apellido: 'Morales',
+        tipo: 'NINO',
+        checkinRealizado: false,
+        recibeCupon: !sinReembolso,
+      },
       {
         idPasajero: 3,
         nombre: 'Diego',
         apellido: 'Morales',
         tipo: 'ADULTO',
-        checkinRealizado: escenario === 'con-checkin',
+        checkinRealizado: conCheckin,
+        recibeCupon: !sinReembolso && !conCheckin,
       },
     ],
     tramos: [
@@ -129,8 +152,8 @@ export function crearCancelacionServiceMock(
 
       const emitidoEn = ahora.toISOString()
       const validoHasta = sumarMeses(ahora, MESES_VIGENCIA_CUPON).toISOString()
-      const cupones: CuponReembolso[] = beneficiarios.map((pasajero, indice) => ({
-        codigo: codigoCupon(reserva.pnr, indice),
+      const cupones: CuponReembolso[] = beneficiarios.map((pasajero) => ({
+        codigo: generarCodigoCupon(),
         idPasajero: pasajero.idPasajero,
         nombrePasajero: nombreCompleto(pasajero),
         porcentajeDescuento: PORCENTAJE_DESCUENTO_CUPON,
@@ -143,7 +166,6 @@ export function crearCancelacionServiceMock(
         pnr: reserva.pnr,
         estado: 'CANCELADA',
         canceladaEn: emitidoEn,
-        correoEnvio: reserva.correoContacto,
         cupones,
       }
     },

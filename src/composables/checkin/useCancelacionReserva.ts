@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { MESES_VIGENCIA_CUPON, MINUTOS_LIMITE_CANCELACION_ONLINE } from '../../constants/checkin/cancelacion'
 import { codigoDeError, mensajeDeError, type CancelacionService } from '../../services/checkin/cancelacionService'
 import type {
+  CodigoErrorCancelacion,
   IntentoFallido,
   MotivoCancelacion,
   PasoCancelacion,
@@ -9,7 +10,6 @@ import type {
 } from '../../types/checkin/cancelacion'
 import type { Reserva } from '../../types/checkin/reserva'
 import {
-  codigoCupon,
   motivoNoCancelable,
   pasajerosConCheckin,
   pasajerosConCupon,
@@ -24,8 +24,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
   const resultado = ref<ResultadoCancelacion | null>(null)
   const intentoFallido = ref<IntentoFallido | null>(null)
   const mensajeErrorCarga = ref('')
-  // false cuando la reserva no se puede cancelar: volver a cargar no cambia nada.
-  const errorReintentable = ref(true)
+  const codigoErrorCarga = ref<CodigoErrorCancelacion>('DESCONOCIDO')
   const modalAbierto = ref(false)
   const procesando = ref(false)
 
@@ -42,16 +41,15 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
 
   const correoEnvio = computed(() => reserva.value?.correoContacto ?? '')
 
-  const codigoEjemplo = computed(() => (reserva.value ? codigoCupon(reserva.value.pnr, 0) : ''))
   const vencimientoEjemplo = computed(() => sumarMeses(ahora.value, MESES_VIGENCIA_CUPON))
 
   function dentroDelPlazo(): boolean {
     return !!reserva.value && puedeCancelarOnline(reserva.value, ahora.value, MINUTOS_LIMITE_CANCELACION_ONLINE)
   }
 
-  function mostrarError(mensaje: string, reintentable: boolean) {
+  function mostrarError(mensaje: string, codigo: CodigoErrorCancelacion) {
     mensajeErrorCarga.value = mensaje
-    errorReintentable.value = reintentable
+    codigoErrorCarga.value = codigo
     paso.value = 'error-carga'
   }
 
@@ -68,12 +66,12 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
       reserva.value = datos
       const motivo = motivoNoCancelable(datos)
       if (motivo) {
-        mostrarError(motivo, false)
+        mostrarError(motivo, 'RESERVA_NO_CANCELABLE')
       } else {
         paso.value = dentroDelPlazo() ? 'revision' : 'fuera-de-plazo'
       }
     } catch (error) {
-      mostrarError(mensajeDeError(error), codigoDeError(error) !== 'RESERVA_NO_CANCELABLE')
+      mostrarError(mensajeDeError(error), codigoDeError(error))
     }
   }
 
@@ -113,7 +111,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
         }
         paso.value = 'error-emision'
       } else {
-        mostrarError(mensajeDeError(error), codigo !== 'RESERVA_NO_CANCELABLE')
+        mostrarError(mensajeDeError(error), codigo)
       }
     } finally {
       procesando.value = false
@@ -131,7 +129,7 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     resultado,
     intentoFallido,
     mensajeErrorCarga,
-    errorReintentable,
+    codigoErrorCarga,
     modalAbierto,
     procesando,
     formulario,
@@ -140,7 +138,6 @@ export function useCancelacionReserva(pnr: Ref<string>, servicio: CancelacionSer
     cantidadCupones,
     hayPasajerosConCheckin,
     correoEnvio,
-    codigoEjemplo,
     vencimientoEjemplo,
     cargar,
     abrirConfirmacion,

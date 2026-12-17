@@ -21,8 +21,7 @@ export function pasajerosConCheckin(reserva: Reserva): PasajeroReserva[] {
 }
 
 export function pasajerosConCupon(reserva: Reserva): PasajeroReserva[] {
-  if (!reserva.pack.permiteReembolso) return []
-  return reserva.pasajeros.filter((pasajero) => !pasajero.checkinRealizado)
+  return reserva.pasajeros.filter((pasajero) => pasajero.recibeCupon)
 }
 
 export function motivoNoCancelable(reserva: Pick<Reserva, 'pnr' | 'estado'>): string | null {
@@ -61,10 +60,6 @@ export function minutosParaSalida(reserva: Reserva, ahora: Date): number {
 export function puedeCancelarOnline(reserva: Reserva, ahora: Date, minutosLimite: number): boolean {
   const msRestantes = Date.parse(primerTramo(reserva).salida) - ahora.getTime()
   return msRestantes >= minutosLimite * MS_POR_MINUTO
-}
-
-export function codigoCupon(pnr: string, indice: number): string {
-  return `CUP-${pnr}-${String(indice + 1).padStart(2, '0')}`
 }
 
 export function esCorreoValido(correo: string): boolean {

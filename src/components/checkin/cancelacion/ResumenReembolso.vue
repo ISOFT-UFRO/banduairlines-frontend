@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  CODIGO_CUPON_EJEMPLO,
   CONDICIONES_CUPON,
   MESES_VIGENCIA_CUPON,
   PORCENTAJE_DESCUENTO_CUPON,
@@ -16,7 +17,6 @@ import TarjetaCupon from './TarjetaCupon.vue'
 const props = defineProps<{
   pack: PackTarifario
   cantidadCupones: number
-  codigoEjemplo: string
   vencimientoEjemplo: Date
 }>()
 
@@ -42,7 +42,7 @@ const textoCupones = computed(() =>
 
       <TarjetaCupon
         encabezado="Así se verá cada cupón"
-        :codigo="codigoEjemplo"
+        :codigo="CODIGO_CUPON_EJEMPLO"
         :detalle="`1 pasaje · uso único · válido hasta el ${formatearFecha(vencimientoEjemplo)}`"
       />
 

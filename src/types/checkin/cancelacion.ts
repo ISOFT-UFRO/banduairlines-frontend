@@ -24,8 +24,6 @@ export interface ResultadoCancelacion {
   pnr: string
   estado: 'CANCELADA'
   canceladaEn: string
-  /** Correo de contacto de la reserva: los cupones siempre se envían ahí. */
-  correoEnvio: string
   cupones: CuponReembolso[]
 }
 

@@ -31,6 +31,7 @@ const CON_MENSAJE_PROPIO = new Set<CodigoErrorCancelacion>([
   'ACCESO_DENEGADO',
   'DEMASIADOS_INTENTOS',
   'SIN_CONEXION',
+  'SERVICIO_NO_DISPONIBLE',
   'DESCONOCIDO',
 ])
 
@@ -57,6 +58,14 @@ export function codigoDesdeApi(
     case 'CONFLICTO':
     case 'REGLA_NEGOCIO':
       return 'RESERVA_NO_CANCELABLE'
+    // El endpoint no existe en el backend desplegado: no confundirlo con una reserva inexistente.
+    case 'ERROR_HTTP_404':
+    case 'ERROR_HTTP_405':
+      return 'SERVICIO_NO_DISPONIBLE'
+    // Otra operación tocó la reserva a la vez: se puede reintentar.
+    case 'CONFLICTO_CONCURRENCIA':
+    case 'RESTRICCION_DE_DATOS':
+      return 'DESCONOCIDO'
     case 'SERVICIO_EXTERNO':
       return operacion === 'cancelar' ? 'EMISION_CUPONES' : 'DESCONOCIDO'
   }

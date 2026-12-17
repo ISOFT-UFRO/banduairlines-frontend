@@ -9,6 +9,9 @@ export const PORCENTAJE_DESCUENTO_CUPON = 100
 
 export const MESES_VIGENCIA_CUPON = 12
 
+/** Solo ilustrativo: mismo formato que genera el backend (RB + 10 caracteres al azar). */
+export const CODIGO_CUPON_EJEMPLO = 'RBK7M2QX9PLA'
+
 export interface OpcionMotivo {
   valor: MotivoCancelacion
   etiqueta: string
