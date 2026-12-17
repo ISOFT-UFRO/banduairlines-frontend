@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import '../../styles/reserva.css'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import { leerIdConfirmacion, rutas } from '../../composables/reservas/navegacion'
 
 import { ErrorApi } from '../../services/reservas/httpClient'
@@ -152,7 +154,9 @@ async function guardarEnMisViajes() {
 </script>
 
 <template>
-  <div class="modulo-reservas fondo-flujo">
+  <div class="pagina-confirmacion">
+    <NavbarGlobal />
+    <div class="modulo-reservas fondo-flujo pagina-confirmacion__contenido">
     <div class="flujo-angosto">
       <p v-if="cargando" role="status" class="estado">Cargando tu reserva…</p>
 
@@ -267,6 +271,8 @@ async function guardarEnMisViajes() {
         </section>
       </template>
     </div>
+  </div>
+  <FooterGlobal />
   </div>
 </template>
 
@@ -449,5 +455,16 @@ td {
 
 .aviso {
   margin: 1rem 0;
+}
+
+.pagina-confirmacion {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #d9d9d9;
+}
+
+.pagina-confirmacion__contenido {
+  flex: 1;
 }
 </style>

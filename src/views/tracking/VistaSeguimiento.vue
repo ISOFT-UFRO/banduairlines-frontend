@@ -6,7 +6,7 @@ import CabeceraTracking from '../../components/tracking/CabeceraTracking.vue'
 import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
 import ListaVuelos from '../../components/tracking/ListaVuelos.vue'
 import MensajeError from '../../components/tracking/MensajeError.vue'
-import PieTracking from '../../components/tracking/PieTracking.vue'
+import FooterGlobal from '../../core/FooterGlobal.vue'
 import { usarSesion } from '../../composables/tracking/sesion'
 import type { ApiError, ResumenVuelo, SeguimientoVuelo } from '../../types/tracking/tracking'
 
@@ -95,7 +95,7 @@ void Promise.all([
         </div>
       </div>
     </main>
-    <PieTracking />
+    <FooterGlobal />
   </div>
 </template>
 

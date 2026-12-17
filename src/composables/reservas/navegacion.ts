@@ -52,7 +52,7 @@ export function leerIdConfirmacion(query: LocationQuery): number | null {
 
 /** Login de CUENTAS con regreso al paso indicado del flujo. */
 export function urlInicioSesion(volverA: Paso): string {
-  return conQuery(rutas.inicioSesion, { redirigir: `${rutas.flujo}#${volverA}` })
+  return conQuery(rutas.inicioSesion, { redirect: `${rutas.flujo}#${volverA}` })
 }
 
 const PARAMETROS_SELECCION = ['tramos', 'pack', 'adultos', 'ninos', 'bebes', 'alternativaId', 'ciudades']

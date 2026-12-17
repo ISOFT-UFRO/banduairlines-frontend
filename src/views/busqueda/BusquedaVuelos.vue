@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import CabeceraBusqueda from '../../components/busqueda/CabeceraBusqueda.vue'
+import FooterGlobal from '../../core/FooterGlobal.vue'
+import NavbarGlobal from '../../core/NavbarGlobal.vue'
 import FormularioVuelos from '../../components/busqueda/FormularioVuelos.vue'
 import IconoBusqueda from '../../components/busqueda/IconoBusqueda.vue'
 import ResultadosVuelos from '../../components/busqueda/ResultadosVuelos.vue'
@@ -300,7 +301,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <CabeceraBusqueda @volver-al-buscador="modificar" />
+  <NavbarGlobal @volver-al-buscador="modificar" />
   <main ref="principal" class="contenedor" tabindex="-1">
     <template v-if="!busqueda">
       <h1 class="solo-lectores">Buscar vuelos</h1>
@@ -405,13 +406,5 @@ onUnmounted(() => {
       </dialog>
     </template>
   </main>
-  <footer class="pie-pagina">
-    <div class="contenedor">
-      <a href="#" aria-label="Inicio de BanduAirlines" @click.prevent="modificar">
-        <img src="/busqueda/logo-banduairlines.png" alt="BanduAirlines" width="260" height="73" />
-      </a>
-      <p>© {{ new Date().getFullYear() }} BanduAirlines Chile. Universidad de La Frontera, Temuco.</p>
-      <img class="ufro" src="/busqueda/ufro.webp" alt="Universidad de La Frontera" width="72" height="72" />
-    </div>
-  </footer>
+  <FooterGlobal @inicio="modificar" />
 </template>
