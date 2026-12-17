@@ -2,13 +2,25 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { EstadoCheckin, ReservaCheckin } from '../../services/checkin/reservasService'
 
-const props = defineProps<{ reserva: ReservaCheckin }>()
+// puedeRealizarCheckin / puedeModificar: false mientras la pantalla destino no esté registrada,
+// para no mostrar botones que no llevan a ninguna parte.
+const props = withDefaults(
+  defineProps<{
+    reserva: ReservaCheckin
+    puedeRealizarCheckin?: boolean
+    puedeModificar?: boolean
+  }>(),
+  {
+    puedeRealizarCheckin: true,
+    puedeModificar: true,
+  },
+)
 
 const emit = defineEmits<{
   (e: 'realizar-checkin', reserva: ReservaCheckin): void //Fernando RF-06, lleva a "/checkin/checkin"
   (e: 'ver-tarjetas', reserva: ReservaCheckin): void //Tomas, Pantalla ver tarjetas de embarque
   (e: 'cancelar', reserva: ReservaCheckin): void //Gaspar, cancelar reserva RF-08
-  (e: 'info', reserva: ReservaCheckin): void // TODO: definir pantalla
+  (e: 'info', reserva: ReservaCheckin): void // Resumen de la reserva y ventana de check-in
   (e: 'modificar', reserva: ReservaCheckin): void //Menú de opciones: Modificar reserva, lleva a "/checkin/cambio/asiento"
 }>()
 
@@ -74,6 +86,10 @@ const PRESENTACION: Record<EstadoCheckin, Presentacion> = {
 const estado = computed(() => props.reserva.check_in)
 const vista = computed(() => PRESENTACION[estado.value] ?? PRESENTACION.NO_DISPONIBLE)
 
+const botonBanner = computed(() =>
+  estado.value === 'DISPONIBLE' && !props.puedeRealizarCheckin ? null : vista.value.bannerBoton,
+)
+
 const fechaSalida = computed(() => props.reserva.fecha_salida.split('-').reverse().join('/'))
 
 function accionBanner() {
@@ -86,7 +102,7 @@ function accionBanner() {
   <article class="reserva" :class="`estado-${estado.toLowerCase()}`">
     <header class="cabecera">
       <div>
-        <h2 class="destino">Destino: {{ reserva.pais_destino }}</h2>
+        <h2 class="reserva-destino">Destino: {{ reserva.pais_destino }}</h2>
         <p class="codigo">Código: <span>{{ reserva.codigo_pnr }}</span></p>
       </div>
       <div class="cabecera-acciones">
@@ -97,7 +113,7 @@ function accionBanner() {
             <path d="M12 11v6M12 7.5v.01" stroke-linecap="round" />
           </svg>
         </button>
-        <div ref="menu" class="menu">
+        <div v-if="puedeModificar" ref="menu" class="menu">
           <button
             type="button"
             class="icono-boton"
@@ -137,13 +153,13 @@ function accionBanner() {
           <p class="banner-titulo">{{ vista.bannerTitulo }}</p>
           <p>{{ vista.bannerTexto }}</p>
         </div>
-        <button v-if="vista.bannerBoton" type="button" class="boton banner-boton" @click="accionBanner">
-          {{ vista.bannerBoton }}
+        <button v-if="botonBanner" type="button" class="boton banner-boton" @click="accionBanner">
+          {{ botonBanner }}
         </button>
       </div>
 
       <div class="paneles">
-        <section class="panel">
+        <section class="reserva-panel">
           <h3 class="panel-titulo">Reserva</h3>
           <dl>
             <dt>Fecha de salida</dt>
@@ -153,12 +169,12 @@ function accionBanner() {
             <dt>Check-in</dt>
             <dd>{{ vista.checkin }}</dd>
           </dl>
-          <button type="button" class="boton boton-secundario" @click="emit('ver-tarjetas', reserva)">
+          <button type="button" class="boton boton-contorno" @click="emit('ver-tarjetas', reserva)">
             Listar tarjetas de embarque
           </button>
         </section>
 
-        <section class="panel">
+        <section class="reserva-panel">
           <h3 class="panel-titulo">Titular</h3>
           <dl>
             <dt>Nombres</dt>
@@ -171,7 +187,7 @@ function accionBanner() {
         </section>
       </div>
 
-      <section class="panel panel-cancelar">
+      <section class="reserva-panel panel-cancelar">
         <div>
           <h3 class="cancelar-titulo">Cancelar reserva</h3>
           <p class="cancelar-texto">Puedes cancelar tu reserva</p>
@@ -232,7 +248,7 @@ function accionBanner() {
   background: var(--cabecera);
 }
 
-.destino {
+.reserva-destino {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
@@ -376,7 +392,7 @@ function accionBanner() {
   align-items: start;
 }
 
-.panel {
+.reserva-panel {
   padding: 12px 14px;
   border: 1px solid #e3e3e3;
   border-left: 3px solid var(--gris-panel);
@@ -463,13 +479,13 @@ dd {
   background: #effcef;
 }
 
-.boton-secundario {
+.boton-contorno {
   border-color: var(--azul);
   background: #fff;
   color: var(--azul);
 }
 
-.boton-secundario:hover {
+.boton-contorno:hover {
   background: #eef3fb;
 }
 

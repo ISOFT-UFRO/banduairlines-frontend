@@ -59,7 +59,7 @@ async function confirmar() {
 
     <div v-if="error" class="alerta" role="alert">{{ error }}</div>
 
-    <label class="campo">
+    <label class="campo-busqueda">
       <span class="campo-label">Correo</span>
       <input
         v-model="correo"
@@ -70,7 +70,7 @@ async function confirmar() {
       />
     </label>
 
-    <label class="campo">
+    <label class="campo-busqueda">
       <span class="campo-label">Código de reserva</span>
       <input
         v-model="codigo"
@@ -144,7 +144,7 @@ async function confirmar() {
   color: var(--rojo);
 }
 
-.campo {
+.campo-busqueda {
   display: block;
   margin-bottom: 20px;
 }
@@ -157,7 +157,7 @@ async function confirmar() {
   color: var(--azul-oscuro);
 }
 
-.campo input {
+.campo-busqueda input {
   box-sizing: border-box;
   width: 100%;
   padding: 8px 7px;
@@ -171,11 +171,11 @@ async function confirmar() {
   outline: none;
 }
 
-.campo input::placeholder {
+.campo-busqueda input::placeholder {
   color: #a8a8a8;
 }
 
-.campo input:focus {
+.campo-busqueda input:focus {
   border-bottom-color: var(--azul);
 }
 

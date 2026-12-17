@@ -44,34 +44,34 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
 
     <div class="revision__columnas">
       <TarjetaSeccion titulo="Cupón por pasajero">
-        <table class="tabla">
+        <table class="tabla-pasajeros">
           <thead>
             <tr>
               <th scope="col">Pasajero</th>
               <th scope="col">Estado</th>
-              <th scope="col" class="tabla__derecha">Reembolso</th>
+              <th scope="col" class="tabla-pasajeros__derecha">Reembolso</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="pasajero in reserva.pasajeros" :key="pasajero.idPasajero">
-              <th scope="row" class="tabla__nombre">{{ nombreCompleto(pasajero) }}</th>
+              <th scope="row" class="tabla-pasajeros__nombre">{{ nombreCompleto(pasajero) }}</th>
               <td>
                 <InsigniaEstado :tono="pasajero.checkinRealizado ? 'info' : 'neutro'">
                   {{ pasajero.checkinRealizado ? 'Check-in realizado' : 'Sin check-in' }}
                 </InsigniaEstado>
               </td>
-              <td class="tabla__derecha">
+              <td class="tabla-pasajeros__derecha">
                 <InsigniaEstado v-if="idsConCupon.has(pasajero.idPasajero)" tono="exito">
                   Cupón {{ PORCENTAJE_DESCUENTO_CUPON }}%
                 </InsigniaEstado>
-                <span v-else class="tabla__sin-cupon">Sin cupón</span>
+                <span v-else class="tabla-pasajeros__sin-cupon">Sin cupón</span>
               </td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
               <th scope="row" colspan="2">Cupones a emitir</th>
-              <td class="tabla__derecha tabla__total">
+              <td class="tabla-pasajeros__derecha tabla-pasajeros__total">
                 {{ pluralizar(pasajerosConCupon.length, 'cupón', 'cupones') }}
               </td>
             </tr>
@@ -115,13 +115,13 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
   padding-top: 4px;
 }
 
-.tabla {
+.tabla-pasajeros {
   width: 100%;
   border-collapse: collapse;
 }
 
-.tabla th,
-.tabla td {
+.tabla-pasajeros th,
+.tabla-pasajeros td {
   padding: 12px 0;
   border-bottom: 1px solid var(--color-borde);
   font-weight: 400;
@@ -129,7 +129,7 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
   vertical-align: middle;
 }
 
-.tabla thead th {
+.tabla-pasajeros thead th {
   padding-top: 0;
   font-size: 12px;
   font-weight: 600;
@@ -137,28 +137,28 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
   color: var(--color-texto-secundario);
 }
 
-.tabla tfoot th,
-.tabla tfoot td {
+.tabla-pasajeros tfoot th,
+.tabla-pasajeros tfoot td {
   padding-bottom: 0;
   border-bottom: 0;
 }
 
-.tabla tfoot th,
-.tabla .tabla__nombre {
+.tabla-pasajeros tfoot th,
+.tabla-pasajeros .tabla-pasajeros__nombre {
   font-weight: 600;
   color: var(--color-texto);
 }
 
-.tabla .tabla__derecha {
+.tabla-pasajeros .tabla-pasajeros__derecha {
   text-align: right;
 }
 
-.tabla__sin-cupon {
+.tabla-pasajeros__sin-cupon {
   font-weight: 500;
   color: var(--color-peligro);
 }
 
-.tabla .tabla__total {
+.tabla-pasajeros .tabla-pasajeros__total {
   font-size: 20px;
   font-weight: 700;
   line-height: 28px;

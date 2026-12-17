@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import InfoReservaModal from '../../components/checkin/InfoReservaModal.vue'
 import ReservaCard from '../../components/checkin/ReservaCard.vue'
 import SinReservas from '../../components/checkin/SinReservas.vue'
 import { obtenerReserva } from '../../services/checkin/reservaGuardada'
 import { listarReservasUsuario, type ReservaCheckin } from '../../services/checkin/reservasService'
-import { obtenerToken, SesionRequeridaError } from '../../services/checkin/sesion'
+import { SesionRequeridaError, usarSesion } from '../../services/checkin/sesion'
+import '../../styles/checkin.css'
 
 const router = useRouter()
+const route = useRoute()
+const sesion = usarSesion()
 
 const reservas = ref<ReservaCheckin[]>([])
 const cargando = ref(false)
 const error = ref<string | null>(null)
+const sesionExpirada = ref(false)
+const reservaInfo = ref<ReservaCheckin | null>(null)
 
 // Con sesión se listan las reservas del token; sin sesión, la encontrada en el formulario invitado
 async function cargarReservas() {
   error.value = null
+  sesionExpirada.value = false
 
-  if (!obtenerToken()) {
+  if (!sesion.value) {
     const guardada = obtenerReserva()
     reservas.value = guardada ? [guardada] : []
     return
@@ -28,16 +35,20 @@ async function cargarReservas() {
     reservas.value = await listarReservasUsuario()
   } catch (e) {
     reservas.value = []
-    error.value =
-      e instanceof SesionRequeridaError
-        ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus reservas.'
-        : 'No pudimos cargar tus reservas. Intenta nuevamente más tarde.'
+    sesionExpirada.value = e instanceof SesionRequeridaError
+    error.value = sesionExpirada.value
+      ? 'Tu sesión expiró. Inicia sesión nuevamente para ver tus reservas.'
+      : 'No pudimos cargar tus reservas. Intenta nuevamente más tarde.'
   } finally {
     cargando.value = false
   }
 }
 
-onMounted(cargarReservas)
+// Se recarga al iniciar o cerrar sesión (banduairlines:sesion-cambiada), también desde otra pestaña.
+watch(() => sesion.value?.token, cargarReservas, { immediate: true })
+
+// Tras iniciar sesión, Cuentas devuelve al usuario a esta misma pantalla.
+const inicioSesion = { path: '/cuentas/inicio-sesion', query: { redirect: route.fullPath } }
 
 function verTarjetas(reserva: ReservaCheckin) {
   router.push({
@@ -54,52 +65,61 @@ function cancelarReserva(reserva: ReservaCheckin) {
   })
 }
 
-// Pantallas de compañeros del módulo. Reciben la reserva por ?codigo=PNR.
+// Pantallas de compañeros del módulo (Fernando, RF-04 y RF-06). Reciben la reserva por ?codigo=PNR.
+// Aún no están en src/router/checkin/routes.ts: sus botones se ocultan hasta que se registren.
 const PANTALLAS = {
-  realizarCheckin: '/checkin/checkin', // Fernando, RF-06
+  realizarCheckin: '/checkin/checkin',
   modificarReserva: '/checkin/cambio/asiento',
 } as const
 
-const aviso = ref<string | null>(null)
+const rutaRegistrada = (path: string) => router.getRoutes().some((r) => r.path === path)
+const puedeRealizarCheckin = rutaRegistrada(PANTALLAS.realizarCheckin)
+const puedeModificar = rutaRegistrada(PANTALLAS.modificarReserva)
 
-// Mientras la pantalla no esté registrada en el router se avisa en vez de navegar a una página vacía.
 function irAPantalla(path: string, reserva: ReservaCheckin) {
-  aviso.value = null
-  if (!router.getRoutes().some((r) => r.path === path)) {
-    aviso.value = 'Esta funcionalidad aún no está disponible. Intenta nuevamente más tarde.'
-    return
-  }
   router.push({
     path,
     query: { codigo: reserva.codigo_pnr },
   })
+}
+
+function verTarjetasDesdeInfo(reserva: ReservaCheckin) {
+  reservaInfo.value = null
+  verTarjetas(reserva)
 }
 </script>
 
 <template>
   <main class="pagina">
     <div class="contenido">
-      <header class="encabezado">
+      <header class="encabezado-pagina">
         <h1 class="titulo">Mis reservas</h1>
         <p class="subtitulo">Visualiza tus reservas</p>
       </header>
 
       <p v-if="cargando" class="mensaje">Cargando reservas...</p>
-      <div v-else-if="error" class="mensaje mensaje-error" role="alert">{{ error }}</div>
+      <div v-else-if="error" class="mensaje mensaje-error" role="alert">
+        <p>{{ error }}</p>
+        <RouterLink v-if="sesionExpirada" :to="inicioSesion" class="boton-sesion">Iniciar sesión</RouterLink>
+      </div>
       <SinReservas v-else-if="reservas.length === 0" />
       <div v-else class="lista">
-        <p v-if="aviso" class="mensaje mensaje-aviso" role="status">{{ aviso }}</p>
         <ReservaCard
           v-for="reserva in reservas"
           :key="reserva.codigo_pnr"
           :reserva="reserva"
+          :puede-realizar-checkin="puedeRealizarCheckin"
+          :puede-modificar="puedeModificar"
           @ver-tarjetas="verTarjetas"
           @realizar-checkin="irAPantalla(PANTALLAS.realizarCheckin, $event)"
           @cancelar="cancelarReserva"
+          @info="reservaInfo = $event"
           @modificar="irAPantalla(PANTALLAS.modificarReserva, $event)"
         />
       </div>
     </div>
+
+    <InfoReservaModal :reserva="reservaInfo" @cerrar="reservaInfo = null" @ver-tarjetas="verTarjetasDesdeInfo" />
   </main>
 </template>
 
@@ -121,7 +141,7 @@ function irAPantalla(path: string, reserva: ReservaCheckin) {
   text-align: left;
 }
 
-.encabezado {
+.encabezado-pagina {
   margin-bottom: 18px;
 }
 
@@ -154,8 +174,28 @@ function irAPantalla(path: string, reserva: ReservaCheckin) {
   color: #c62828;
 }
 
-.mensaje-aviso {
-  border-left: 3px solid #005ae0;
+.mensaje-error p {
+  margin: 0;
+}
+
+.boton-sesion {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: #005ae0;
+  font-size: 11px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.boton-sesion:hover {
+  background: #0049b8;
+}
+
+.boton-sesion:focus-visible {
+  outline: 2px solid #005ae0;
+  outline-offset: 2px;
 }
 
 .lista {

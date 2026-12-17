@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import type { TarjetaEmbarque } from '../../services/checkin/tarjetasService'
 
 const props = defineProps<{ tarjeta: TarjetaEmbarque }>()
@@ -27,11 +27,16 @@ function nombreArchivo(): string {
   return `tarjeta-embarque-${codigo_pnr}-${limpio(nombre).charAt(0)}${limpio(apellido)}`
 }
 
+// Deshace la impresión en curso. Se llama en afterprint y también al desmontar, porque si el
+// componente desaparece antes, html.checkin-imprimiendo ocultaría el resto de la app al imprimir.
+let limpiarImpresion: (() => void) | null = null
+
 // Formato de documento, simplemente se corta la parte que importa al momento de descargar.
 async function imprimir() {
   const elemento = raiz.value
   if (!elemento) return
 
+  limpiarImpresion?.()
   emitida.value = fechaEmision(new Date())
   await nextTick()
 
@@ -42,16 +47,21 @@ async function imprimir() {
 
   const tituloOriginal = document.title
   const limpiar = () => {
+    window.removeEventListener('afterprint', limpiar)
     copia.remove()
     document.documentElement.classList.remove('checkin-imprimiendo')
     document.title = tituloOriginal
+    limpiarImpresion = null
   }
+  limpiarImpresion = limpiar
 
   document.documentElement.classList.add('checkin-imprimiendo')
   document.title = nombreArchivo()
   window.addEventListener('afterprint', limpiar, { once: true })
   window.print()
 }
+
+onBeforeUnmount(() => limpiarImpresion?.())
 </script>
 
 <template>
@@ -89,7 +99,7 @@ async function imprimir() {
 
       <div class="cuerpo">
         <div class="datos">
-          <section class="panel">
+          <section class="tarjeta-panel">
             <h3 class="panel-titulo">Tramo</h3>
             <dl class="grilla">
               <div>
@@ -107,7 +117,7 @@ async function imprimir() {
             </dl>
           </section>
 
-          <section class="panel">
+          <section class="tarjeta-panel">
             <h3 class="panel-titulo">Embarque</h3>
             <dl class="grilla">
               <div>
@@ -249,7 +259,7 @@ async function imprimir() {
   gap: 8px;
 }
 
-.panel {
+.tarjeta-panel {
   padding: 10px 12px;
   border: 1px solid #e3e3e3;
   border-left: 3px solid var(--gris-panel);

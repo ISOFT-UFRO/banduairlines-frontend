@@ -2,7 +2,10 @@ import { encabezadoAutorizacion, SesionRequeridaError } from './sesion'
 import type { BuscarReservaRequest } from './reservasService'
 
 // En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
-const API_URL: string = import.meta.env.DEV ? '' : import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+// En producción, sin VITE_API_URL se usa el mismo dominio que sirve el frontend.
+const API_URL: string = import.meta.env.DEV
+  ? ''
+  : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '')
 
 // TarjetaResponseDTO.java (Backend)
 export interface TarjetaEmbarque {

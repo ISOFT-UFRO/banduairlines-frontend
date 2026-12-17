@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import BuscarReservaForm from '../../components/checkin/BuscarReservaForm.vue'
 import { guardarReserva } from '../../services/checkin/reservaGuardada'
 import type { ReservaCheckin } from '../../services/checkin/reservasService'
+import '../../styles/checkin.css'
 
 const router = useRouter()
 
