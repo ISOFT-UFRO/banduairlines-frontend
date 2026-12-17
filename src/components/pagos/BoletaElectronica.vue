@@ -126,14 +126,14 @@ const formatearNumero = (valor: number): string => {
           <span class="field-label">SEÑOR(A)</span>
           <span class="field-value-bold">{{ props.boleta.receptorNombre }}</span>
         </div>
-        <div class="field-group">
+        <div v-if="props.boleta.receptorDireccion" class="field-group">
           <span class="field-label">DIRECCIÓN</span>
           <span class="field-value-sub">{{ props.boleta.receptorDireccion }}</span>
         </div>
       </div>
 
       <div class="receptor-col">
-        <div class="field-group">
+        <div v-if="props.boleta.receptorRut" class="field-group">
           <span class="field-label">RUT</span>
           <span class="field-value-bold">{{ props.boleta.receptorRut }}</span>
         </div>
@@ -144,7 +144,7 @@ const formatearNumero = (valor: number): string => {
       </div>
     </section>
 
-    <section class="section-block">
+    <section v-if="props.boleta.itinerario.length" class="section-block">
       <h2 class="section-title">Itinerario</h2>
 
       <div class="itinerario-list">
@@ -181,9 +181,9 @@ const formatearNumero = (valor: number): string => {
         </div>
       </div>
 
-      <div class="tarifa-meta-row">
-        <span class="badge-no-reembolsable">{{ props.boleta.condicionTarifa }}</span>
-        <span class="ticket-iata">
+      <div v-if="props.boleta.condicionTarifa || props.boleta.billeteIata" class="tarifa-meta-row">
+        <span v-if="props.boleta.condicionTarifa" class="badge-no-reembolsable">{{ props.boleta.condicionTarifa }}</span>
+        <span v-if="props.boleta.billeteIata" class="ticket-iata">
           Billete IATA / Ticket Number: {{ props.boleta.billeteIata }}
         </span>
       </div>
@@ -207,7 +207,7 @@ const formatearNumero = (valor: number): string => {
               <td class="col-cant">{{ item.cantidad }}</td>
               <td class="col-desc">
                 <div class="item-desc-main">{{ item.descripcion }}</div>
-                <div class="item-desc-sub">Pasajero: {{ item.pasajero }}</div>
+                <div v-if="item.pasajero" class="item-desc-sub">Pasajero: {{ item.pasajero }}</div>
               </td>
               <td class="col-num green-amount">{{ formatearNumero(item.precioUnitarioCLP) }}</td>
               <td class="col-num green-amount">{{ formatearNumero(item.montoCLP) }}</td>
@@ -230,8 +230,7 @@ const formatearNumero = (valor: number): string => {
           <div class="total-row total-final-row">
             <span class="total-final-label">TOTAL</span>
             <span class="total-final-val">$ {{ formatearNumero(props.boleta.totalCLP) }}</span>
-          </div>
-        </div>
+          </div>        </div>
       </div>
     </section>
 

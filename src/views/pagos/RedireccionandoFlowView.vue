@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
+import { urlFlowSegura } from '../../services/pagos/navegacion';
 
 interface Props {
   urlFlow?: string;
@@ -23,8 +24,10 @@ onMounted(() => {
   if (props.autoRedirigir) {
     timerRedireccion = setTimeout(() => {
       emit('redirigir');
-      if (props.urlFlow) {
-        window.location.href = props.urlFlow;
+      // Flow es externo: se sale de la SPA, pero solo hacia http(s) o un fragmento.
+      const destino = urlFlowSegura(props.urlFlow);
+      if (destino) {
+        window.location.href = destino;
       }
     }, props.delayMs);
   }

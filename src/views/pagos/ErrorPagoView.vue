@@ -1,17 +1,28 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { destinoReintento, usarNavegacionPagos } from '../../services/pagos/navegacion';
 
 interface Props {
   tipo?: 'procesamiento' | 'tiempo-agotado';
+  reservaId?: number | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   tipo: 'procesamiento',
+  reservaId: null,
 });
 
 const emit = defineEmits<{
   (e: 'reintentar'): void;
 }>();
+
+const { router, escuchaPadre } = usarNavegacionPagos();
+
+function reintentar(): void {
+  emit('reintentar');
+  // Sin un padre que decida, se vuelve al resumen de la compra (contrato de Reservas) o al inicio.
+  if (router && !escuchaPadre('reintentar')) void router.push(destinoReintento(props.reservaId));
+}
 
 const tituloError = computed<string>(() => {
   return props.tipo === 'tiempo-agotado'
@@ -51,7 +62,7 @@ const tituloError = computed<string>(() => {
       <button
         type="button"
         class="retry-button"
-        @click="emit('reintentar')"
+        @click="reintentar"
       >
         Volver a intentar
       </button>
