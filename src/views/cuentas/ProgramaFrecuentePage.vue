@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { computed, inject, nextTick, onMounted, ref, shallowRef, useId } from 'vue'
+import CabeceraPerfil from '../../components/cuentas/CabeceraPerfil.vue'
 import ListaMovimientosPuntos from './ListaMovimientosPuntos.vue'
 import { crearServicioFidelizacion, mensajeFidelizacion, solicitudFidelizacionKey,
   type NivelFidelizacion, type PaginaMovimientos, type ResumenFidelizacion,
@@ -13,13 +14,7 @@ const props = defineProps<{ solicitar?: SolicitudFidelizacion }>()
 const solicitar = props.solicitar ?? inject(solicitudFidelizacionKey)
 const api = solicitar ? crearServicioFidelizacion(solicitar) : null
 const id = useId()
-const nombre = ref('')
-const existePerfil = Object.keys(import.meta.glob('./PerfilPasajeroPage.vue')).length > 0
 const categorias: NivelFidelizacion[] = ['BASICO', 'PLATA', 'ORO']
-function abrirPerfil() {
-  if (!existePerfil) return
-  void router.push('/cuentas/perfil')
-}
 const resumen = shallowRef<ResumenFidelizacion | null>(null)
 const cargando = ref(false)
 const errorResumen = ref('')
@@ -86,32 +81,13 @@ async function cerrarHistorial() {
   botonHistorial.value?.focus()
 }
 
-onMounted(() => {
-  void cargarResumen()
-  if (solicitar) {
-    void solicitar<{ nombres: string; apellidos: string }>('/api/v1/cuentas/actual', {
-      method: 'GET', cache: 'no-store', redirect: 'error',
-    }).then(usuario => { nombre.value = [usuario.nombres, usuario.apellidos].filter(Boolean).join(' ') })
-      .catch(error => {
-        nombre.value = ''
-        manejarSesionVencida(error)
-      })
-  }
-})
+onMounted(() => cargarResumen())
 </script>
 
 <template>
   <div class="rf7">
   <main class="viajero">
-    <header class="cuenta">
-      <h1>Mi cuenta</h1>
-      <p v-if="nombre">{{ nombre }}</p>
-      <p v-if="resumen" class="nivel">Nivel actual: {{ nivel[resumen.nivelActual] }}</p>
-      <nav class="pestanas" aria-label="Secciones de mi cuenta">
-        <button v-if="existePerfil" type="button" @click="abrirPerfil">Datos personales</button>
-        <button type="button" class="primario" aria-current="page">Nivel y beneficios</button>
-      </nav>
-    </header>
+    <CabeceraPerfil :nivel-actual="resumen?.nivelActual" />
     <p v-if="!api" role="status">Inicia sesión como pasajero para ver tu programa.</p>
     <p v-else-if="cargando" role="status">Cargando resumen…</p>
     <section v-else-if="sesionVencida" class="tarjeta">
@@ -198,15 +174,12 @@ onMounted(() => {
 <style scoped>
 .rf7 { --azul: #005be7; --oscuro: #06234b; min-height: 100vh; color: var(--oscuro); background: #d9d9d9; text-align: left; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; letter-spacing: normal; }
 .viajero { display: grid; gap: 16px; align-content: start; box-sizing: border-box; width: min(100%, 1450px); margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; }
-.pestanas, .cabecera, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.pestanas { margin-top: 20px; }
-.pestanas button { min-width: min(100%, 174px); }
+.cabecera, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .cabecera { justify-content: space-between; }
-.cuenta > p { margin-top: 4px; }
+.cabecera-perfil { margin-bottom: 8px; }
 .tarjeta { display: grid; gap: 14px; border-radius: 14px; padding: clamp(16px, 2vw, 30px); background: #fff; }
 .resumen { display: grid; gap: 12px; }
-h1, h2, h3, p, dl, dd { margin: 0; }
-h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.17; }
+h2, h3, p, dl, dd { margin: 0; }
 h2 { font-size: 22px; } h3 { font-size: 1.38rem; }
 .metricas, .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
 .metricas > div, .niveles > article { border-radius: 12px; padding: 14px 18px; background: white; overflow-wrap: anywhere; border: 2px solid transparent; }
