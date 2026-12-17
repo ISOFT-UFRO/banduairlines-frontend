@@ -12,6 +12,7 @@ import { protegerVista } from '../../utils/cuentas/protegerVista'
 import { defineComponent, h } from 'vue'
 import type { Component } from 'vue'
 import CuentasLayout from '../../components/cuentas/CuentasLayout.vue'
+import HistorialPagosPage from '../../views/cuentas/HistorialPagosPage.vue'
 
 // Check-in y Tracking solicitan acceso incluso cuando Cuentas no está montado.
 if (typeof window !== 'undefined') {
@@ -50,6 +51,13 @@ const routes = [
     component: CatalogoBeneficiosPage,
   },
   rutaPerfilPasajero,
+  {
+    path: '/cuentas/historial-pagos',
+    name: 'cuentas-historial-pagos',
+    component: protegerVista(HistorialPagosPage, {
+      permitir: usuario => usuario.rol === 'PASAJERO',
+    }),
+  },
   {
     path: '/cuentas/baja',
     name: 'cuentas-baja',

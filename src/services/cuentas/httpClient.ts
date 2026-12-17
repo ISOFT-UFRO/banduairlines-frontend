@@ -40,7 +40,8 @@ interface OpcionesSolicitud extends RequestInit {
 export async function solicitarApi<T>(ruta: string, opciones: OpcionesSolicitud = {}): Promise<T> {
   const { tokenJwt, ...init } = opciones
   const headers = new Headers(init.headers)
-  headers.set('Accept', 'application/json')
+  const pdf = headers.get('Accept') === 'application/pdf'
+  if (!pdf) headers.set('Accept', 'application/json')
   if (init.body !== undefined) headers.set('Content-Type', 'application/json')
   if (tokenJwt) headers.set('Authorization', 'Bearer ' + tokenJwt)
 
@@ -57,6 +58,10 @@ export async function solicitarApi<T>(ruta: string, opciones: OpcionesSolicitud 
   }
 
   const tipoContenido = respuesta.headers.get('content-type') ?? ''
+  if (pdf && respuesta.ok) {
+    if (!/^application\/pdf\b/i.test(tipoContenido)) throw new Error('La respuesta no es un PDF.')
+    return await respuesta.blob() as T
+  }
   const cuerpo: unknown = /^application\/(?:[\w.-]+\+)?json\b/i.test(tipoContenido)
     ? await respuesta.json().catch(() => null)
     : await respuesta.text().catch(() => '')

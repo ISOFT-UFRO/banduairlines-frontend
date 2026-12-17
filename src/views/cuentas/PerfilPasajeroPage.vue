@@ -213,6 +213,7 @@ function fecha(iso: string) {
             <button type="button" class="primario" aria-current="page">Datos personales</button>
             <button v-if="perfil.rol === 'PASAJERO' && existeRF7" type="button" @click="ruta('/cuentas/fidelizacion')">Nivel y beneficios</button>
             <button v-if="perfil.rol === 'PASAJERO'" type="button" @click="ruta('/checkin/reservas')">Mostrar reservas vigentes</button>
+            <button v-if="perfil.rol === 'PASAJERO'" type="button" @click="ruta('/cuentas/historial-pagos')">Historial de pagos</button>
             <button v-if="puedeAdministrar" type="button" @click="ruta('/cuentas/administradores')">Administrar cuentas de administrador</button>
             <BotonCerrarSesion class="salir" />
           </nav>
