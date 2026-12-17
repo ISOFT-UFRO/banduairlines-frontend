@@ -1,5 +1,4 @@
-import { shallowRef, watch } from 'vue'
-import { sesionAdministracion, ErrorApi, solicitar } from './api'
+import { solicitar } from './api'
 import type { ClaseCabina } from './tarifas'
 
 export interface Aeronave {
@@ -22,58 +21,14 @@ export interface Asiento extends DatosAsiento {
   aeronaveId: number
 }
 
-export const aeronavesConocidas = shallowRef<Aeronave[]>([])
-const claveAeronavesRecientes = 'bandu.admin.recentAircraft'
-const limiteAeronavesRecientes = 30
-
-watch(sesionAdministracion, () => { aeronavesConocidas.value = [] }, { flush: 'sync' })
-
-function idsRecientes(): number[] {
-  try {
-    const values: unknown = JSON.parse(sessionStorage.getItem(claveAeronavesRecientes) ?? '[]')
-    return Array.isArray(values)
-      ? [...new Set(values.filter((id): id is number => Number.isSafeInteger(id) && id > 0))].slice(0, limiteAeronavesRecientes)
-      : []
-  } catch {
-    return []
-  }
+export const estadosAeronave: Record<Aeronave['estado'], string> = {
+  ACTIVA: 'Activa',
+  MANTENIMIENTO: 'En mantenimiento',
+  RETIRADA: 'Retirada',
 }
 
-function guardarIdsRecientes(ids: number[]) {
-  try {
-    sessionStorage.setItem(claveAeronavesRecientes, JSON.stringify(ids.slice(0, limiteAeronavesRecientes)))
-  } catch {
-    // Las consultas de esta pestaña siguen disponibles en memoria.
-  }
-}
-
-export function recordarAeronave(aircraft: Aeronave, rememberId = true) {
-  if (!sesionAdministracion.value) return
-  aeronavesConocidas.value = [
-    ...aeronavesConocidas.value.filter(item => item.id !== aircraft.id),
-    aircraft,
-  ].sort((left, right) => left.matricula.localeCompare(right.matricula, 'es-CL'))
-  if (rememberId) guardarIdsRecientes([aircraft.id, ...idsRecientes().filter(id => id !== aircraft.id)])
-}
-
-export async function recuperarAeronavesRecientes(signal: AbortSignal) {
-  await Promise.resolve()
-  signal.throwIfAborted()
-  const current = new Set(aeronavesConocidas.value.map(aircraft => aircraft.id))
-  const missing = new Set<number>()
-  const results = await Promise.allSettled(idsRecientes().filter(id => !current.has(id)).map(async id => {
-    try {
-      const aircraft = await obtenerAeronave(id, signal)
-      if (!signal.aborted) recordarAeronave(aircraft, false)
-    } catch (error) {
-      if (error instanceof ErrorApi && error.status === 404) missing.add(id)
-      else throw error
-    }
-  }))
-  if (signal.aborted) return
-  if (missing.size) guardarIdsRecientes(idsRecientes().filter(id => !missing.has(id)))
-  const failure = results.find(result => result.status === 'rejected')
-  if (failure) throw failure.reason
+export function listarAeronaves(signal: AbortSignal) {
+  return solicitar<Aeronave[]>('/admin/aeronaves', { signal })
 }
 
 export function obtenerAeronave(id: number, signal: AbortSignal) {
@@ -85,6 +40,24 @@ export function crearAeronave(matricula: string, modelo: string, asientos: Datos
     method: 'POST',
     body: JSON.stringify({ matricula, modelo, asientos }),
   })
+}
+
+export function actualizarAeronave(id: number, matricula: string, modelo: string) {
+  return solicitar<Aeronave>('/admin/aeronaves/' + id, {
+    method: 'PUT',
+    body: JSON.stringify({ matricula, modelo }),
+  })
+}
+
+export function cambiarEstadoAeronave(id: number, activo: boolean) {
+  return solicitar<Aeronave>('/admin/aeronaves/' + id + '/estado', {
+    method: 'PATCH',
+    body: JSON.stringify({ activo }),
+  })
+}
+
+export function eliminarAeronave(id: number) {
+  return solicitar<void>('/admin/aeronaves/' + id, { method: 'DELETE' })
 }
 
 export function listarAsientos(aircraftId: number, signal: AbortSignal) {
@@ -100,6 +73,14 @@ export function crearAsiento(aircraftId: number, seat: DatosAsiento) {
     esPreferente: String(seat.esPreferente),
   })
   return solicitar<Asiento>('/admin/asientos?' + params, { method: 'POST' })
+}
+
+export function actualizarAsiento(id: number, seat: DatosAsiento) {
+  return solicitar<Asiento>('/admin/asientos/' + id, { method: 'PUT', body: JSON.stringify(seat) })
+}
+
+export function eliminarAsiento(id: number) {
+  return solicitar<void>('/admin/asientos/' + id, { method: 'DELETE' })
 }
 
 export function codigoAsiento(seat: DatosAsiento) {

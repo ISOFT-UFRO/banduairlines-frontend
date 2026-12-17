@@ -25,7 +25,7 @@ const connection = computed(() => trip.value?.tramos[1])
   <section class="admin-card admin-route-form admin-consultation" :aria-busy="loading">
     <div class="admin-consultation-intro">
       <h2>Configuración del viaje</h2>
-      <p>Los vuelos se consultan en Búsqueda. La gestión de itinerarios está pendiente.</p>
+      <p>Los vuelos se consultan en Búsqueda.</p>
     </div>
     <template v-if="trip && firstLeg">
       <CampoAdministracion label="Vuelos del itinerario" :line-asset="line1">

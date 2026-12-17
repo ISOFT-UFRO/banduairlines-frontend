@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import TablaAdministracion from './TablaAdministracion.vue'
 import AvisoAdministracion from './AvisoAdministracion.vue'
+import BotonBorrarFiltros from './BotonBorrarFiltros.vue'
 import BuscadorAdministracion from './BuscadorAdministracion.vue'
 import EncabezadoPagina from './EncabezadoPagina.vue'
 import { sesionAdministracion, mensajeError } from '../../services/administracion/api'
@@ -99,6 +100,11 @@ function dismissNotice() {
     void router.replace({ query })
   }
 }
+
+function clearFilters() {
+  search.value = type.value = ''
+  if (status.value === 'inactive') status.value = 'active'
+}
 </script>
 
 <template>
@@ -106,7 +112,7 @@ function dismissNotice() {
     <RouterLink class="admin-button primary admin-catalog-create" :to="{ name: 'admin-' + resource + '-nuevo' }">{{ createLabel }}</RouterLink>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar">
+  <div class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" :label="searchLabel" />
     <template v-if="filterOptions">
       <select v-model="status" class="admin-button admin-filter" aria-label="Filtrar por estado">
@@ -118,6 +124,7 @@ function dismissNotice() {
         <option value="">Tipo descuento</option>
         <option v-for="(label, key) in filterOptions" :key="key" :value="key">{{ label }}</option>
       </select>
+      <BotonBorrarFiltros :active="!!(search || type) || status === 'inactive'" @clear="clearFilters" />
     </template>
   </div>
 

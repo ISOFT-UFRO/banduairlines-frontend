@@ -132,3 +132,7 @@ export function actualizarPrecioTarifa(flight: number, id: number, precio: numbe
     method: 'PUT', body: JSON.stringify({ precio }),
   })
 }
+
+export function eliminarTarifa(flight: number, id: number) {
+  return solicitar<void>(rutaTarifas(flight) + '/' + id, { method: 'DELETE' })
+}

@@ -109,7 +109,7 @@ async function submit() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Crear / editar ruta" subtitle="La ruta conecta dos aeropuertos registrados." />
+  <EncabezadoPagina :title="id ? 'Editar ruta' : 'Crear ruta'" subtitle="La ruta conecta dos aeropuertos registrados." />
 
   <form class="admin-card admin-route-form" @submit.prevent="submit">
     <h2>Datos de la ruta</h2>

@@ -2,81 +2,82 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
-import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
+import BotonBorrarFiltros from '../../components/administracion/BotonBorrarFiltros.vue'
 import BuscadorAdministracion from '../../components/administracion/BuscadorAdministracion.vue'
-import DialogoCriteriosVuelo from '../../components/administracion/DialogoCriteriosVuelo.vue'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
-import { sesionAdministracion } from '../../services/administracion/api'
-import { buscarVuelos } from '../../services/administracion/tarifas'
-import { consultaCriterios, fechaVuelo, estadoVuelo, estadosVuelo, interpretarCriterios, filaProgramacion, vuelosProgramados, filaBusqueda, type CriteriosVuelo } from '../../services/administracion/vuelos'
+import { fechaVuelo, estadoVuelo, estadosVuelo, listarVuelos, vueloFinalizado, type VueloProgramado } from '../../services/administracion/vuelos'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const router = useRouter()
-const criteria = computed(() => interpretarCriterios(route.query))
-const finder = ref(false)
-const search = ref('')
-const state = ref('')
-const didSave = computed(() => route.query.guardado === '1')
-const { data, loading, error, refresh } = usarDatosAdministracion(signal => criteria.value
-  ? buscarVuelos(criteria.value.origin, criteria.value.destination, criteria.value.date, signal)
-  : undefined,
-)
+const { data: flights, loading, error, refresh } = usarDatosAdministracion(listarVuelos)
+const queryText = (value: unknown) => typeof value === 'string' ? value : ''
+const search = ref(queryText(route.query.codigo))
+const path = ref(queryText(route.query.ruta))
+const date = ref(queryText(route.query.fecha))
+const state = ref(queryText(route.query.estado))
+const filtered = computed(() => !!(search.value || path.value || date.value || state.value))
 
+const flightPath = (flight: VueloProgramado) => flight.origenCodigoIata + '-' + flight.destinoCodigoIata
+const paths = computed(() => [...new Set((flights.value ?? []).map(flightPath))].sort())
 const rows = computed(() => {
-  const registered = new Map(vuelosProgramados.value.map(item => [item.id, item]))
-  const source = criteria.value
-    ? (data.value ?? []).map(item => filaBusqueda(item, registered.get(item.id)?.aeronaveMatricula))
-    : vuelosProgramados.value.map(filaProgramacion)
   const term = search.value.trim().toLocaleLowerCase('es-CL')
-  return source.filter(item =>
-    (!state.value || item.state === state.value)
-    && item.code.toLocaleLowerCase('es-CL').includes(term),
+  return (flights.value ?? []).filter(item =>
+    (!state.value || item.estado === state.value)
+    && (!path.value || flightPath(item) === path.value)
+    && (!date.value || item.salidaProgramada.startsWith(date.value))
+    && item.codigoVuelo.toLocaleLowerCase('es-CL').includes(term),
   )
 })
 
-function openFinder() {
-  if (sesionAdministracion.value) finder.value = true
-  else emit('request-login')
+// Los filtros quedan en la dirección para conservarlos al volver desde el detalle.
+async function openDetail(id: number) {
+  const filters = { codigo: search.value, ruta: path.value, fecha: date.value, estado: state.value }
+  await router.replace({ query: Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) })
+  await router.push({ name: 'admin-vuelo-detalle', params: { id } })
 }
 
-function select(criteria: CriteriosVuelo) {
-  finder.value = false
-  void router.replace({ query: consultaCriterios(criteria) })
+function clearFilters() {
+  search.value = path.value = date.value = state.value = ''
 }
 </script>
 
 <template>
-  <EncabezadoPagina title="Vuelos" subtitle="Consulta la programación entregada por el módulo Búsqueda.">
+  <EncabezadoPagina title="Vuelos" subtitle="Consulta y administra la programación de vuelos.">
     <RouterLink class="admin-button primary" :to="{ name: 'admin-vuelo-nuevo' }">Programar vuelo</RouterLink>
   </EncabezadoPagina>
 
   <div class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar código de vuelo" />
-    <button class="admin-button" type="button" @click="openFinder">Ruta</button>
-    <button class="admin-button" type="button" @click="openFinder">{{ criteria ? criteria.date : 'Fecha' }}</button>
+    <select v-model="path" class="admin-button admin-filter" aria-label="Filtrar por ruta">
+      <option value="">Todas las rutas</option>
+      <option v-for="item in paths" :key="item">{{ item }}</option>
+    </select>
+    <input v-model="date" type="date" class="admin-button admin-filter" aria-label="Filtrar por fecha de salida">
     <select v-model="state" class="admin-button admin-filter" aria-label="Filtrar por estado">
-      <option value="">Estado</option>
+      <option value="">Todos los estados</option>
       <option v-for="(label, value) in estadosVuelo" :key="value" :value="value">{{ label }}</option>
     </select>
-    <button v-if="criteria" class="admin-text-button" type="button" @click="router.replace({ query: {} })">Quitar ruta y fecha</button>
+    <BotonBorrarFiltros :active="filtered" @clear="clearFilters" />
   </div>
-
-  <AvisoAdministracion v-if="didSave" title="Programación guardada" @dismiss="router.replace({ query: consultaCriterios(criteria) })" />
 
   <TablaAdministracion label="Vuelos" :headers="['Código', 'Ruta', 'Avión', 'Salida', 'Estado', 'Acciones']"
     table-class="admin-flight-list-table" :empty="!rows.length" :loading="loading" :error="error"
-    :empty-message="criteria ? 'No hay vuelos que coincidan con la búsqueda.' : 'Busca por ruta y fecha o programa un vuelo.'"
+    :empty-message="flights?.length ? 'No hay vuelos que coincidan con la búsqueda.' : 'Todavía no hay vuelos programados.'"
     @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
-      <colgroup><col style="width: 9.2%"><col style="width: 11.7%"><col style="width: 10.6%"><col style="width: 15%"><col style="width: 11.1%"><col></colgroup>
+      <colgroup><col style="width: 11%"><col style="width: 11.7%"><col style="width: 12%"><col style="width: 17%"><col style="width: 12%"><col></colgroup>
     </template>
     <tr v-for="flight in rows" :key="flight.id">
-      <td>{{ flight.code }}</td><td>{{ flight.origin }}-{{ flight.destination }}</td><td>{{ flight.registration ?? '—' }}</td>
-      <td>{{ fechaVuelo(flight.departure, false) }}</td><td>{{ estadoVuelo(flight.state) }}</td>
-      <td><RouterLink class="admin-button compact" :to="{ name: 'admin-vuelo-detalle', params: { id: flight.id }, query: consultaCriterios(criteria) }">Ver detalle</RouterLink></td>
+      <td>{{ flight.codigoVuelo }}</td><td>{{ flightPath(flight) }}</td><td>{{ flight.aeronaveMatricula }}</td>
+      <td>{{ fechaVuelo(flight.salidaProgramada) }}</td><td>{{ estadoVuelo(flight.estado) }}</td>
+      <td>
+        <div class="admin-row-actions">
+          <button type="button" class="admin-button compact" @click="openDetail(flight.id)">Ver detalle</button>
+          <RouterLink v-if="!vueloFinalizado(flight)" class="admin-button compact" :to="{ name: 'admin-vuelo-editar', params: { id: flight.id } }">Editar</RouterLink>
+        </div>
+      </td>
     </tr>
   </TablaAdministracion>
-  <DialogoCriteriosVuelo :open="finder" :initial="criteria" @dismiss="finder = false" @select="select" />
 </template>
