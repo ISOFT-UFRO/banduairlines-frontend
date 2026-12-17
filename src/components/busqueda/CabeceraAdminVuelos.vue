@@ -8,8 +8,6 @@ defineProps<{
 
 const route = useRoute()
 const enlaces = [
-  { nombre: 'busqueda-vuelo-programar', etiqueta: 'Programar vuelo' },
-  { nombre: 'busqueda-vuelo-modificar', etiqueta: 'Modificar vuelo' },
   { nombre: 'busqueda-vuelo-cabinas', etiqueta: 'Configurar cabinas' },
 ]
 </script>

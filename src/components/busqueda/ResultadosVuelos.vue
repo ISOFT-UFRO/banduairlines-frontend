@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { FRANJAS_HORARIAS } from '../../constants/busqueda/filtros'
 import { CLASES_CABINA } from '../../constants/busqueda/tarifas'
 import type { Itinerario } from '../../types/busqueda/itinerarios'
 import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 import type { ClaseCabina } from '../../types/busqueda/tarifas'
-import { fechaCorta, precioClp } from '../../utils/busqueda/formato'
+import { duracion, fechaCorta, precioClp } from '../../utils/busqueda/formato'
 import { etiquetaCabina, nombreVuelo, opcionesPorCabina } from '../../utils/busqueda/tarifas'
 import type { OpcionVuelo } from '../../utils/busqueda/tarifas'
 import ComparacionVuelos from './ComparacionVuelos.vue'
@@ -24,6 +25,7 @@ const cabina = defineModel<ClaseCabina>('cabina', { required: true })
 const emit = defineEmits<{ modificar: [], seleccionar: [opcion: OpcionVuelo] }>()
 const orden = ref('precio')
 const escalas = ref([0, 1])
+const franjas = ref(FRANJAS_HORARIAS.map(f => f.valor))
 const seleccionados = ref<string[]>([])
 const comparando = ref(false)
 const visibles = ref(3)
@@ -37,9 +39,21 @@ const tope = computed(() => {
   return Math.ceil(Math.max(1000, ...precios) / 1000) * 1000
 })
 const limite = ref(tope.value)
+const duraciones = computed(() => {
+  const minutos = opciones.value.map(o => o.vuelo.duracionTotalMinutos)
+  if (!minutos.length) return { minimo: 0, maximo: 30 }
+  return { minimo: Math.floor(Math.min(...minutos) / 30) * 30, maximo: Math.ceil(Math.max(...minutos) / 30) * 30 }
+})
+const duracionMaxima = ref(duraciones.value.maximo)
+function enFranja(horarioSalida: string) {
+  const hora = Number(horarioSalida.slice(11, 13))
+  return FRANJAS_HORARIAS.some(f => franjas.value.includes(f.valor) && hora >= f.desde && hora < f.hasta)
+}
 const filtradas = computed(() => {
   const lista = opciones.value.filter(o => escalas.value.includes(o.vuelo.cantidadEscalas)
-    && o.tarifa.precioPorPasajero <= limite.value)
+    && o.tarifa.precioPorPasajero <= limite.value
+    && enFranja(o.vuelo.horarioSalida)
+    && o.vuelo.duracionTotalMinutos <= duracionMaxima.value)
   return lista.sort((a, b) => {
     const horario = a.vuelo.horarioSalida.localeCompare(b.vuelo.horarioSalida)
     const precio = a.tarifa.precioPorPasajero - b.tarifa.precioPorPasajero
@@ -57,7 +71,9 @@ const marcadas = computed(() => seleccionados.value
   .filter(o => o !== undefined))
 function restablecer() {
   escalas.value = [0, 1]
+  franjas.value = FRANJAS_HORARIAS.map(f => f.valor)
   limite.value = tope.value
+  duracionMaxima.value = duraciones.value.maximo
 }
 watch(cabina, () => {
   seleccionados.value = []
@@ -123,10 +139,21 @@ async function volver() {
             <label><input v-model="escalas" type="checkbox" :value="0" />Directo</label>
             <label><input v-model="escalas" type="checkbox" :value="1" />1 conexión</label>
           </fieldset>
-          <label class="precio">Precio máximo
+          <fieldset>
+            <legend>Horario de salida</legend>
+            <label v-for="{ valor, etiqueta } in FRANJAS_HORARIAS" :key="valor">
+              <input v-model="franjas" type="checkbox" :value="valor" />{{ etiqueta }}
+            </label>
+          </fieldset>
+          <label class="rango">Precio máximo
             <input v-model.number="limite" type="range" min="0" :max="tope" step="1000"
               :aria-valuetext="precioClp(limite)" aria-label="Precio máximo" />
             <span>Hasta {{ precioClp(limite) }}</span>
+          </label>
+          <label class="rango">Duración máxima
+            <input v-model.number="duracionMaxima" type="range" :min="duraciones.minimo" :max="duraciones.maximo"
+              step="30" :aria-valuetext="duracion(duracionMaxima)" aria-label="Duración máxima" />
+            <span>Hasta {{ duracion(duracionMaxima) }}</span>
           </label>
           <fieldset>
             <legend>Clase de cabina</legend>

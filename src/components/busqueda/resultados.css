@@ -30,10 +30,10 @@
   top: 14px;
 }
 .filtros h2 { font-size: 1.2em; letter-spacing: -.02em; }
-.filtros .campo, .filtros legend, .precio { font-size: .96em; font-weight: 550; color: var(--secundario); }
-.filtros .campo, .filtros fieldset:not(:last-child), .precio { padding-bottom: 16px; border-bottom: 1px solid var(--borde); }
+.filtros .campo, .filtros legend, .rango { font-size: .96em; font-weight: 550; color: var(--secundario); }
+.filtros .campo, .filtros fieldset:not(:last-child), .rango { padding-bottom: 16px; border-bottom: 1px solid var(--borde); }
 .filtros select { padding: 0 7px; height: 33px; font-size: 1em; }
-.filtros fieldset, .precio { display: grid; gap: 10px; }
+.filtros fieldset, .rango { display: grid; gap: 10px; }
 .filtros legend { padding: 0 0 10px; }
 .filtros fieldset label, .comparar {
   display: flex;
@@ -62,8 +62,8 @@
   border-width: 0 0 1.6px 1.6px;
   transform: rotate(-45deg);
 }
-.precio input { accent-color: var(--azul); width: 100%; margin: 0; cursor: pointer; }
-.precio span { color: var(--tinta); }
+.rango input { accent-color: var(--azul); width: 100%; margin: 0; cursor: pointer; }
+.rango span { color: var(--tinta); }
 .resultados__lista, .alternativas { display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; min-width: 0; }
 .itinerario { min-width: 0; box-shadow: 0 2px 4px rgb(17 46 81 / 2%); }
 .itinerario.marcado { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
@@ -194,7 +194,7 @@
   .listado { display: block; }
   .filtros { grid-template-columns: 1.1fr .86fr 1fr 1.1fr; align-items: start; margin-bottom: 16px; position: static; }
   .filtros h2 { grid-column: 1 / -1; }
-  .filtros .campo, .filtros fieldset:not(:last-child), .precio { padding: 0; border: none; }
+  .filtros .campo, .filtros fieldset:not(:last-child), .rango { padding: 0; border: none; }
   .filtros > * { min-width: 0; }
 }
 @media (max-width: 720px) {
@@ -232,9 +232,10 @@
   .sin-resultados { margin-block: 32px; }
 }
 @media (max-width: 440px) {
-  .filtros .campo, .precio { grid-column: 1 / -1; }
-  .filtros fieldset { grid-row: 3; align-content: start; }
+  .filtros .campo, .rango { grid-column: 1 / -1; }
+  .filtros fieldset { align-content: start; }
+  .rango { order: 1; }
   .filtros select { height: 38px; }
-  .precio { gap: 6px; }
+  .rango { gap: 6px; }
   .filtros fieldset label { gap: 5px; }
 }

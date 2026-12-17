@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { EVENTO_SESION_CAMBIADA, esAdministradorEnSesion } from '../../utils/busqueda/autenticacionAdmin'
 import IconoBusqueda from './IconoBusqueda.vue'
 
 const emit = defineEmits<{ volverAlBuscador: [] }>()
@@ -16,6 +17,22 @@ const menuAbierto = ref(false)
 const botonMenu = ref<HTMLButtonElement>()
 const aviso = ref<HTMLDialogElement>()
 const seccionPendiente = ref('')
+const esAdministrador = ref(false)
+
+function revisarSesion() {
+  esAdministrador.value = esAdministradorEnSesion()
+}
+
+onMounted(() => {
+  revisarSesion()
+  window.addEventListener(EVENTO_SESION_CAMBIADA, revisarSesion)
+  window.addEventListener('storage', revisarSesion)
+})
+
+onUnmounted(() => {
+  window.removeEventListener(EVENTO_SESION_CAMBIADA, revisarSesion)
+  window.removeEventListener('storage', revisarSesion)
+})
 
 function cerrarMenu() {
   if (!menuAbierto.value) return
@@ -61,6 +78,10 @@ function ir(ruta: string, seccion: string) {
         <button v-for="seccion in secciones" :key="seccion.texto" type="button"
           @click="ir(seccion.ruta, seccion.texto)">
           {{ seccion.texto }}
+        </button>
+        <button v-if="esAdministrador" type="button"
+          @click="ir('/busqueda/admin/vuelos/cabinas', 'Configurar cabinas')">
+          Configurar cabinas
         </button>
       </nav>
 
