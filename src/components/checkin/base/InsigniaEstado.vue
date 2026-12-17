@@ -10,11 +10,11 @@ withDefaults(
 </script>
 
 <template>
-  <span class="insignia" :class="`insignia--${tono}`"><slot /></span>
+  <span class="insignia-estado" :class="`insignia-estado--${tono}`"><slot /></span>
 </template>
 
 <style scoped>
-.insignia {
+.insignia-estado {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
@@ -27,22 +27,22 @@ withDefaults(
   background: var(--color-neutro-suave);
 }
 
-.insignia--info {
+.insignia-estado--info {
   color: var(--color-primario);
   background: var(--color-info-suave);
 }
 
-.insignia--exito {
+.insignia-estado--exito {
   color: var(--color-exito);
   background: var(--color-exito-suave);
 }
 
-.insignia--advertencia {
+.insignia-estado--advertencia {
   color: var(--color-advertencia);
   background: var(--color-advertencia-suave);
 }
 
-.insignia--peligro {
+.insignia-estado--peligro {
   color: var(--color-peligro);
   background: var(--color-peligro-suave);
 }

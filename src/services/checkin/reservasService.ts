@@ -1,8 +1,10 @@
-// Consulta temporalmente a localhost
 import { encabezadoAutorizacion, SesionRequeridaError } from './sesion'
 
 // En desarrollo se usan rutas relativas: el proxy de Vite reenvía /api/v1 al backend y evita CORS.
-const API_URL: string = import.meta.env.DEV ? '' : import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+// En producción, sin VITE_API_URL se usa el mismo dominio que sirve el frontend.
+const API_URL: string = import.meta.env.DEV
+  ? ''
+  : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '')
 
 export type EstadoCheckin = 'REALIZADO' | 'DISPONIBLE' | 'NO_DISPONIBLE'
 

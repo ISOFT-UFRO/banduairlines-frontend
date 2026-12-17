@@ -12,7 +12,7 @@ const emit = defineEmits<{ (e: 'seleccionar', id: string): void }>()
   <nav class="nav" aria-label="Pasajeros">
     <ol>
       <li v-for="(pasajero, i) in pasajeros" :key="pasajero.id">
-        <span v-if="i > 0" class="linea" aria-hidden="true"></span>
+        <span v-if="i > 0" class="separador" aria-hidden="true"></span>
         <button
           type="button"
           class="item"
@@ -50,7 +50,7 @@ li {
   align-items: center;
 }
 
-.linea {
+.separador {
   width: 1px;
   height: 18px;
   margin: 6px 0;

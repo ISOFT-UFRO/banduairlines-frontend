@@ -37,14 +37,14 @@ function alCancelar(evento: Event) {
 </script>
 
 <template>
-  <dialog ref="dialogo" class="modal" :aria-labelledby="idTitulo" @cancel="alCancelar">
-    <h2 :id="idTitulo" class="modal__titulo">{{ titulo }}</h2>
+  <dialog ref="dialogo" class="modal-dialogo" :aria-labelledby="idTitulo" @cancel="alCancelar">
+    <h2 :id="idTitulo" class="modal-dialogo__titulo">{{ titulo }}</h2>
     <slot />
   </dialog>
 </template>
 
 <style scoped>
-.modal {
+.modal-dialogo {
   width: min(600px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   padding: 32px;
@@ -58,17 +58,17 @@ function alCancelar(evento: Event) {
   text-align: left;
 }
 
-.modal[open] {
+.modal-dialogo[open] {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.modal::backdrop {
+.modal-dialogo::backdrop {
   background: rgba(11, 37, 69, 0.55);
 }
 
-.modal__titulo {
+.modal-dialogo__titulo {
   margin: 0;
   font-family: var(--fuente);
   font-size: 24px;
