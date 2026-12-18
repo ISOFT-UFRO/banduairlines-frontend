@@ -41,27 +41,21 @@
 .admin-top-logo { flex: none; margin-right: auto; width: clamp(142px, 11.6vw, 202px); aspect-ratio: 229 / 65; overflow: hidden; }
 .admin-top-logo img { display: block; width: 100%; margin-top: -13.8%; }
 .admin-profile { flex: none; }
+/* Mismo círculo que el botón de perfil de la cabecera pública (core/NavbarGlobal.vue). */
 .admin-profile-trigger {
   display: flex;
   align-items: center;
-  gap: .55em;
+  justify-content: center;
+  width: 2.35em;
+  height: 2.35em;
   padding: 0;
   border: 0;
-  background: #fff;
-}
-.admin-profile-label {
-  display: flex;
-  min-height: 4em;
-  align-items: center;
-  padding: 0 1.3em;
-  border: 1px solid #1155c4;
   border-radius: 99px;
-  color: var(--admin-navy);
+  background: #00368b;
   font-size: .96em;
-  font-weight: 550;
-  white-space: nowrap;
 }
-.admin-profile-trigger:hover .admin-profile-label { background: #f1f6ff; }
+.admin-profile-trigger:hover { background: #1052c1; }
+.admin-profile-trigger img { display: block; width: 1.3em; height: 1.3em; }
 .admin-profile-menu {
   position: absolute;
   right: 27px;
@@ -92,8 +86,6 @@
   gap: clamp(12px, 1vw, 24px);
   font-size: clamp(13px, .9vw, 16px);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 .admin-nav a, .admin-nav button {
   flex: none;
@@ -105,9 +97,33 @@
   line-height: 1.25;
   white-space: nowrap;
 }
-.admin-nav a.selected { color: #0644b7; font-weight: 750; }
+.admin-nav .selected { color: #0644b7; font-weight: 750; }
 .admin-nav a:hover, .admin-nav button:hover { color: #0644b7; }
 .admin-nav :focus-visible { outline-offset: -2px; }
+/* Listas desplegables: cada una se abre bajo su propio botón. */
+.admin-nav-group { position: relative; flex: none; }
+.admin-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -20px;
+  z-index: 20;
+  display: grid;
+  min-width: 220px;
+  padding: 14px 20px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  box-shadow: 0 5px 14px #1c1c1c18;
+  background: #fff;
+  font-size: 15px;
+}
+.admin-dropdown a { padding: 5px 0; }
+.admin-dropdown a.admin-dropdown-secondary { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: 13px; }
+.admin-dropdown a.admin-dropdown-secondary:not(.selected, :hover) { color: var(--admin-muted); }
+.admin-dropdown-enter-active, .admin-dropdown-leave-active { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+.admin-dropdown-enter-from, .admin-dropdown-leave-to { opacity: 0; transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .admin-dropdown-enter-active, .admin-dropdown-leave-active { transition: none; }
+}
 /* Menos separación para que el menú quepa en una fila; en pantallas más angostas pasa a una segunda, como la cabecera pública. */
 @media (min-width: 1440px) and (max-width: 1699px) {
   .admin-nav { gap: .8vw; }
@@ -264,8 +280,6 @@
 @media (max-width: 600px) {
   .admin-main { padding-inline: 16px; }
   .admin-topbar { padding-inline: 16px; }
-  .admin-nav { flex-wrap: nowrap; }
-  .admin-profile-label { min-height: 2.75em; padding: 0 1em; }
   .admin-page-header { flex-wrap: wrap; align-items: flex-start; min-height: 0; }
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .admin-card { padding: 16px; }
