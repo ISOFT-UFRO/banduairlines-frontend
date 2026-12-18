@@ -8,23 +8,17 @@ import { duracion, fechaCorta, horaLocal, precioClp } from '../../utils/busqueda
 import DisponibilidadCabinas from './DisponibilidadCabinas.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
 
-const props = defineProps<{ opcion: OpcionVuelo, pasajeros: PasajerosBusqueda, cabinaActual: ClaseCabina, limite: number, bloqueado: boolean }>()
+const props = defineProps<{ opcion: OpcionVuelo, packs: string[], pasajeros: PasajerosBusqueda, cabinaActual: ClaseCabina, limite: number, bloqueado: boolean }>()
 const emit = defineEmits<{ seleccionar: [opcion: OpcionVuelo], elegirCabina: [clase: ClaseCabina] }>()
 const seleccionados = defineModel<string[]>({ required: true })
 const detalleAbierto = ref(false)
 const vuelo = computed(() => props.opcion.vuelo)
 const seleccionada = computed(() => seleccionados.value.includes(props.opcion.id))
-const nombres = ['Light', 'Plus', 'Top']
-const columnas = computed(() => {
-  const tarifas = props.opcion.tarifas
-  const nombresExtra = tarifas.map(t => t.pack.nombre.trim()).filter(nombre =>
-    !nombres.some(base => base.toLowerCase() === nombre.toLowerCase()))
-  return [...new Set([...nombres, ...nombresExtra])].map(nombre => {
-    const tarifa = tarifas.find(t => t.pack.nombre.trim().toLowerCase() === nombre.toLowerCase())
-    const clave = tarifa ? claveCabina(tarifa) : ''
-    return { nombre, tarifa, cabinasMixtas: clave.includes('+') ? etiquetaCabina(clave) : '' }
-  })
-})
+const columnas = computed(() => props.packs.map(nombre => {
+  const tarifa = props.opcion.tarifas.find(t => t.pack.nombre.trim().toLowerCase() === nombre.toLowerCase())
+  const clave = tarifa ? claveCabina(tarifa) : ''
+  return { nombre, tarifa, cabinasMixtas: clave.includes('+') ? etiquetaCabina(clave) : '' }
+}))
 const fechaSalida = computed(() => vuelo.value.horarioSalida.slice(0, 10))
 const fechaLlegada = computed(() => vuelo.value.horarioLlegada.slice(0, 10))
 </script>

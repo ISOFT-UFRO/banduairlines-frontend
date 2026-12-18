@@ -1,4 +1,3 @@
-/** Franjas de horario de salida para filtrar resultados (hora local, [desde, hasta)). */
 export const FRANJAS_HORARIAS = [
   { valor: 'madrugada', etiqueta: 'Madrugada (0 a 6 h)', desde: 0, hasta: 6 },
   { valor: 'manana', etiqueta: 'Mañana (6 a 12 h)', desde: 6, hasta: 12 },

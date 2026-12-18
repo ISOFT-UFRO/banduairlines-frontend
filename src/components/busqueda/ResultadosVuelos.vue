@@ -6,7 +6,7 @@ import type { Itinerario } from '../../types/busqueda/itinerarios'
 import type { PasajerosBusqueda } from '../../types/busqueda/pasajeros'
 import type { ClaseCabina } from '../../types/busqueda/tarifas'
 import { duracion, fechaCorta, precioClp } from '../../utils/busqueda/formato'
-import { etiquetaCabina, nombreVuelo, opcionesPorCabina } from '../../utils/busqueda/tarifas'
+import { etiquetaCabina, nombreVuelo, opcionesPorCabina, packsDeOpciones } from '../../utils/busqueda/tarifas'
 import type { OpcionVuelo } from '../../utils/busqueda/tarifas'
 import ComparacionVuelos from './ComparacionVuelos.vue'
 import IconoBusqueda from './IconoBusqueda.vue'
@@ -33,6 +33,7 @@ const contenedor = ref<HTMLElement>()
 const botonComparar = ref<HTMLButtonElement>()
 let posicion = 0
 const opciones = computed(() => opcionesPorCabina(props.vuelos, cabina.value))
+const packs = computed(() => packsDeOpciones(opciones.value))
 const hayTarifas = computed(() => props.vuelos.some(vuelo => vuelo.tarifas.length > 0))
 const tope = computed(() => {
   const precios = opciones.value.flatMap(o => o.tarifas.map(t => t.precioPorPasajero))
@@ -165,7 +166,7 @@ async function volver() {
         <div class="alternativas">
           <ul v-if="filtradas.length" class="resultados__lista" aria-label="Alternativas de vuelo">
             <TarjetaVuelo v-for="opcion in filtradas.slice(0, visibles)" :key="opcion.id"
-              v-model="seleccionados" :opcion="opcion" :pasajeros="pasajeros" :cabina-actual="cabina"
+              v-model="seleccionados" :opcion="opcion" :packs="packs" :pasajeros="pasajeros" :cabina-actual="cabina"
               :limite="limite" :bloqueado="marcadas.length === 2"
               @elegir-cabina="cabina = $event" @seleccionar="emit('seleccionar', $event)" />
           </ul>

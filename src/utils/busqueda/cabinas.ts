@@ -12,7 +12,6 @@ export function cabinasIniciales(economiaPorDefecto = 0): CabinaBorrador[] {
   }))
 }
 
-/** Calcula la cantidad de asientos por clase de cabina a partir del mapa de la aeronave. */
 export function contarAsientosPorClase(asientos: AsientoAeronaveAdmin[]): Record<ClaseCabina, number> {
   const conteo: Record<ClaseCabina, number> = {
     ECONOMY: 0,
@@ -27,7 +26,6 @@ export function contarAsientosPorClase(asientos: AsientoAeronaveAdmin[]): Record
   return conteo
 }
 
-/** Construye un borrador editable a partir de los asientos registrados en una aeronave. */
 export function cabinasDesdeAsientos(asientos: AsientoAeronaveAdmin[], totalAeronave: number): CabinaBorrador[] {
   const conteo = contarAsientosPorClase(asientos)
   const suma = conteo.ECONOMY + conteo.PREMIUM_ECONOMY + conteo.BUSINESS
