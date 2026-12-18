@@ -15,7 +15,8 @@ const pagosRoutes: ModuloRouteRecord[] = [
         name: 'pago-redireccionando',
         component: () => import('../../views/pagos/RedireccionandoFlowView.vue'),
         props: ({ query }) => ({
-            autoRedirigir: textoQuery(query, 'auto') === 'true',
+            autoRedirigir: textoQuery(query, 'auto') !== 'false',
+            delayMs: 2000,
             urlFlow: urlFlowSegura(textoQuery(query, 'urlFlow')),
         }),
     },
@@ -26,8 +27,8 @@ const pagosRoutes: ModuloRouteRecord[] = [
         props: ({ query }) => {
             const pagoId = idQuery(query, 'pagoId');
             return {
-                // Con pagoId (retorno real desde Flow) siempre se continúa hacia la confirmación.
-                autoRedirigir: textoQuery(query, 'auto') === 'true' || pagoId !== null,
+                autoRedirigir: textoQuery(query, 'auto') !== 'false' || pagoId !== null,
+                delayMs: 2000,
                 pagoId,
                 reservaId: idQuery(query, 'reservaId'),
             };
@@ -55,6 +56,21 @@ const pagosRoutes: ModuloRouteRecord[] = [
         path: '/pago/boleta',
         name: 'pago-boleta',
         component: () => import('../../views/pagos/BoletaView.vue'),
+    },
+    {
+        path: '/pago/simulador-flow',
+        name: 'pago-simulador-flow',
+        component: () => import('../../views/pagos/FlowMockPagoView.vue'),
+    },
+    {
+        path: '/pago/resumen-mock',
+        name: 'pago-resumen-mock',
+        component: () => import('../../views/pagos/ResumenCompraMockView.vue'),
+    },
+    {
+        path: '/pago/confirmado-mock',
+        name: 'pago-confirmado-mock',
+        component: () => import('../../views/pagos/ReservaConfirmadaMockView.vue'),
     },
 ];
 

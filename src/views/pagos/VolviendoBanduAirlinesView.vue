@@ -11,8 +11,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  autoRedirigir: false,
-  delayMs: 2500,
+  autoRedirigir: true,
+  delayMs: 2000,
   pagoId: null,
   reservaId: null,
 });
@@ -27,12 +27,21 @@ let activa = true;
 
 onMounted(() => {
   if (!props.autoRedirigir) return;
-  // Sin un padre que decida, la vista lleva a la confirmación de Reservas (o al reintento si fue rechazado).
+  const queryActual = router?.currentRoute.value.query;
+  const esMock = queryActual?.mock === 'true';
   const navegarSola = router !== null && !escuchaPadre('completado');
-  const destino = navegarSola ? resolverDestinoRetorno(props.pagoId, props.reservaId) : null;
+  const destino = navegarSola && !esMock ? resolverDestinoRetorno(props.pagoId, props.reservaId) : null;
   timer = setTimeout(async () => {
     timer = null;
     emit('completado');
+    if (!navegarSola || !activa) return;
+    if (esMock) {
+      await router?.replace({
+        path: '/pago/confirmado-mock',
+        query: queryActual,
+      });
+      return;
+    }
     if (!destino) return;
     const ruta = await destino;
     if (activa) await router?.replace(ruta);
