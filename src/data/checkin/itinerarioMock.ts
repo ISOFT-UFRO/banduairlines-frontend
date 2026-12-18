@@ -30,16 +30,21 @@ const SITUACIONES: Record<EscenarioItinerario, Situacion[]> = {
 
 const AERONAVES = ['Airbus A320', 'Airbus A321']
 const MINUTOS_DESDE_DESPEGUE = 40
+const MS_POR_DIA = 24 * 60 * MS_POR_MINUTO
 
 export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario, ahora: Date): Itinerario {
   // Son los mismos vuelos de la reserva que usa la cancelación.
-  const { tramos } = crearReservaDemo(pnr, 'normal', ahora)
+  const { estado, tramos } = crearReservaDemo(pnr, 'normal', ahora)
   const salidaOriginal = Date.parse(tramos[0]?.salida ?? ahora.toISOString())
-  const desfase = escenario === 'en-vuelo' ? ahora.getTime() - MINUTOS_DESDE_DESPEGUE * MS_POR_MINUTO - salidaOriginal : 0
-  const mover = (fecha: string) => new Date(Date.parse(fecha) + desfase).toISOString()
+  // Se adelanta un día para que, a cualquier hora, el primer vuelo esté dentro del plazo del check-in.
+  const desfase =
+    escenario === 'en-vuelo' ? ahora.getTime() - MINUTOS_DESDE_DESPEGUE * MS_POR_MINUTO - salidaOriginal : -MS_POR_DIA
+  const mover = (fecha: string, minutos = 0) =>
+    new Date(Date.parse(fecha) + desfase + minutos * MS_POR_MINUTO).toISOString()
 
   return {
     pnr,
+    estadoReserva: estado,
     enReasignacion: escenario === 'reasignacion',
     actualizadoEn: new Date(ahora.getTime() - 2 * MS_POR_MINUTO).toISOString(),
     tramos: SITUACIONES[escenario].flatMap((situacion, indice) => {
@@ -50,6 +55,8 @@ export function crearItinerarioDemo(pnr: string, escenario: EscenarioItinerario,
         ...situacion,
         salida: mover(tramo.salida),
         llegada: mover(tramo.llegada),
+        salidaEstimada: mover(tramo.salida, situacion.retrasoMinutos),
+        llegadaEstimada: mover(tramo.llegada, situacion.retrasoMinutos),
         aeronave: AERONAVES[indice] ?? null,
       }
     }),
