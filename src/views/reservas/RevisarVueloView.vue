@@ -105,7 +105,7 @@ function iniciarSesion() {
       <template v-else-if="datos && primero && ultimo">
         <h1 class="flujo-titulo">Revisa tu vuelo antes de continuar</h1>
 
-        <section class="panel vuelo" aria-label="Detalle del vuelo">
+        <section class="panel-reserva vuelo" aria-label="Detalle del vuelo">
           <div class="trayecto">
             <svg class="icono-avion" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
               <path d="M3 19h18M4.5 13.5l3 1.2 4-2.4-6.5-4 1.8-.8 8.2 2.6 3.6-2.1a1.6 1.6 0 0 1 1.6 2.8L9.4 17.6 4.5 15.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
@@ -116,7 +116,7 @@ function iniciarSesion() {
                 {{ primero.origen }}<template v-if="ciudad(primero.origen)"> · {{ ciudad(primero.origen) }}</template>
               </span>
             </div>
-            <div class="linea">
+            <div class="linea-reserva">
               <span>
                 {{ formatearDuracion(minutosEntre(primero.salidaProgramada, ultimo.llegadaProgramada)) }} ·
                 {{ escalas }}
@@ -138,7 +138,7 @@ function iniciarSesion() {
             <span v-if="vuelta[0]">Vuelta {{ formatearFechaLarga(vuelta[0].salidaProgramada) }}</span>
             <span>Vuelo {{ codigosVuelo }}</span>
             <span>{{ textoPasajeros(datos.cantidadPasajeros) }}</span>
-            <strong class="tarifa">Tarifa {{ datos.pack }}</strong>
+            <strong class="tarifa-reserva">Tarifa {{ datos.pack }}</strong>
             <RouterLink :to="rutas.inicio" class="cambiar enlace-subrayado">Cambiar vuelo</RouterLink>
           </div>
 
@@ -219,7 +219,7 @@ function iniciarSesion() {
   color: var(--color-texto-suave);
 }
 
-.linea {
+.linea-reserva {
   text-align: center;
   font-size: 0.72rem;
   color: var(--color-texto-suave);
@@ -239,7 +239,7 @@ function iniciarSesion() {
   font-size: 0.82rem;
 }
 
-.tarifa {
+.tarifa-reserva {
   color: var(--bandu-azul);
 }
 
