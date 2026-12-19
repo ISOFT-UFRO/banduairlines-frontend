@@ -109,7 +109,7 @@ function grupoSeleccionado(enlaces: Enlace[]) {
   <div class="admin-shell">
     <header class="admin-topbar">
       <RouterLink :to="{ name: 'busqueda-vuelos' }" class="admin-top-logo" aria-label="BanduAirlines, página principal">
-        <img :src="logo" alt="BanduAirlines">
+        <img src="/busqueda/logo-banduairlines.png" alt="BanduAirlines" width="260" height="73">
       </RouterLink>
       <nav ref="navegacion" class="admin-nav" aria-label="Administración" @keydown.esc="cerrarMenu">
         <template v-for="entrada in entradas" :key="entrada.texto">

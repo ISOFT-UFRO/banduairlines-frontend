@@ -26,20 +26,21 @@
 .admin-shell :disabled { cursor: default; }
 .admin-shell :focus-visible { outline: 2px solid var(--admin-blue); outline-offset: 3px; }
 
-/* Misma barra que la cabecera pública (busqueda/CabeceraBusqueda.vue): logo, menú y cuenta en una fila. */
+/* Mismas medidas que la cabecera pública (core/NavbarGlobal.vue): logo, menú y cuenta en una fila. */
 .admin-topbar {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 1.5vw, 40px);
+  gap: clamp(18px, 2.1vw, 40px);
   min-width: 0;
   min-height: clamp(78px, 5.8vw, 96px);
-  padding-inline: clamp(24px, 3.472vw, 60px);
+  padding-inline: max(2%, (100% - 1680px) / 2);
+  border-bottom: 1px solid #dce5ef;
   color: #141922;
   font-size: clamp(13px, 1.1vw, 18px);
   font-weight: 500;
 }
-.admin-top-logo { flex: none; margin-right: auto; width: clamp(142px, 11.6vw, 202px); aspect-ratio: 229 / 65; overflow: hidden; }
-.admin-top-logo img { display: block; width: 100%; margin-top: -13.8%; }
+.admin-top-logo { flex: none; margin-right: auto; }
+.admin-top-logo img { display: block; width: clamp(142px, 11.6vw, 202px); height: auto; }
 .admin-profile { flex: none; }
 /* Mismo círculo que el botón de perfil de la cabecera pública (core/NavbarGlobal.vue). */
 .admin-profile-trigger {
@@ -83,8 +84,8 @@
 .admin-nav {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1vw, 24px);
-  font-size: clamp(13px, .9vw, 16px);
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 44px);
   min-width: 0;
 }
 .admin-nav a, .admin-nav button {
@@ -114,23 +115,26 @@
   border-radius: 8px;
   box-shadow: 0 5px 14px #1c1c1c18;
   background: #fff;
-  font-size: 15px;
 }
 .admin-dropdown a { padding: 5px 0; }
-.admin-dropdown a.admin-dropdown-secondary { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: 13px; }
+.admin-dropdown a.admin-dropdown-secondary { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: .85em; }
 .admin-dropdown a.admin-dropdown-secondary:not(.selected, :hover) { color: var(--admin-muted); }
 .admin-dropdown-enter-active, .admin-dropdown-leave-active { transition: opacity 120ms ease-out, transform 120ms ease-out; }
 .admin-dropdown-enter-from, .admin-dropdown-leave-to { opacity: 0; transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) {
   .admin-dropdown-enter-active, .admin-dropdown-leave-active { transition: none; }
 }
-/* Menos separación para que el menú quepa en una fila; en pantallas más angostas pasa a una segunda, como la cabecera pública. */
-@media (min-width: 1440px) and (max-width: 1699px) {
-  .admin-nav { gap: .8vw; }
+/* Mismos cortes que la cabecera pública: menos separación y, en pantallas angostas, el menú pasa a una segunda fila. */
+@media (max-width: 1110px) {
+  .admin-topbar, .admin-nav { gap: 14px; }
 }
-@media (max-width: 1439px) {
-  .admin-topbar { flex-wrap: wrap; row-gap: 0; padding-top: .875rem; }
-  .admin-nav { order: 1; flex-wrap: wrap; row-gap: 0; width: 100%; padding-block: .45rem .75rem; }
+@media (max-width: 960px) {
+  .admin-topbar { flex-wrap: wrap; padding-top: .875rem; padding-inline: 4%; }
+  .admin-nav { order: 1; flex-wrap: wrap; width: 100%; padding-block: .45rem .75rem; }
+}
+@media (max-width: 720px) {
+  .admin-topbar { min-height: auto; padding: .625rem 1rem; font-size: .875rem; }
+  .admin-top-logo img { width: clamp(7rem, 32vw, 9rem); }
 }
 .admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 82px; }
 .admin-page-header > div { align-self: start; }
