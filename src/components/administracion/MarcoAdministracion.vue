@@ -4,7 +4,7 @@ let cancelarRetorno: (() => void) | undefined
 </script>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { abrirCuentaAdministracion, sesionAdministracion } from '../../services/administracion/api'
 import logo from '../../assets/administracion/banduairlines.png'
@@ -14,25 +14,58 @@ import ufro from '../../assets/administracion/ufro.png'
 import corner from '../../assets/administracion/esquina-pie.svg'
 import '../../styles/administracion.css'
 
-const links = {
-  Inicio: 'admin-inicio',
-  Aeronaves: 'admin-aeronaves',
-  Aeropuertos: 'admin-aeropuertos',
-  Rutas: 'admin-rutas',
-  Viajes: 'admin-viajes',
-  Vuelos: 'admin-vuelos',
-  Tracking: 'admin-tracking',
-  'Packs y tarifas': 'admin-packs',
-  Equipaje: 'admin-equipaje',
-  Servicios: 'admin-servicios',
-  Promociones: 'admin-promociones',
-  'Configuración': 'admin-configuracion',
-  Reportes: 'reportes',
-  Buscador: 'busqueda-vuelos',
-}
+interface Enlace { texto: string, ruta: string, secundario?: boolean }
+interface Entrada { texto: string, ruta?: string, enlaces?: Enlace[] }
+
+const menu: Entrada[] = [
+  { texto: 'Inicio', ruta: 'admin-inicio' },
+  { texto: 'Catálogo', enlaces: [
+    { texto: 'Aeronaves', ruta: 'admin-aeronaves' },
+    { texto: 'Aeropuertos', ruta: 'admin-aeropuertos' },
+    { texto: 'Rutas', ruta: 'admin-rutas' },
+  ] },
+  { texto: 'Operaciones', enlaces: [
+    { texto: 'Viajes', ruta: 'admin-viajes' },
+    { texto: 'Vuelos', ruta: 'admin-vuelos' },
+    { texto: 'Tracking', ruta: 'admin-tracking' },
+  ] },
+  { texto: 'Tarifas', enlaces: [
+    { texto: 'Packs y tarifas', ruta: 'admin-packs' },
+    { texto: 'Equipaje', ruta: 'admin-equipaje' },
+    { texto: 'Servicios', ruta: 'admin-servicios' },
+    { texto: 'Promociones', ruta: 'admin-promociones' },
+    { texto: 'Clases y tipos', ruta: 'admin-configuracion', secundario: true },
+  ] },
+  { texto: 'Reportes', ruta: 'reportes' },
+  { texto: 'Buscador', ruta: 'busqueda-vuelos' },
+]
 
 const route = useRoute()
 const router = useRouter()
+
+// Solo se muestran las rutas registradas; un grupo sin rutas no aparece.
+const entradas = computed(() => menu
+  .map(entrada => entrada.enlaces ? { ...entrada, enlaces: entrada.enlaces.filter(enlace => router.hasRoute(enlace.ruta)) } : entrada)
+  .filter(entrada => entrada.enlaces ? entrada.enlaces.length > 0 : router.hasRoute(entrada.ruta!)))
+
+const menuAbierto = ref<string | null>(null)
+const navegacion = ref<HTMLElement | null>(null)
+
+function alternarMenu(texto: string) {
+  menuAbierto.value = menuAbierto.value === texto ? null : texto
+}
+
+function cerrarMenu() {
+  menuAbierto.value = null
+}
+
+function cerrarAlHacerClicFuera(evento: PointerEvent) {
+  if (navegacion.value && !navegacion.value.contains(evento.target as Node)) cerrarMenu()
+}
+
+watch(() => route.fullPath, cerrarMenu)
+onMounted(() => document.addEventListener('pointerdown', cerrarAlHacerClicFuera))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', cerrarAlHacerClicFuera))
 const eventoIniciarSesion = 'banduairlines:iniciar-sesion'
 const sinAccesoPropio = ['/administracion/configuracion', '/administracion/tracking', '/administracion/vuelos/cabinas']
 
@@ -66,22 +99,36 @@ function selected(name: string) {
   const section = name === 'admin-packs' ? 'tarifas' : name.slice('admin-'.length)
   return route.path.split('/')[2] === section
 }
+
+function grupoSeleccionado(enlaces: Enlace[]) {
+  return enlaces.some(enlace => selected(enlace.ruta))
+}
 </script>
 
 <template>
   <div class="admin-shell">
     <header class="admin-topbar">
-      <RouterLink :to="{ name: 'admin-inicio' }" class="admin-top-logo" aria-label="BanduAirlines, inicio de Administración">
-        <img :src="logo" alt="BanduAirlines">
+      <RouterLink :to="{ name: 'busqueda-vuelos' }" class="admin-top-logo" aria-label="BanduAirlines, página principal">
+        <img src="/busqueda/logo-banduairlines.png" alt="BanduAirlines" width="260" height="73">
       </RouterLink>
-      <nav class="admin-nav" aria-label="Administración">
-        <template v-for="(name, item) in links" :key="item">
-          <RouterLink v-if="router.hasRoute(name)" :to="{ name }" :class="{ selected: selected(name) }">{{ item }}</RouterLink>
+      <nav ref="navegacion" class="admin-nav" aria-label="Administración" @keydown.esc="cerrarMenu">
+        <template v-for="entrada in entradas" :key="entrada.texto">
+          <div v-if="entrada.enlaces" class="admin-nav-group">
+            <button type="button" :class="{ selected: grupoSeleccionado(entrada.enlaces) }" :aria-expanded="menuAbierto === entrada.texto" @click="alternarMenu(entrada.texto)">
+              {{ entrada.texto }} <span aria-hidden="true">{{ menuAbierto === entrada.texto ? '▴' : '▾' }}</span>
+            </button>
+            <Transition name="admin-dropdown">
+              <div v-if="menuAbierto === entrada.texto" class="admin-dropdown">
+                <RouterLink v-for="enlace in entrada.enlaces" :key="enlace.ruta" :to="{ name: enlace.ruta }" :class="{ selected: selected(enlace.ruta), 'admin-dropdown-secondary': enlace.secundario }">{{ enlace.texto }}</RouterLink>
+              </div>
+            </Transition>
+          </div>
+          <RouterLink v-else :to="{ name: entrada.ruta! }" :class="{ selected: selected(entrada.ruta!) }">{{ entrada.texto }}</RouterLink>
         </template>
       </nav>
       <div class="admin-profile">
-        <button type="button" class="admin-profile-trigger" @click="abrirCuenta">
-          <span class="admin-profile-label">Administrador</span><img :src="account" alt="">
+        <button type="button" class="admin-profile-trigger" aria-label="Cuenta de administrador" @click="abrirCuenta">
+          <img :src="account" alt="">
         </button>
       </div>
     </header>
