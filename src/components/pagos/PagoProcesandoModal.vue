@@ -152,7 +152,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(255, 255, 255, 0.78);
+  background-color: var(--color-bg-overlay);
   backdrop-filter: blur(1.5px);
 }
 
@@ -161,16 +161,16 @@ onUnmounted(() => {
   max-width: 560px;
   min-height: 500px;
   padding: 56px 36px;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .spinner-wrapper {
@@ -192,11 +192,11 @@ onUnmounted(() => {
 }
 
 .spinner-track {
-  stroke: #e2e5e9;
+  stroke: var(--color-border);
 }
 
 .spinner-arc {
-  stroke: #00449e;
+  stroke: var(--color-secondary);
   stroke-dasharray: 118 277;
   stroke-dashoffset: 0;
 }
@@ -209,19 +209,19 @@ onUnmounted(() => {
 
 .pago-modal-titulo {
   margin: 0 0 10px;
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #111827;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
 .pago-modal-subtitulo {
   margin: 0 0 20px;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #6b7280;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
 }
 
 .countdown-pill {
@@ -231,19 +231,19 @@ onUnmounted(() => {
   width: 240px;
   height: 38px;
   border-radius: 9999px;
-  background-color: #c7c2c2;
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 700;
+  background-color: var(--color-text-secondary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .security-caption {
   margin: 26px 0 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #00449e;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-secondary);
 }
 
 @keyframes girarSpinner {

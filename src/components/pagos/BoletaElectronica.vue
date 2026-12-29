@@ -279,12 +279,12 @@ const formatearNumero = (valor: number): string => {
   max-width: 960px;
   margin: 0 auto;
   padding: 28px 40px 24px;
-  background-color: #ffffff;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-md);
   box-sizing: border-box;
-  color: #111827;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
 }
 
 .boleta-header {
@@ -307,34 +307,34 @@ const formatearNumero = (valor: number): string => {
 }
 
 .brand-name {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
   font-style: italic;
-  letter-spacing: 0.02em;
-  color: #00449e;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-secondary);
 }
 
 .emisor-razon {
   margin: 0 0 3px;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.15;
-  color: #111827;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
 }
 
 .emisor-detalle {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
-  color: #4b5563;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
 }
 
 .sii-box {
   min-width: 280px;
   padding: 8px 20px 10px;
-  border: 2px solid #d63638;
-  background-color: #ffffff;
-  color: #d63638;
+  border: 2px solid var(--color-danger);
+  background-color: var(--color-bg-surface);
+  color: var(--color-danger);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -343,48 +343,48 @@ const formatearNumero = (valor: number): string => {
 }
 
 .sii-rut {
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .sii-tipo {
   margin: 4px 0;
   display: flex;
   flex-direction: column;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .sii-folio {
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .header-divider {
   margin: 12px 0 10px;
   border: none;
-  border-top: 1px solid #9ca3af;
+  border-top: 1px solid var(--color-border-strong);
 }
 
 .emision-meta {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   margin-bottom: 10px;
 }
 
 .meta-label {
-  color: #4b5563;
+  color: var(--color-text-secondary);
 }
 
 .meta-value {
-  color: #111827;
-  font-weight: 700;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 .meta-center {
@@ -398,12 +398,12 @@ const formatearNumero = (valor: number): string => {
 .checkin-alert {
   padding: 7px 14px;
   margin-bottom: 12px;
-  background-color: #fef7d6;
-  border-left: 5px solid #e5a93c;
+  background-color: var(--color-warning-bg);
+  border-left: 5px solid var(--color-warning-accent);
   border-radius: 3px;
-  color: #78550c;
-  font-size: 12.5px;
-  font-weight: 700;
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .receptor-card {
@@ -412,7 +412,7 @@ const formatearNumero = (valor: number): string => {
   gap: 16px;
   padding: 12px 18px;
   margin-bottom: 14px;
-  background-color: #f3f4f6;
+  background-color: var(--color-bg-subtle);
   border-radius: 6px;
 }
 
@@ -428,22 +428,22 @@ const formatearNumero = (valor: number): string => {
 }
 
 .field-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--color-text-muted);
 }
 
 .field-value-bold {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .field-value-sub {
-  font-size: 12px;
-  color: #374151;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .section-block {
@@ -452,9 +452,9 @@ const formatearNumero = (valor: number): string => {
 
 .section-title {
   margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .itinerario-list {
@@ -469,8 +469,8 @@ const formatearNumero = (valor: number): string => {
   justify-content: space-between;
   align-items: center;
   padding: 8px 18px 8px 16px;
-  background-color: #f3f4f6;
-  border-left: 4px solid #00449e;
+  background-color: var(--color-bg-subtle);
+  border-left: 4px solid var(--color-secondary);
   border-radius: 4px;
 }
 
@@ -481,9 +481,9 @@ const formatearNumero = (valor: number): string => {
 }
 
 .iata-code {
-  font-size: 15px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .route-arrow {
@@ -492,8 +492,8 @@ const formatearNumero = (valor: number): string => {
 }
 
 .tramo-datetime {
-  font-size: 13px;
-  color: #4b5563;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .tramo-right {
@@ -503,15 +503,15 @@ const formatearNumero = (valor: number): string => {
 }
 
 .flight-code {
-  font-size: 14px;
-  font-weight: 800;
-  color: #00449e;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-secondary);
 }
 
 .flight-status {
-  font-size: 14px;
-  font-weight: 800;
-  color: #15803d;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
 }
 
 .tarifa-meta-row {
@@ -523,21 +523,21 @@ const formatearNumero = (valor: number): string => {
 .badge-no-reembolsable {
   display: inline-block;
   padding: 4px 24px;
-  background-color: #fee2e2;
-  color: #b91c1c;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
   border-radius: 4px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .ticket-iata {
-  font-size: 12.5px;
-  color: #4b5563;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .detalle-table-wrapper {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 10px;
@@ -549,23 +549,23 @@ const formatearNumero = (valor: number): string => {
 }
 
 .detalle-table thead tr {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg-subtle);
 }
 
 .detalle-table th {
   padding: 8px 16px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #475569;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-secondary);
   text-align: left;
 }
 
 .detalle-table td {
   padding: 10px 16px;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   vertical-align: top;
-  background-color: #ffffff;
+  background-color: var(--color-bg-surface);
 }
 
 .detalle-table .col-cant {
@@ -579,20 +579,20 @@ const formatearNumero = (valor: number): string => {
 }
 
 .item-desc-main {
-  font-weight: 600;
-  color: #111827;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .item-desc-sub {
-  font-size: 12px;
-  color: #6b7280;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
   margin-top: 2px;
 }
 
 .green-amount {
-  font-weight: 800;
-  font-size: 14px;
-  color: #15803d;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
 }
 
 .totales-wrapper {
@@ -604,7 +604,7 @@ const formatearNumero = (valor: number): string => {
   width: 100%;
   max-width: 340px;
   padding: 10px 18px;
-  background-color: #f1f5f9;
+  background-color: var(--color-bg-subtle);
   border-radius: 6px;
 }
 
@@ -616,19 +616,19 @@ const formatearNumero = (valor: number): string => {
 }
 
 .total-label {
-  font-size: 13px;
-  color: #374151;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .total-val-sm {
-  font-size: 14px;
-  font-weight: 800;
-  color: #15803d;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
 }
 
 .total-divider {
   margin: 6px 0;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid var(--color-border-strong);
 }
 
 .total-final-row {
@@ -636,15 +636,15 @@ const formatearNumero = (valor: number): string => {
 }
 
 .total-final-label {
-  font-size: 17px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .total-final-val {
-  font-size: 18px;
-  font-weight: 800;
-  color: #15803d;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
 }
 
 .pago-status-card {
@@ -654,7 +654,7 @@ const formatearNumero = (valor: number): string => {
   gap: 16px;
   padding: 14px 20px;
   margin-bottom: 16px;
-  background-color: #f1f5f9;
+  background-color: var(--color-bg-subtle);
   border-radius: 8px;
 }
 
@@ -668,9 +668,9 @@ const formatearNumero = (valor: number): string => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .card-icon {
@@ -680,9 +680,9 @@ const formatearNumero = (valor: number): string => {
 }
 
 .pago-orden {
-  font-size: 14px;
-  font-weight: 800;
-  color: #111827;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .badge-aprobado {
@@ -690,12 +690,12 @@ const formatearNumero = (valor: number): string => {
   align-items: center;
   justify-content: center;
   padding: 8px 36px;
-  background-color: #16803c;
-  color: #ffffff;
+  background-color: var(--color-success);
+  color: var(--color-text-inverse);
   border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .timbre-footer {
@@ -717,7 +717,7 @@ const formatearNumero = (valor: number): string => {
 .timbre-bar {
   width: 100%;
   height: 2.2px;
-  background-color: #374151;
+  background-color: var(--color-text-secondary);
 }
 
 .timbre-bar:nth-child(n + 7) {
@@ -726,15 +726,15 @@ const formatearNumero = (valor: number): string => {
 
 .timbre-text {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
-  color: #374151;
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
 }
 
 .timbre-subtext {
   margin: 2px 0 0;
-  font-size: 10.5px;
-  color: #6b7280;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 768px) {

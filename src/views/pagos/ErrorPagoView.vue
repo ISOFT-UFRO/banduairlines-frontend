@@ -86,13 +86,13 @@ const tituloError = computed<string>(() => {
 .error-screen {
   min-height: 100vh;
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--color-bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .error-content {
@@ -120,11 +120,11 @@ const tituloError = computed<string>(() => {
 
 .error-title {
   margin: 0 0 24px;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #111827;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
 .retry-button {
@@ -136,26 +136,26 @@ const tituloError = computed<string>(() => {
   padding: 0 28px;
   border: none;
   border-radius: 9999px;
-  background-color: #00449e;
-  color: #ffffff;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .retry-button:hover {
-  background-color: #00357a;
+  background-color: var(--color-primary-hover);
 }
 
 .retry-button:active {
-  background-color: #002961;
+  background-color: var(--color-primary-active);
 }
 
 @media (max-width: 480px) {
   .error-title {
-    font-size: 26px;
+    font-size: var(--font-size-2xl);
   }
 
   .retry-button {
