@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
@@ -8,6 +8,7 @@ import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.v
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
 import { consultaContextoTarifa, listarPacks } from '../../services/administracion/tarifas'
 
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const router = useRouter()
@@ -28,7 +29,7 @@ const rows = computed(() => {
     </div>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar admin-toolbar-wrap">
+  <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar por nombre de pack" />
   </div>
 
@@ -36,24 +37,26 @@ const rows = computed(() => {
     @dismiss="router.replace({ query: context })" />
 
   <TablaAdministracion label="Packs" :headers="['Pack', 'Selección de asiento', 'Embarque prioritario', 'Permite cambios', 'Estado', 'Acciones']"
-    table-class="admin-packs-table" :empty="!rows.length" :loading="loading" :error="error"
+    table-class="admin-packs-table" :filas="rows" :barra-filtros="barraFiltros" :loading="loading" :error="error"
     empty-message="No hay packs que coincidan con la búsqueda."
     @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
       <colgroup><col style="width: 18%"><col style="width: 14%"><col style="width: 14%"><col style="width: 12%"><col style="width: 8%"><col></colgroup>
     </template>
-    <tr v-for="pack in rows" :key="pack.id">
-      <td>{{ pack.nombre }}</td>
-      <td>{{ pack.incluyeSeleccionAsiento ? 'Sí' : 'No' }}</td>
-      <td>{{ pack.incluyeEmbarquePrioritario ? 'Sí' : 'No' }}</td>
-      <td>{{ pack.permiteCambios ? 'Sí' : 'No' }}</td>
-      <td>{{ pack.activo ? 'Activo' : 'Inactivo' }}</td>
-      <td>
-        <div class="admin-row-actions">
-          <RouterLink class="admin-button compact" :to="{ name: 'admin-pack-editar', params: { id: pack.id }, query: context }">Editar</RouterLink>
-          <RouterLink v-if="router.hasRoute('admin-equipaje')" class="admin-button compact" :to="{ name: 'admin-equipaje', query: { pack: pack.id, configurar: '1' } }">Configurar equipaje</RouterLink>
-        </div>
-      </td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="pack in filasVisibles" :key="pack.id">
+        <td>{{ pack.nombre }}</td>
+        <td>{{ pack.incluyeSeleccionAsiento ? 'Sí' : 'No' }}</td>
+        <td>{{ pack.incluyeEmbarquePrioritario ? 'Sí' : 'No' }}</td>
+        <td>{{ pack.permiteCambios ? 'Sí' : 'No' }}</td>
+        <td>{{ pack.activo ? 'Activo' : 'Inactivo' }}</td>
+        <td>
+          <div class="admin-row-actions">
+            <RouterLink class="admin-button compact" :to="{ name: 'admin-pack-editar', params: { id: pack.id }, query: context }">Editar</RouterLink>
+            <RouterLink v-if="router.hasRoute('admin-equipaje')" class="admin-button compact" :to="{ name: 'admin-equipaje', query: { pack: pack.id, configurar: '1' } }">Configurar equipaje</RouterLink>
+          </div>
+        </td>
+      </tr>
+    </template>
   </TablaAdministracion>
 </template>

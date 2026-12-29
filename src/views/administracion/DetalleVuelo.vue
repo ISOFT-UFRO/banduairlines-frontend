@@ -77,13 +77,15 @@ function refresh() {
   </section>
 
   <TablaAdministracion v-if="id && flight" label="Clases y capacidad" :headers="['Clase', 'Capacidad', 'Tarifas configuradas', 'Acción']" table-class="admin-cabin-table"
-    :empty="false" :loading="loadingSeats || loadingFares" error="" empty-message="" @request-login="emit('request-login')">
+    :filas="rows" sin-paginacion :loading="loadingSeats || loadingFares" error="" empty-message="" @request-login="emit('request-login')">
     <template #columns><colgroup><col style="width: 21%"><col style="width: 14%"><col style="width: 25%"><col></colgroup></template>
-    <tr v-for="item in rows" :key="item.value">
-      <td>{{ item.label }}</td><td>{{ item.capacity ?? '—' }}</td>
-      <td>{{ item.packs ? (item.packs.join(' · ') || 'Sin tarifas') : '—' }}</td>
-      <td><RouterLink v-if="hasTariffs" class="admin-button compact" :to="{ name: 'admin-tarifas', query: { ...consultaVuelo({ id, code }), clase: item.value } }">Ver tarifas</RouterLink></td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="item in filasVisibles" :key="item.value">
+        <td>{{ item.label }}</td><td>{{ item.capacity ?? '—' }}</td>
+        <td>{{ item.packs ? (item.packs.join(' · ') || 'Sin tarifas') : '—' }}</td>
+        <td><RouterLink v-if="hasTariffs" class="admin-button compact" :to="{ name: 'admin-tarifas', query: { ...consultaVuelo({ id, code }), clase: item.value } }">Ver tarifas</RouterLink></td>
+      </tr>
+    </template>
   </TablaAdministracion>
   <div class="admin-actions"><RouterLink class="admin-button" :to="volver">Volver a vuelos</RouterLink></div>
 </template>

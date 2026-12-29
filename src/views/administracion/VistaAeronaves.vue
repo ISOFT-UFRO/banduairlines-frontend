@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
@@ -12,6 +12,7 @@ import { usarDatosAdministracion } from '../../composables/administracion/usarDa
 import { mensajeError } from '../../services/administracion/api'
 import { cambiarEstadoAeronave, eliminarAeronave, estadosAeronave, listarAeronaves, type Aeronave } from '../../services/administracion/aeronaves'
 
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const router = useRouter()
@@ -73,7 +74,7 @@ function clearFilters() {
     <RouterLink class="admin-button primary" :to="{ name: 'admin-aeronave-nueva' }">Registrar aeronave</RouterLink>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar admin-toolbar-wrap">
+  <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar por matrícula o modelo" />
     <select v-model="model" class="admin-button admin-filter" aria-label="Filtrar por modelo">
       <option value="">Todos los modelos</option>
@@ -89,24 +90,26 @@ function clearFilters() {
   <p v-if="stateError" class="admin-error" role="alert">{{ stateError }}</p>
 
   <TablaAdministracion label="Aeronaves" :headers="['Matrícula', 'Modelo', 'Asientos', 'Estado', 'Acciones']"
-    table-class="admin-aircraft-table" :empty="!rows.length" :loading="loading" :error="error"
+    table-class="admin-aircraft-table" :filas="rows" :barra-filtros="barraFiltros" :loading="loading" :error="error"
     :empty-message="aircraft?.length ? 'No hay resultados para esta búsqueda.' : 'Todavía no hay aeronaves registradas.'"
     @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
       <colgroup><col style="width: 15%"><col style="width: 19%"><col style="width: 9%"><col style="width: 15%"><col></colgroup>
     </template>
-    <tr v-for="item in rows" :key="item.id">
-      <td>{{ item.matricula }}</td><td>{{ item.modelo }}</td><td>{{ item.totalAsientos }}</td><td>{{ estadosAeronave[item.estado] }}</td>
-      <td>
-        <div class="admin-row-actions">
-          <RouterLink :to="{ name: 'admin-aeronave-detalle', params: { id: item.id } }" class="admin-button compact">Ver</RouterLink>
-          <RouterLink :to="{ name: 'admin-aeronave-editar', params: { id: item.id } }" class="admin-button compact">Editar</RouterLink>
-          <button v-if="item.estado === 'ACTIVA'" type="button" class="admin-button compact" :disabled="saving" @click="deactivating = item">Desactivar</button>
-          <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(item)">Activar</button>
-          <button type="button" class="admin-button danger compact" :disabled="saving" @click="removing = item">Eliminar</button>
-        </div>
-      </td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="item in filasVisibles" :key="item.id">
+        <td>{{ item.matricula }}</td><td>{{ item.modelo }}</td><td>{{ item.totalAsientos }}</td><td>{{ estadosAeronave[item.estado] }}</td>
+        <td>
+          <div class="admin-row-actions">
+            <RouterLink :to="{ name: 'admin-aeronave-detalle', params: { id: item.id } }" class="admin-button compact">Ver</RouterLink>
+            <RouterLink :to="{ name: 'admin-aeronave-editar', params: { id: item.id } }" class="admin-button compact">Editar</RouterLink>
+            <button v-if="item.estado === 'ACTIVA'" type="button" class="admin-button compact" :disabled="saving" @click="deactivating = item">Desactivar</button>
+            <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(item)">Activar</button>
+            <button type="button" class="admin-button danger compact" :disabled="saving" @click="removing = item">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    </template>
   </TablaAdministracion>
 
   <DialogoAdministracion :open="!!deactivating" title="Desactivar aeronave" warning :busy="saving" @dismiss="deactivating = undefined">

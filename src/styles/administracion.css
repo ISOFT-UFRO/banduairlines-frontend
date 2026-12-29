@@ -217,7 +217,23 @@
 .admin-row-actions { display: flex; gap: 8px; align-items: center; }
 .admin-shell .admin-empty { height: 156px; padding: 18px 26px; text-align: center; color: var(--admin-muted); }
 .admin-list-status { display: grid; place-items: center; }
-.admin-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 16px; }
+.admin-pagination-top { margin-inline-start: auto; }
+.admin-pagination {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.admin-pagination-size, .admin-pagination-buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.admin-pagination > .admin-pagination-size { justify-self: end; }
+.admin-pagination-buttons { grid-column: 2; }
+.admin-shell .admin-button.admin-pagination-arrow { padding-inline: 10px; }
+.admin-pagination-arrow svg { display: block; width: 1em; height: 1em; }
+@media (max-width: 720px) {
+  .admin-pagination { display: flex; flex-wrap: wrap; justify-content: center; }
+  .admin-pagination-buttons { width: 100%; }
+}
 
 .admin-toolbar { display: flex; align-items: center; gap: 12px; min-height: 57px; }
 .admin-search { display: flex; gap: 8px; align-items: center; width: 420px; max-width: 100%; }

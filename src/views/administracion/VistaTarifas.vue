@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TablaAdministracion from '../../components/administracion/TablaAdministracion.vue'
 import AvisoAdministracion from '../../components/administracion/AvisoAdministracion.vue'
@@ -16,6 +16,7 @@ import {
   type SeleccionVuelo, type Tarifa,
 } from '../../services/administracion/tarifas'
 
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const router = useRouter()
@@ -87,7 +88,7 @@ function clearFilters() {
     </div>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar admin-toolbar-wrap">
+  <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <button class="admin-button" type="button" @click="sesionAdministracion ? showPicker = true : emit('request-login')">
       {{ flight ? etiquetaVuelo(flight) : 'Seleccionar vuelo' }}
     </button>
@@ -107,25 +108,27 @@ function clearFilters() {
   <AvisoAdministracion v-if="didRemove" title="Tarifa eliminada" @dismiss="didRemove = false" />
 
   <TablaAdministracion label="Tarifas" :headers="['Vuelo', 'Clase', 'Pack', 'Precio', 'Selección asiento', 'Acciones']"
-    table-class="admin-fare-table" :empty="!rows.length" :loading="loading" :error="error"
+    table-class="admin-fare-table" :filas="rows" :barra-filtros="barraFiltros" :loading="loading" :error="error"
     :empty-message="flight ? 'No hay tarifas que coincidan con la búsqueda.' : 'Selecciona un vuelo para consultar sus tarifas.'"
     @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
       <colgroup><col style="width: 9.2%"><col style="width: 13.7%"><col style="width: 10%"><col style="width: 11.2%"><col style="width: 14.3%"><col></colgroup>
     </template>
-    <tr v-for="fare in rows" :key="fare.id">
-      <td>{{ flight ? etiquetaVuelo(flight) : fare.vueloId }}</td>
-      <td>{{ clasesCabina[fare.claseCabina] }}</td>
-      <td>{{ fare.nombrePack }}</td>
-      <td>{{ formatoMoneda.format(fare.precio) }}</td>
-      <td>{{ seatSelection(fare.packId) }}</td>
-      <td>
-        <div class="admin-row-actions">
-          <RouterLink class="admin-button compact" :to="{ name: 'admin-tarifa-editar', params: { vueloId: fare.vueloId, id: fare.id }, query: listQuery() }">Editar</RouterLink>
-          <button type="button" class="admin-button danger compact" @click="target = fare">Eliminar</button>
-        </div>
-      </td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="fare in filasVisibles" :key="fare.id">
+        <td>{{ flight ? etiquetaVuelo(flight) : fare.vueloId }}</td>
+        <td>{{ clasesCabina[fare.claseCabina] }}</td>
+        <td>{{ fare.nombrePack }}</td>
+        <td>{{ formatoMoneda.format(fare.precio) }}</td>
+        <td>{{ seatSelection(fare.packId) }}</td>
+        <td>
+          <div class="admin-row-actions">
+            <RouterLink class="admin-button compact" :to="{ name: 'admin-tarifa-editar', params: { vueloId: fare.vueloId, id: fare.id }, query: listQuery() }">Editar</RouterLink>
+            <button type="button" class="admin-button danger compact" @click="target = fare">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    </template>
   </TablaAdministracion>
 
   <DialogoEliminar :open="!!target" title="Eliminar tarifa" :remove="() => eliminarTarifa(target!.vueloId, target!.id)"
