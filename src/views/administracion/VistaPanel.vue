@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
-import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
 import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
 import { listarRutas } from '../../services/administracion/rutas'
@@ -14,7 +13,6 @@ import { listarAeronaves } from '../../services/administracion/aeronaves'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()
-const configuration = ref(false)
 const routes = usarDatosAdministracion(signal => listarRutas({ page: 0, size: 1 }, signal))
 const promociones = usarDatosAdministracion(contarPromocionesVigentes)
 const packs = usarDatosAdministracion(listarPacks)
@@ -50,9 +48,7 @@ const accionesRapidas = [
 </script>
 
 <template>
-  <EncabezadoPagina title="Panel de Administración" subtitle="Gestiona la base operacional y comercial de BanduAirlines.">
-    <button class="admin-button primary admin-configuration" @click="configuration = true">Nueva configuración</button>
-  </EncabezadoPagina>
+  <EncabezadoPagina title="Panel de Administración" subtitle="Gestiona la base operacional y comercial de BanduAirlines." />
 
   <section class="admin-metrics" aria-label="Resumen operacional">
     <article class="admin-card admin-metric">
@@ -96,13 +92,4 @@ const accionesRapidas = [
       <p v-if="flights.data.value && !upcoming.length" role="status">No hay próximos vuelos programados.</p>
     </section>
   </div>
-
-  <DialogoAdministracion :open="configuration" title="Nueva configuración" @dismiss="configuration = false">
-    <div class="admin-actions">
-      <button class="admin-button" autofocus @click="configuration = false">Cancelar</button>
-      <RouterLink v-if="router.hasRoute('admin-servicios-nuevo')" class="admin-button" :to="{ name: 'admin-servicios-nuevo' }" @click="configuration = false">Servicio</RouterLink>
-      <RouterLink v-if="router.hasRoute('admin-promociones-nuevo')" class="admin-button" :to="{ name: 'admin-promociones-nuevo' }" @click="configuration = false">Promoción</RouterLink>
-      <RouterLink v-if="router.hasRoute('admin-ruta-nueva')" class="admin-button primary" :to="{ name: 'admin-ruta-nueva' }" @click="configuration = false">Crear ruta</RouterLink>
-    </div>
-  </DialogoAdministracion>
 </template>

@@ -141,7 +141,6 @@
 }
 .admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 82px; }
 .admin-page-header > div { align-self: start; }
-.admin-shell .admin-configuration { width: 194px; padding-inline: 6px; }
 .admin-page-header p { margin-top: 3px; color: var(--admin-muted); }
 .admin-card { min-width: 0; border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; }
 
