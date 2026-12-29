@@ -78,18 +78,18 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
 .selector-pasajeros__titulo {
   margin-bottom: 8px;
   padding: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  color: #0a2540;
+  color: var(--color-text-primary);
 }
 
 .selector-pasajeros__caja {
   padding: 0 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-bg-surface);
 }
 
 .selector-pasajeros__fila {
@@ -97,7 +97,7 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   align-items: center;
   justify-content: space-between;
   padding: 14px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .selector-pasajeros__texto {
@@ -107,14 +107,14 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
 }
 
 .selector-pasajeros__etiqueta {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0a2540;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .selector-pasajeros__descripcion {
-  font-size: 11px;
-  color: #4a5d78;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-secondary);
 }
 
 .selector-pasajeros__ayuda {
@@ -123,8 +123,8 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   gap: 8px;
   margin: 0;
   padding: 12px 0 14px;
-  font-size: 10px;
-  color: #4a5d78;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-secondary);
 }
 
 .selector-pasajeros__icono {
@@ -133,9 +133,9 @@ function actualizar(campo: keyof PasajerosBusqueda, valor: number) {
   justify-content: center;
   width: 13px;
   height: 13px;
-  border: 1px solid #4a5d78;
+  border: 1px solid var(--color-text-secondary);
   border-radius: 50%;
-  font-size: 9px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
 }
 </style>

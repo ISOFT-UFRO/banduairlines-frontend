@@ -32,23 +32,23 @@ const enlaces = [
 
 <style scoped>
 .adm-cabecera { display: grid; gap: 8px; }
-.adm-cabecera h1 { margin: 0; font-size: 1.4rem; }
-.adm-cabecera p { margin: 0; font-size: .85rem; color: #51607d; }
+.adm-cabecera h1 { margin: 0; font-size: var(--font-size-xl); }
+.adm-cabecera p { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .adm-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
 .adm-nav a {
   padding: 6px 12px;
-  border: 1px solid #d7e1f1;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: #fff;
-  color: #33415f;
-  font-size: .78rem;
-  font-weight: 650;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 .adm-nav a[aria-current='page'] {
-  border-color: #1452cc;
-  background: #1452cc;
-  color: #fff;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
-.adm-nav .adm-nav__panel { margin-left: auto; border-color: transparent; background: transparent; color: #1452cc; }
+.adm-nav .adm-nav__panel { margin-left: auto; border-color: transparent; background: transparent; color: var(--color-primary); }
 </style>

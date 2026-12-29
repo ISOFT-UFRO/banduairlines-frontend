@@ -90,17 +90,17 @@ function porcentajeOcupado(clase: ClaseCabinaDisponibilidad) {
 <style scoped>
 .disponibilidad { margin-top: 8px; }
 .cabinas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-.cabina { border: 1px solid #d8e0ef; border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
-.cabina p { margin: 0; font-size: .85rem; color: #51607d; }
+.cabina { border: 1px solid var(--color-border); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
+.cabina p { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .cabina--agotada { opacity: .65; }
 .cabina__titulo { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.cabina__precio { color: #2b6de8 !important; font-weight: 700; }
-.estado { font-size: .75rem; border-radius: 999px; padding: 2px 8px; }
-.estado--ok { background: #dcfce7; color: #166534; }
-.estado--agotado { background: #fee2e2; color: #991b1b; }
-.barra { height: 6px; border-radius: 999px; background: #dcfce7; overflow: hidden; }
-.barra span { display: block; height: 100%; background: #2b6de8; }
-.cabina__elegir { justify-self: start; margin-top: 2px; padding: 4px 10px; border: 1px solid #2b6de8; border-radius: 6px; background: #fff; color: #2b6de8; font-size: .78rem; font-weight: 600; cursor: pointer; }
-.cabina__elegir:hover { background: #eff5ff; }
-.disponibilidad__error { color: #991b1b; }
+.cabina__precio { color: var(--color-primary) !important; font-weight: var(--font-weight-bold); }
+.estado { font-size: var(--font-size-xs); border-radius: 999px; padding: 2px 8px; }
+.estado--ok { background: var(--color-success-bg); color: var(--color-success); }
+.estado--agotado { background: var(--color-danger-bg); color: var(--color-danger); }
+.barra { height: 6px; border-radius: 999px; background: var(--color-success-bg); overflow: hidden; }
+.barra span { display: block; height: 100%; background: var(--color-primary); }
+.cabina__elegir { justify-self: start; margin-top: 2px; padding: 4px 10px; border: 1px solid var(--color-primary); border-radius: 6px; background: var(--color-bg-surface); color: var(--color-primary); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.cabina__elegir:hover { background: var(--color-primary-soft); }
+.disponibilidad__error { color: var(--color-danger); }
 </style>

@@ -135,7 +135,7 @@ watch(codigo, cargarTarjetas, { immediate: true })
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .pagina {
@@ -143,10 +143,10 @@ watch(codigo, cargarTarjetas, { immediate: true })
   flex: 1;
   min-height: 0;
   padding: 32px 16px 48px;
-  background: #d9d9d9;
-  font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.3;
-  letter-spacing: normal;
+  background: var(--color-bg-muted);
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .contenido {
@@ -163,8 +163,8 @@ watch(codigo, cargarTarjetas, { immediate: true })
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
-  color: #005ae0;
+  font-size: var(--font-size-2xs);
+  color: var(--color-primary);
   text-decoration: none;
 }
 
@@ -174,31 +174,31 @@ watch(codigo, cargarTarjetas, { immediate: true })
 
 .titulo {
   margin: 4px 0 0;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.3px;
-  color: #0b2559;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
 .subtitulo {
   margin: 4px 0 0;
-  font-size: 14px;
-  color: #0b3a80;
+  font-size: var(--font-size-sm);
+  color: var(--color-secondary);
 }
 
 .mensaje {
   margin: 0;
   padding: 16px;
   border-radius: 8px;
-  background: #fff;
-  font-size: 12px;
-  color: #1a1a1a;
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
 }
 
 .mensaje-error {
-  border: 1px solid #c62828;
-  color: #c62828;
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
 }
 
 .mensaje-error p {
@@ -210,18 +210,18 @@ watch(codigo, cargarTarjetas, { immediate: true })
   margin-top: 12px;
   padding: 6px 12px;
   border-radius: 5px;
-  background: #005ae0;
-  font-size: 11px;
-  color: #fff;
+  background: var(--color-primary);
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-inverse);
   text-decoration: none;
 }
 
 .boton-sesion:hover {
-  background: #0049b8;
+  background: var(--color-primary-hover);
 }
 
 .boton-sesion:focus-visible {
-  outline: 2px solid #005ae0;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 

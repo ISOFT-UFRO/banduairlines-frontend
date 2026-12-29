@@ -32,7 +32,7 @@ const emit = defineEmits<{ (e: 'seleccionar', id: string): void }>()
 .nav {
   padding: 10px 0;
   border-radius: 999px;
-  background: #b7c9df;
+  background: var(--color-info-border);
 }
 
 ol {
@@ -54,7 +54,7 @@ li {
   width: 1px;
   height: 18px;
   margin: 6px 0;
-  background: #0b2559;
+  background: var(--color-text-primary);
 }
 
 .item {
@@ -70,7 +70,7 @@ li {
 }
 
 .item:focus-visible {
-  outline: 2px solid #005ae0;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -78,24 +78,24 @@ li {
 .punto {
   width: 9px;
   height: 9px;
-  border: 1.5px solid #005ae0;
+  border: 1.5px solid var(--color-primary);
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 
 .nombre {
   writing-mode: vertical-rl;
-  font-size: 9px;
-  color: #5b6b82;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .activo .punto {
-  background: #005ae0;
+  background: var(--color-primary);
 }
 
 .activo .nombre {
-  font-weight: 700;
-  color: #0b2559;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 </style>

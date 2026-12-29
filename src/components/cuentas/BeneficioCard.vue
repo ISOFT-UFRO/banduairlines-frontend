@@ -140,12 +140,12 @@ const mensajeBloqueo = computed(() => {
   width: 100%;
   min-height: 310px;
   padding: 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #ffffff;
-  color: #082a50;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  box-shadow: 0 5px 18px rgb(8 42 80 / 6%);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  box-shadow: var(--shadow-md);
 }
 
 .contenido {
@@ -156,17 +156,17 @@ const mensajeBloqueo = computed(() => {
 
 .nombre {
   margin: 0;
-  color: #082a50;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .descripcion {
   margin: 0;
-  color: #333333;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .detalles {
@@ -182,40 +182,40 @@ const mensajeBloqueo = computed(() => {
   align-items: baseline;
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e5e5e5;
-  font-size: 13px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
 }
 
 .detalle strong {
-  color: #082a50;
+  color: var(--color-text-primary);
   text-align: right;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .detalle strong.disponible {
-  color: #18613c;
+  color: var(--color-success);
 }
 
 .detalle strong.no-disponible {
-  color: #9f2937;
+  color: var(--color-danger);
 }
 
 .cumple-requisitos {
   margin: 0;
-  color: #18613c;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-success);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .bloqueo {
   padding: 12px;
-  border-left: 3px solid #c88416;
+  border-left: 3px solid var(--color-warning-accent);
   border-radius: 4px;
-  background: #fff7e6;
-  color: #634b13;
-  font-size: 13px;
-  line-height: 1.5;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .boton-canje {
@@ -225,16 +225,16 @@ const mensajeBloqueo = computed(() => {
   padding: 12px 16px;
   border: none;
   border-radius: 6px;
-  background: #0062e6;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
 .boton-canje:hover:not(:disabled) {
-  background: #0052c6;
+  background: var(--color-primary-hover);
 }
 
 .boton-canje:disabled {
@@ -243,7 +243,7 @@ const mensajeBloqueo = computed(() => {
 }
 
 .boton-canje:focus-visible {
-  outline: 2px solid #082a50;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 
@@ -254,7 +254,7 @@ const mensajeBloqueo = computed(() => {
   }
 
   .nombre {
-    font-size: 20px;
+    font-size: var(--font-size-lg);
   }
 }
 </style>

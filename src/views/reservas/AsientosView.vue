@@ -346,15 +346,15 @@ function continuar() {
   padding: 0.4rem 0.9rem;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  background: #fff;
-  font-size: 0.78rem;
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-xs);
   cursor: pointer;
 }
 
 .tramo.activo {
   border-color: var(--bandu-azul);
   color: var(--bandu-azul);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .pasajeros {
@@ -371,7 +371,7 @@ function continuar() {
   padding: 0.45rem 1rem 0.45rem 0.5rem;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-bg-surface);
   cursor: pointer;
   text-align: left;
 }
@@ -382,7 +382,7 @@ function continuar() {
 
 .chip:focus-visible,
 .tramo:focus-visible {
-  outline: 3px solid #7aa4ee;
+  outline: 3px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
@@ -393,22 +393,22 @@ function continuar() {
   height: 28px;
   border-radius: 50%;
   background: var(--bandu-azul);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 600;
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .chip-texto {
   display: grid;
-  line-height: 1.2;
+  line-height: var(--line-height-tight);
 }
 
 .chip-texto strong {
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 .chip-texto small {
-  font-size: 0.7rem;
+  font-size: var(--font-size-2xs);
   color: var(--color-texto-suave);
 }
 
@@ -447,7 +447,7 @@ function continuar() {
 }
 
 .leyenda h2 {
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
   margin-bottom: 0.6rem;
 }
 
@@ -457,7 +457,7 @@ function continuar() {
   padding: 0;
   display: grid;
   gap: 0.5rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .leyenda li {
@@ -471,8 +471,8 @@ function continuar() {
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  border: 1.5px solid #3a3a3c;
-  background: #fff;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
 }
 
 .muestra.espacio {
@@ -485,18 +485,18 @@ function continuar() {
 }
 
 .muestra.ocupado {
-  background: #d4d4d8;
-  border-color: #d4d4d8;
+  background: var(--color-bg-muted);
+  border-color: var(--color-bg-muted);
 }
 
 .muestra.permitido {
   background: var(--bandu-verde-suave);
-  border-color: #3b9b4a;
+  border-color: var(--color-success-border);
 }
 
 .muestra.no-permitido {
   border-style: dashed;
-  border-color: #a1a1a6;
+  border-color: var(--color-text-placeholder);
 }
 
 .retenidos {
@@ -504,10 +504,10 @@ function continuar() {
 }
 
 .omitir {
-  border: 1.5px dashed #8e8e93;
+  border: 1.5px dashed var(--color-border-strong);
   border-radius: 12px;
   padding: 0.9rem 1rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .omitir p {

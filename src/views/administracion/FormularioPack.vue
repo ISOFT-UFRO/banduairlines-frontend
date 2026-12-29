@@ -88,7 +88,10 @@ function validate(input: DatosPack) {
   border-bottom: 1px solid var(--admin-border);
   background: transparent;
   color: var(--admin-text);
-  font: 400 18px/24px 'Inter Variable', Inter, sans-serif;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
 }
 .pack-description-field :deep(.admin-field-line) { display: none; }
 </style>

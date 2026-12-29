@@ -199,10 +199,10 @@ watch(totalPaginas, (total) => (pagina.value = Math.min(pagina.value, total)))
 .tabla {
   display: grid;
   gap: 1rem;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 1.25rem;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 .tabla__cabecera {
   display: flex;
@@ -213,13 +213,13 @@ watch(totalPaginas, (total) => (pagina.value = Math.min(pagina.value, total)))
 }
 .tabla__cabecera h2 {
   margin: 0;
-  font-size: 1.2rem;
-  color: #0b2c5f;
+  font-size: var(--font-size-lg);
+  color: var(--color-secondary);
 }
 .tabla__cabecera p {
   margin: 0.2rem 0 0;
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 .tabla__herramientas {
   display: flex;
@@ -231,7 +231,7 @@ watch(totalPaginas, (total) => (pagina.value = Math.min(pagina.value, total)))
   gap: 0.75rem 1rem;
   border-radius: 8px;
   padding: 0.75rem 1rem;
-  background: #eff4ff;
+  background: var(--color-primary-soft);
 }
 .tabla__campo {
   display: grid;
@@ -239,18 +239,18 @@ watch(totalPaginas, (total) => (pagina.value = Math.min(pagina.value, total)))
   min-width: 12rem;
 }
 .tabla__campo label {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 .tabla__campo input,
 .tabla__campo select {
   height: 2.2rem;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0 0.5rem;
-  background: #fff;
+  background: var(--color-bg-surface);
   font: inherit;
 }
 .tabla__marco {
@@ -259,71 +259,71 @@ watch(totalPaginas, (total) => (pagina.value = Math.min(pagina.value, total)))
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 th,
 td {
-  border-bottom: 1px solid #edf1f7;
+  border-bottom: 1px solid var(--color-border);
   padding: 0.65rem 0.75rem;
   text-align: left;
   vertical-align: middle;
 }
 thead th {
-  border-bottom-color: #dbe3ee;
-  font-size: 0.7rem;
-  font-weight: 700;
+  border-bottom-color: var(--color-border);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
   white-space: nowrap;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--color-bg-subtle);
 }
 td strong {
-  color: #0b2c5f;
+  color: var(--color-secondary);
 }
 .tabla__codigo {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  color: #005ce6;
+  color: var(--color-primary);
 }
 .tabla__secundario {
   display: block;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 .tabla__retraso {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #8a5200;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning);
 }
 .tabla__tachado {
   text-decoration: line-through;
-  color: #a12727 !important;
+  color: var(--color-danger) !important;
 }
 .tabla__acciones {
   white-space: nowrap;
   text-align: right;
 }
 .tabla__boton {
-  border: 1px solid #005ce6;
+  border: 1px solid var(--color-primary);
   border-radius: 6px;
   padding: 0.3rem 0.75rem;
-  background: #005ce6;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .tabla__boton + .tabla__boton {
   margin-left: 0.4rem;
 }
 .tabla__boton--secundario {
-  border-color: #94a3b8;
-  background: #fff;
-  color: #0b2c5f;
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-secondary);
 }
 .tabla__boton:disabled {
   opacity: 0.7;
@@ -335,8 +335,8 @@ td strong {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 .tabla__paginacion p {
   margin: 0;
@@ -348,30 +348,30 @@ td strong {
   gap: 0.5rem;
 }
 .tabla__tamano select {
-  border: 1px solid #d0d9e6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0.2rem 0.4rem;
-  background: #fff;
+  background: var(--color-bg-surface);
   font: inherit;
 }
 .tabla__pagina {
-  border: 1px solid #d0d9e6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0.3rem 0.75rem;
-  background: #fff;
-  color: #0b2c5f;
+  background: var(--color-bg-surface);
+  color: var(--color-secondary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .tabla__pagina:disabled {
-  color: #94a3b8;
+  color: var(--color-text-placeholder);
   cursor: not-allowed;
 }
 .tabla__vacio {
   margin: 0;
   padding: 1rem 0.75rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .tabla__solo-lector {
   position: absolute;

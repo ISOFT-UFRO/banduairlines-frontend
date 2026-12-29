@@ -24,11 +24,11 @@ defineProps<{
 
 .tarjeta__titulo {
   margin: 0;
-  font-family: var(--fuente);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 25px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-navy);
 }
 </style>

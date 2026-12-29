@@ -172,32 +172,32 @@ onMounted(() => cargarResumen())
 </template>
 
 <style scoped>
-.rf7 { --azul: #005be7; --oscuro: #06234b; min-height: 100vh; color: var(--oscuro); background: #d9d9d9; text-align: left; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; letter-spacing: normal; }
+.rf7 { --azul: var(--color-primary); --oscuro: var(--color-text-primary); min-height: 100vh; color: var(--oscuro); background: var(--color-bg-muted); text-align: left; font-family: var(--font-family-base); font-size: var(--font-size-base); line-height: var(--line-height-normal); letter-spacing: var(--letter-spacing-normal); }
 .viajero { display: grid; gap: 16px; align-content: start; box-sizing: border-box; width: min(100%, 1450px); margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; }
 .cabecera, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .cabecera { justify-content: space-between; }
 .cabecera-perfil { margin-bottom: 8px; }
-.tarjeta { display: grid; gap: 14px; border-radius: 14px; padding: clamp(16px, 2vw, 30px); background: #fff; }
+.tarjeta { display: grid; gap: 14px; border-radius: 14px; padding: clamp(16px, 2vw, 30px); background: var(--color-bg-surface); }
 .resumen { display: grid; gap: 12px; }
 h2, h3, p, dl, dd { margin: 0; }
-h2 { font-size: 22px; } h3 { font-size: 1.38rem; }
+h2 { font-size: var(--font-size-lg); } h3 { font-size: var(--font-size-lg); }
 .metricas, .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
-.metricas > div, .niveles > article { border-radius: 12px; padding: 14px 18px; background: white; overflow-wrap: anywhere; border: 2px solid transparent; }
+.metricas > div, .niveles > article { border-radius: 12px; padding: 14px 18px; background: var(--color-bg-surface); overflow-wrap: anywhere; border: 2px solid transparent; }
 .niveles > article { display: grid; gap: 6px; align-content: start; min-height: 100px; }
 .niveles > article.actual { border-color: var(--azul); }
-.niveles p, .nivel, .resumen > label, .resumen > p { font-size: .88rem; }
-.nivel { color: #0057bb; font-weight: 600; }
-.niveles .multiplicador { font-size: 1.05rem; font-weight: 700; }
-dt { color: #143b66; font-size: .9rem; } dd { font-size: clamp(18px, 2vw, 28px); font-weight: 700; }
+.niveles p, .nivel, .resumen > label, .resumen > p { font-size: var(--font-size-sm); }
+.nivel { color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+.niveles .multiplicador { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); } dd { font-size: clamp(18px, 2vw, 28px); font-weight: var(--font-weight-bold); }
 progress { width: 100%; height: 13px; accent-color: var(--azul); }
 .beneficios { list-style: none; margin: 0; padding: 0; }
-.beneficios li { border-radius: 8px; padding: 12px; background: #f2f6fd; }
-.beneficios h3 { font-size: 1rem; }
+.beneficios li { border-radius: 8px; padding: 12px; background: var(--color-primary-soft); }
+.beneficios h3 { font-size: var(--font-size-base); }
 .paginacion { padding-top: 10px; }
-button { justify-self: start; min-height: 40px; padding: 7px 14px; border: 1px solid #80a6d8; border-radius: 8px; background: white; color: #00428e; font: inherit; font-size: .94rem; cursor: pointer; }
-button.primario { color: white; background: var(--azul); border-color: var(--azul); }
+button { justify-self: start; min-height: 40px; padding: 7px 14px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg-surface); color: var(--color-secondary); font: inherit; font-size: var(--font-size-sm); cursor: pointer; }
+button.primario { color: var(--color-text-inverse); background: var(--azul); border-color: var(--azul); }
 button:disabled { opacity: .65; cursor: default; }
-:focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
-[role='alert'] { color: #9d1d2f; }
+:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+[role='alert'] { color: var(--color-danger); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

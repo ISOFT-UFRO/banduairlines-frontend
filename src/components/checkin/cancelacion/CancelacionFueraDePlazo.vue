@@ -94,7 +94,7 @@ const descripcion = computed(() => {
 }
 
 .fuera-plazo__restante :deep(dt) {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-texto);
 }
 

@@ -28,8 +28,8 @@ const anio = new Date().getFullYear()
 .pie-tracking {
   position: relative;
   margin-top: clamp(40px, 3.65vw, 72px);
-  background: #ffffff;
-  border-top: 1px solid #eef2f7;
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border);
 }
 .pie-tracking::after {
   content: '';
@@ -38,7 +38,7 @@ const anio = new Date().getFullYear()
   right: 0;
   border: solid transparent;
   border-width: 0 0 38px 38px;
-  border-bottom-color: #24569d;
+  border-bottom-color: var(--color-secondary);
 }
 .pie-tracking__contenedor {
   width: min(1120px, max(980px, 68.6%), calc(100% - 64px));
@@ -50,8 +50,8 @@ const anio = new Date().getFullYear()
 }
 .pie-tracking__texto {
   margin: 0;
-  font-size: 0.9rem;
-  color: #606874;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 .pie-tracking__logo img {
   display: block;
@@ -76,7 +76,7 @@ const anio = new Date().getFullYear()
     padding-bottom: 22px;
   }
   .pie-tracking__texto {
-    line-height: 1.6;
+    line-height: var(--line-height-relaxed);
   }
   .pie-tracking::after {
     border-width: 0 0 24px 24px;

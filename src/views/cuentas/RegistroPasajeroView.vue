@@ -318,9 +318,9 @@ watch(
   display: grid;
   place-items: start center;
   padding: clamp(1.5rem, 4vw, 3rem);
-  background: #d9d9d9;
-  color: #102d52;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
   text-align: left;
 }
 
@@ -328,10 +328,10 @@ watch(
   width: min(100%, 35rem);
   min-height: 0;
   padding: clamp(1.75rem, 4vw, 3rem);
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 7%);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
 }
@@ -342,27 +342,27 @@ watch(
 
 .registro-marca {
   margin: 0 0 0.65rem;
-  color: #075bd8;
-  font-size: 0.62rem;
-  font-weight: 750;
-  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
 }
 
 .registro-titulo {
   margin: 0;
-  color: #102d52;
+  color: var(--color-text-primary);
   font-size: clamp(1.65rem, 4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
 }
 
 .registro-descripcion {
   margin: 0.6rem 0 0;
-  color: #394d65;
-  font-size: 0.82rem;
-  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .registro-formulario {
@@ -385,9 +385,9 @@ watch(
 }
 
 .registro-campo label {
-  color: #183654;
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .registro-campo input {
@@ -395,45 +395,45 @@ watch(
   min-height: 2.75rem;
   padding: 0.35rem 0.15rem;
   border: 0;
-  border-bottom: 1px solid #8797aa;
+  border-bottom: 1px solid var(--color-border-strong);
   border-radius: 0;
   outline: none;
-  background: #fff;
-  color: #233d5a;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .registro-campo input::placeholder {
-  color: #233d5a;
+  color: var(--color-text-placeholder);
   opacity: 1;
 }
 
 .registro-campo input:hover {
-  border-bottom-color: #6c8095;
+  border-bottom-color: var(--color-text-secondary);
 }
 
 .registro-campo input:focus-visible {
-  border-bottom-color: #075bd8;
-  box-shadow: 0 1px 0 #075bd8;
+  border-bottom-color: var(--color-border-focus);
+  box-shadow: 0 1px 0 var(--color-border-focus);
 }
 
 .registro-campo input[aria-invalid="true"] {
-  border-bottom-color: #bd3445;
+  border-bottom-color: var(--color-danger);
 }
 
 .registro-error {
-  color: #a52636;
-  font-size: 0.72rem;
-  line-height: 1.4;
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .registro-ayuda {
   margin: -0.55rem 0 0;
-  color: #53677e;
-  font-size: 0.75rem;
-  line-height: 1.4;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .registro-mensaje {
@@ -441,20 +441,20 @@ watch(
   padding: 0.85rem 1rem;
   border: 1px solid transparent;
   border-radius: 0.6rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .registro-mensaje--error {
-  border-color: #f0c5cb;
-  background: #fff2f3;
-  color: #8d1f2d;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .registro-mensaje--exito {
-  border-color: #b9dfca;
-  background: #effaf3;
-  color: #1c633b;
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .registro-boton {
@@ -463,17 +463,17 @@ watch(
   padding: 0.65rem 1.15rem;
   border: 0;
   border-radius: 0.45rem;
-  background: #075bd8;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background-color 120ms ease, transform 120ms ease;
 }
 
 .registro-boton:hover:not(:disabled) {
-  background: #0349b5;
+  background: var(--color-primary-hover);
 }
 
 .registro-boton:active:not(:disabled) {
@@ -481,7 +481,7 @@ watch(
 }
 
 .registro-boton:focus-visible {
-  outline: 3px solid rgb(7 91 216 / 28%);
+  outline: 3px solid rgb(0 91 234 / 28%);
   outline-offset: 3px;
 }
 
@@ -496,21 +496,21 @@ watch(
   padding: 0.1rem 0;
   border: 0;
   background: transparent;
-  color: #075bd8;
+  color: var(--color-primary);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   text-align: left;
   text-decoration: none;
 }
 
 .registro-inicio:hover {
-  color: #0349b5;
+  color: var(--color-primary-hover);
   text-decoration: underline;
 }
 
 .registro-inicio:focus-visible {
-  outline: 2px solid #075bd8;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 
@@ -533,7 +533,7 @@ watch(
   }
 
   .registro-logo span {
-    font-size: 0.84rem;
+    font-size: var(--font-size-xs);
   }
 
   .registro-navegacion-enlaces {
@@ -541,12 +541,12 @@ watch(
   }
 
   .registro-nav-link {
-    font-size: 0.68rem;
+    font-size: var(--font-size-2xs);
   }
 
   .registro-nav-login {
     padding: 0.42rem 0.55rem;
-    font-size: 0.62rem;
+    font-size: var(--font-size-2xs);
   }
 
   .registro-nav-viajes {

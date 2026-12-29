@@ -19,9 +19,9 @@ withDefaults(
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 17px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
   white-space: nowrap;
   color: var(--color-texto-secundario);
   background: var(--color-neutro-suave);

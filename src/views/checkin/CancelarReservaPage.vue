@@ -246,11 +246,11 @@ watch(() => props.pnr, cancelacion.cargar)
 
 .cancelar-reserva__titulo {
   margin: 0;
-  font-family: var(--fuente);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 45px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-navy);
 }
 
@@ -260,8 +260,8 @@ watch(() => props.pnr, cancelacion.cargar)
 
 .cancelar-reserva__subtitulo {
   margin: 0;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 

@@ -56,9 +56,9 @@ const texto = computed(() => {
 
 <style scoped>
 .mensaje-error {
-  border: 1px solid #f2bcbc;
-  background: #fdf3f3;
-  color: #7a1f1f;
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
   border-radius: 8px;
   padding: 0.75rem 1rem;
 }
@@ -74,8 +74,8 @@ const texto = computed(() => {
   border: 0;
   border-radius: 6px;
   padding: 0.4rem 0.9rem;
-  background: #7a1f1f;
-  color: #fff;
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
   cursor: pointer;
 }
 </style>

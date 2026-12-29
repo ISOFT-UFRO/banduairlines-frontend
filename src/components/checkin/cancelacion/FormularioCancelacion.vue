@@ -80,9 +80,9 @@ const id = useId()
 }
 
 .campo-motivo__etiqueta {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
   color: var(--color-texto);
 }
 
@@ -111,13 +111,13 @@ const id = useId()
 
 .formulario__envio {
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   color: var(--color-texto);
 }
 
 .formulario__correo {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 

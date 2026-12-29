@@ -66,10 +66,10 @@ function alHacerClic(evento: MouseEvent) {
   padding: 0;
   width: min(640px, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+  box-shadow: var(--shadow-lg);
 }
 .modal::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: var(--color-bg-overlay);
 }
 .modal__contenido {
   padding: 1.25rem 1.5rem;
@@ -83,12 +83,12 @@ function alHacerClic(evento: MouseEvent) {
 }
 .modal__titulo {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--font-size-lg);
 }
 .modal__cerrar {
   border: 0;
   background: transparent;
-  font-size: 1.1rem;
+  font-size: var(--font-size-md);
   cursor: pointer;
   padding: 0.25rem 0.5rem;
 }

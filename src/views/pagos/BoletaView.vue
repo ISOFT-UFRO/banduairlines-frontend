@@ -245,9 +245,9 @@ onMounted(cargar);
 .boleta-page {
   min-height: 100vh;
   padding: 24px 16px 40px;
-  background-color: #e5e7eb;
+  background-color: var(--color-bg-muted);
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .boleta-actions {
@@ -265,12 +265,12 @@ onMounted(cargar);
   margin: 48px auto;
   padding: 24px;
   border-radius: 8px;
-  background-color: #ffffff;
+  background-color: var(--color-bg-surface);
   display: grid;
   justify-items: center;
   gap: 16px;
   text-align: center;
-  color: #111827;
+  color: var(--color-text-primary);
 }
 
 .estado-boleta p {
@@ -279,26 +279,26 @@ onMounted(cargar);
 
 .error-descarga {
   margin: 0;
-  color: #b42318;
-  font-size: 14px;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
 }
 
 .btn-volver-mock {
   margin-right: auto;
   height: 42px;
   padding: 0 20px;
-  border: 1.5px solid #00449e;
+  border: 1.5px solid var(--color-primary);
   border-radius: 9999px;
-  background-color: #ffffff;
-  color: #00449e;
+  background-color: var(--color-bg-surface);
+  color: var(--color-primary);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
 .btn-volver-mock:hover {
-  background-color: #eff6ff;
+  background-color: var(--color-primary-soft);
 }
 
 .btn-descargar {
@@ -309,17 +309,17 @@ onMounted(cargar);
   padding: 0 22px;
   border: none;
   border-radius: 9999px;
-  background-color: #00449e;
-  color: #ffffff;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .btn-descargar:hover {
-  background-color: #00357a;
+  background-color: var(--color-primary-hover);
 }
 
 .btn-descargar:disabled {
@@ -339,7 +339,7 @@ onMounted(cargar);
 
   .boleta-page {
     padding: 0;
-    background-color: #ffffff;
+    background-color: var(--color-bg-surface);
   }
 }
 </style>

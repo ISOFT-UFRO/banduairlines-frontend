@@ -66,30 +66,30 @@ function sumar() {
   width: 24px;
   height: 28px;
   padding: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #ffffff;
-  color: #0a2540;
-  font-size: 14px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
   line-height: 1;
   cursor: pointer;
 }
 
 .contador__boton:hover:not(:disabled) {
-  border-color: #005ce6;
-  color: #005ce6;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .contador__boton:disabled {
-  color: #cbd5e1;
+  color: var(--color-border-strong);
   cursor: not-allowed;
 }
 
 .contador__valor {
   min-width: 16px;
   text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0a2540;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 </style>

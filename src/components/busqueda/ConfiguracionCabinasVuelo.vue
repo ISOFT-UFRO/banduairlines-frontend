@@ -95,22 +95,22 @@ function alternar(item: CabinaBorrador, habilitada: boolean) {
 .cab-bloque {
   margin: 0;
   padding: 16px;
-  border: 1px solid #dfe7f3;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: #f8fafd;
+  background: var(--color-bg-page);
   display: grid;
   gap: 12px;
 }
 .cab-titulo {
   padding: 0 6px;
-  font-size: .86rem;
-  font-weight: 700;
-  color: #142647;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 .cab-ayuda {
   margin: 0;
-  font-size: .78rem;
-  color: #51607d;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 .cab-lista {
   display: grid;
@@ -122,13 +122,13 @@ function alternar(item: CabinaBorrador, habilitada: boolean) {
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border: 1px solid #d8e1f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 .cab-fila--activa {
-  border-color: #93b4f5;
-  background: #f5f9ff;
+  border-color: var(--color-info-border);
+  background: var(--color-primary-soft);
 }
 .cab-check {
   display: flex;
@@ -139,19 +139,19 @@ function alternar(item: CabinaBorrador, habilitada: boolean) {
 .cab-check input {
   width: 18px;
   height: 18px;
-  accent-color: #1452cc;
+  accent-color: var(--color-primary);
 }
 .cab-check span {
   display: grid;
   gap: 2px;
 }
 .cab-check strong {
-  font-size: .9rem;
-  color: #142647;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }
 .cab-check small {
-  font-size: .75rem;
-  color: #51607d;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 .cab-capacidad {
   display: grid;
@@ -159,46 +159,46 @@ function alternar(item: CabinaBorrador, habilitada: boolean) {
   justify-items: end;
 }
 .cab-capacidad label {
-  font-size: .74rem;
-  font-weight: 650;
-  color: #33415f;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
 }
 .cab-capacidad input {
   width: 120px;
   min-height: 38px;
   padding: 0 10px;
-  border: 1px solid #c9d3e6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-bg-surface);
   font: inherit;
-  font-weight: 600;
-  color: #142647;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
   text-align: right;
 }
 .cab-capacidad input:disabled {
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
 }
 .cab-capacidad input[aria-invalid='true'] {
-  border-color: #c0392b;
+  border-color: var(--color-danger);
 }
 .cab-ref {
-  font-size: .72rem;
-  color: #51607d;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 .cab-resumen {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  font-size: .8rem;
-  color: #33415f;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 .cab-error {
   margin: 0;
-  font-size: .8rem;
-  font-weight: 600;
-  color: #b3261e;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
 }
 @media (max-width: 560px) {
   .cab-fila {

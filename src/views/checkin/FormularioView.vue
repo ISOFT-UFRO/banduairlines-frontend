@@ -30,7 +30,7 @@ function onEncontrada(reserva: ReservaCheckin) {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .pagina {
@@ -41,6 +41,6 @@ function onEncontrada(reserva: ReservaCheckin) {
   justify-content: center;
   min-height: 0;
   padding: 32px 16px;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 </style>

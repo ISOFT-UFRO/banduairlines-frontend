@@ -123,13 +123,13 @@ onUnmounted(() => {
 .flow-redirect-screen {
   min-height: 100vh;
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--color-bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .flow-redirect-content {
@@ -160,11 +160,11 @@ onUnmounted(() => {
 }
 
 .flow-spinner-track {
-  stroke: #e2e5e9;
+  stroke: var(--color-border);
 }
 
 .flow-spinner-arc {
-  stroke: #586923;
+  stroke: var(--color-success);
   stroke-dasharray: 155 277;
   stroke-dashoffset: 0;
 }
@@ -177,26 +177,26 @@ onUnmounted(() => {
 
 .flow-redirect-title {
   margin: 0 0 12px;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #111827;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
 .flow-redirect-subtitle {
   margin: 0 0 24px;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #6b7280;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
 }
 
 .flow-security-caption {
   margin: 0 0 20px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #586923;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
 }
 
 .flow-notice-banner {
@@ -204,13 +204,13 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 12px 24px;
-  background-color: #fef7d6;
-  border: 1px solid #e5c158;
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
   border-radius: 8px;
-  color: #786011;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
 }
 
 @keyframes girarFlowSpinner {
@@ -224,16 +224,16 @@ onUnmounted(() => {
 
 @media (max-width: 480px) {
   .flow-redirect-title {
-    font-size: 26px;
+    font-size: var(--font-size-2xl);
   }
 
   .flow-redirect-subtitle {
-    font-size: 15px;
+    font-size: var(--font-size-sm);
   }
 
   .flow-notice-banner {
     padding: 12px 16px;
-    font-size: 13px;
+    font-size: var(--font-size-xs);
   }
 }
 </style>

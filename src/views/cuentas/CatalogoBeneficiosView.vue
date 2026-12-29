@@ -169,9 +169,9 @@ const emit = defineEmits<{
   min-height: calc(100vh - 56px);
   padding: 40px 24px 70px;
   box-sizing: border-box;
-  background: #d9d9d9;
-  color: #082a50;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
 }
 
 .contenedor {
@@ -186,22 +186,22 @@ const emit = defineEmits<{
 
 .etiqueta {
   display: inline-block;
-  color: #0062e6;
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .encabezado h1 {
   margin: 12px 0 8px;
-  color: #082a50;
-  font-size: 30px;
-  font-weight: 700;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
 }
 
 .subtitulo {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .panel-estado {
@@ -210,21 +210,21 @@ const emit = defineEmits<{
   padding: 30px;
   box-sizing: border-box;
   border-radius: 11px;
-  background: #ffffff;
+  background: var(--color-bg-surface);
 }
 
 .panel-estado h2 {
   margin: 0 0 12px;
-  color: #082a50;
-  font-size: 22px;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
 }
 
 .panel-estado p {
   margin: 0;
-  color: #303030;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .barra-beneficios {
@@ -235,18 +235,18 @@ const emit = defineEmits<{
   padding: 20px;
   margin-bottom: 16px;
   border-radius: 11px;
-  background: #ffffff;
+  background: var(--color-bg-surface);
 }
 
 .barra-beneficios h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  color: #082a50;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
 }
 
 .barra-beneficios p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-xs);
 }
 
 .grid-beneficios {
@@ -262,7 +262,7 @@ const emit = defineEmits<{
   padding: 12px 18px;
   border-radius: 6px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   cursor: pointer;
 }
 
@@ -270,26 +270,26 @@ const emit = defineEmits<{
   width: 100%;
   margin-top: 20px;
   border: none;
-  background: #0062e6;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 .boton-secundario {
-  border: 1px solid #0062e6;
-  background: #ffffff;
-  color: #0062e6;
+  border: 1px solid var(--color-primary);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
 }
 
 .boton-principal:hover {
-  background: #0052c6;
+  background: var(--color-primary-hover);
 }
 
 .boton-secundario:hover {
-  background: #edf4ff;
+  background: var(--color-primary-soft);
 }
 
 button:focus-visible {
-  outline: 2px solid #082a50;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 
@@ -306,7 +306,7 @@ button:focus-visible {
   }
 
   .encabezado h1 {
-    font-size: 25px;
+    font-size: var(--font-size-xl);
   }
 
   .grid-beneficios {

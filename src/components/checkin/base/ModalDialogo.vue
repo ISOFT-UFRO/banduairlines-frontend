@@ -52,9 +52,9 @@ function alCancelar(evento: Event) {
   border-radius: var(--radio-tarjeta);
   background: var(--color-superficie);
   color: var(--color-texto);
-  font-family: var(--fuente);
-  font-size: 14px;
-  line-height: 20px;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   text-align: left;
 }
 
@@ -65,16 +65,16 @@ function alCancelar(evento: Event) {
 }
 
 .modal-dialogo::backdrop {
-  background: rgba(11, 37, 69, 0.55);
+  background: var(--color-bg-overlay);
 }
 
 .modal-dialogo__titulo {
   margin: 0;
-  font-family: var(--fuente);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 34px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-navy);
 }
 </style>
