@@ -122,7 +122,14 @@ async function submit() {
   <form class="admin-card admin-route-form admin-catalog-form" @submit.prevent="submit">
     <h2>{{ section }}</h2>
     <slot :disabled="blocked || !!readOnly" />
-    <InterruptorAdministracion v-model="active" :label="activeLabel" :disabled="blocked || !!readOnly" />
+    <div v-if="$slots.campoFinal" class="admin-form-grid admin-form-grid-pair">
+      <slot name="campoFinal" :disabled="blocked || !!readOnly" />
+      <InterruptorAdministracion v-model="active" class="admin-switch-field" :label="activeLabel" :disabled="blocked || !!readOnly" />
+    </div>
+    <div v-else class="admin-switches">
+      <slot name="switches" :disabled="blocked || !!readOnly" />
+      <InterruptorAdministracion v-model="active" :label="activeLabel" :disabled="blocked || !!readOnly" />
+    </div>
     <slot name="guidance" />
 
     <p v-if="!sesionAdministracion" class="admin-form-status">

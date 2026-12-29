@@ -65,11 +65,11 @@ function validate(input: DatosPack) {
       <CampoAdministracion label="Descripción" class="pack-description-field">
         <textarea v-model="form.descripcion" class="pack-description" maxlength="255" rows="2" :disabled="disabled"></textarea>
       </CampoAdministracion>
-      <div class="admin-row-actions admin-toolbar-wrap">
-        <InterruptorAdministracion v-model="form.incluyeSeleccionAsiento" label="Incluye selección de asiento" :disabled="disabled" />
-        <InterruptorAdministracion v-model="form.incluyeEmbarquePrioritario" label="Incluye embarque prioritario" :disabled="disabled" />
-        <InterruptorAdministracion v-model="form.permiteCambios" label="Permite cambios" :disabled="disabled" />
-      </div>
+    </template>
+    <template #switches="{ disabled }">
+      <InterruptorAdministracion v-model="form.incluyeSeleccionAsiento" label="Incluye selección de asiento" :disabled="disabled" />
+      <InterruptorAdministracion v-model="form.incluyeEmbarquePrioritario" label="Incluye embarque prioritario" :disabled="disabled" />
+      <InterruptorAdministracion v-model="form.permiteCambios" label="Permite cambios" :disabled="disabled" />
     </template>
     <template v-if="id" #guidance>
       <p class="admin-list-note">Los cambios se aplican a todas las tarifas que usan este pack.</p>

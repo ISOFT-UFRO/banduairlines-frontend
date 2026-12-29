@@ -52,12 +52,11 @@ function validate(input: DatosServicio): string {
           <input v-model.number="precio" type="number" min="0.01" step="any" placeholder="$ 12.000" :disabled="disabled" required>
         </CampoAdministracion>
       </div>
-
-      <div class="admin-form-grid admin-form-grid-pair">
-        <CampoAdministracion label="Nombre *" kind="pair">
-          <input v-model="nombre" maxlength="80" placeholder="Nombre del servicio" :disabled="disabled" required>
-        </CampoAdministracion>
-      </div>
+    </template>
+    <template #campoFinal="{ disabled }">
+      <CampoAdministracion label="Nombre *" kind="pair">
+        <input v-model="nombre" maxlength="80" placeholder="Nombre del servicio" :disabled="disabled" required>
+      </CampoAdministracion>
     </template>
   </FormularioCatalogo>
 </template>
