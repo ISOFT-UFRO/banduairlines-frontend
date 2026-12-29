@@ -255,7 +255,7 @@ async function confirmarCheckin(): Promise<void> {
   flex: 1;
   min-height: 0;
   padding: 38px 0 56px;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .pagina-checkin__contenido {
@@ -272,9 +272,9 @@ async function confirmarCheckin(): Promise<void> {
   align-items: center;
   gap: 6px;
   margin-bottom: 4px;
-  font-size: 11px;
-  line-height: 16px;
-  color: #64748b;
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
 }
 
 .migas a {
@@ -289,15 +289,15 @@ async function confirmarCheckin(): Promise<void> {
 .pagina-checkin__titulo {
   margin: 0;
   color: var(--color-navy);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 34px;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .pagina-checkin__subtitulo {
   margin: 4px 0 0;
   color: var(--color-texto-secundario);
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .pagina-checkin__columnas {
@@ -310,8 +310,8 @@ async function confirmarCheckin(): Promise<void> {
 .panel-pasajeros,
 .panel-recordatorio {
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 10px rgb(11 37 69 / 8%);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .panel-pasajeros {
@@ -322,9 +322,9 @@ async function confirmarCheckin(): Promise<void> {
 .panel-pasajeros__titulo {
   margin: 0 0 8px;
   color: var(--color-navy);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
 }
 
 .tabla-contenedor {
@@ -334,13 +334,13 @@ async function confirmarCheckin(): Promise<void> {
 .tabla-pasajeros {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 .tabla-pasajeros th,
 .tabla-pasajeros td {
   padding: 8px 0;
-  border-bottom: 1px solid #e6e9ee;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: middle;
 }
@@ -348,13 +348,13 @@ async function confirmarCheckin(): Promise<void> {
 .tabla-pasajeros thead th {
   padding-top: 0;
   color: var(--color-texto-secundario);
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
 }
 
 .tabla-pasajeros__nombre {
   min-width: 130px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .tabla-pasajeros__seleccion {
@@ -385,10 +385,10 @@ async function confirmarCheckin(): Promise<void> {
   padding: 7px 14px;
   border: 1px solid var(--color-primario);
   border-radius: 7px;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--color-primario);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   text-decoration: none;
 }
 
@@ -399,14 +399,14 @@ async function confirmarCheckin(): Promise<void> {
 .panel-pasajeros__acciones :deep(.boton) {
   min-height: 36px;
   padding: 7px 14px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 .mensaje-lista {
   margin: 0;
   padding: 18px 0;
   color: var(--color-texto-secundario);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 
 .boton-reintentar {
@@ -433,24 +433,24 @@ async function confirmarCheckin(): Promise<void> {
 .modal-checkin__marca {
   margin: 0;
   color: var(--color-primario);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 14px;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .panel-recordatorio__titulo {
   margin: 8px 0 12px;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 20px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
 }
 
 .panel-recordatorio__reloj {
   width: 96px;
   height: 96px;
   fill: none;
-  stroke: #929292;
+  stroke: var(--color-text-placeholder);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 6;
@@ -458,9 +458,9 @@ async function confirmarCheckin(): Promise<void> {
 
 .panel-recordatorio__texto {
   margin: 16px 0 0;
-  color: #111;
-  font-size: 11px;
-  line-height: 16px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-normal);
 }
 
 .notificacion {
@@ -468,8 +468,8 @@ async function confirmarCheckin(): Promise<void> {
   padding: 10px 12px;
   border: 1px solid;
   border-radius: 8px;
-  background: #fff;
-  font-size: 13px;
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-sm);
 }
 
 .notificacion--exito {
@@ -494,9 +494,9 @@ async function confirmarCheckin(): Promise<void> {
 
 .modal-checkin__texto {
   margin: -8px 0 0;
-  color: #111;
-  font-size: 14px;
-  line-height: 19px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .modal-checkin__acciones {
@@ -508,8 +508,8 @@ async function confirmarCheckin(): Promise<void> {
 .modal-checkin__acciones :deep(.boton) {
   min-height: 38px;
   padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 760px) {

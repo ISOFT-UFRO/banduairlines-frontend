@@ -210,18 +210,18 @@ function iniciarSesion() {
 }
 
 .hora {
-  font-size: 1.9rem;
-  line-height: 1.1;
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
 }
 
 .lugar {
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
 .linea-reserva {
   text-align: center;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
   border-bottom: 1.5px solid var(--bandu-azul);
   padding-bottom: 0.25rem;
@@ -236,7 +236,7 @@ function iniciarSesion() {
   margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid var(--color-borde);
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 .tarifa-reserva {
@@ -258,7 +258,7 @@ function iniciarSesion() {
 
 .como {
   margin: 1.75rem 0 0.75rem;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
 }
 
 .opciones {
@@ -268,7 +268,7 @@ function iniciarSesion() {
 }
 
 .opcion {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: var(--bandu-radio-panel);
   padding: 1.5rem;
   display: grid;
@@ -283,28 +283,28 @@ function iniciarSesion() {
 }
 
 .opcion p {
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
   margin-bottom: 0.6rem;
 }
 
 .opcion.destacada {
   background: var(--bandu-azul);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .opcion.destacada p {
-  color: #dbe6fb;
+  color: var(--color-info-bg);
 }
 
 .boton-blanco {
   padding: 0.6rem 1.4rem;
   border: none;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--bandu-azul);
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -313,12 +313,12 @@ function iniciarSesion() {
 }
 
 .boton-blanco:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--color-text-inverse);
   outline-offset: 2px;
 }
 
 .icono-avion {
-  color: #6b6b70;
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 640px) {

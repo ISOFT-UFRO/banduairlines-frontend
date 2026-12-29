@@ -62,7 +62,7 @@ const vistas = {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 .pagina-reservas__contenido {
   flex: 1;

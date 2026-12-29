@@ -135,17 +135,19 @@ function enviar(evento: SubmitEvent) {
 
 <style scoped>
 .recuperacion {
-  --azul: #005ce6;
+  --azul: var(--color-primary);
   display: grid;
   justify-items: center;
   align-items: start;
   min-height: 100dvh;
   padding: clamp(32px, 8vh, 80px) 16px;
-  background: #d9d9d9;
-  color: #1c1c1c;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
   text-align: left;
-  font: 16px/1.2 Inter, "Segoe UI", sans-serif;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   overflow-wrap: anywhere;
 }
 .recuperacion, section, input, button, a { box-sizing: border-box; }
@@ -155,32 +157,37 @@ section {
   min-width: 0;
   padding: clamp(22px, 6vw, 48px);
   border-radius: 16px;
-  background: white;
+  background: var(--color-bg-surface);
 }
-strong { color: var(--azul); font-size: 12px; }
+strong { color: var(--azul); font-size: var(--font-size-xs); }
 p, h1 { margin: 0; }
 h1 {
-  font: 700 clamp(26px, 6vw, 34px)/1.2 Inter, "Segoe UI", sans-serif;
-  letter-spacing: normal;
-  color: #002051;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-text-primary);
 }
-label { color: #002051; font-weight: 500; }
+label { color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
 input {
   display: block;
   width: 100%;
   margin: 4px 0 10px;
   height: 47px;
   padding: 0 10px;
-  background: white;
-  color: #1c1c1c;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   border: 0;
-  border-bottom: 1px solid #c9c9c9;
-  font: 400 18px Inter, "Segoe UI", sans-serif;
+  border-bottom: 1px solid var(--color-border-strong);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-md);
 }
-small { font-size: 12px; }
-.aviso { background: #b0ccf7; color: #002051; padding: 16px; border-radius: 8px; line-height: 1.4; }
-.fallo { background: #fff0f0; }
-[role="alert"] { color: #bf0000; }
+small { font-size: var(--font-size-xs); }
+.aviso { background: var(--color-info-bg); color: var(--color-text-primary); padding: 16px; border-radius: 8px; line-height: var(--line-height-normal); }
+.fallo { background: var(--color-danger-bg); }
+[role="alert"] { color: var(--color-danger); }
 a, .enlace { color: var(--azul); text-decoration: none; }
 button, .principal, .secundario {
   display: grid;
@@ -189,12 +196,12 @@ button, .principal, .secundario {
   border: 1px solid var(--azul);
   border-radius: 10px;
   background: var(--azul);
-  color: white;
+  color: var(--color-text-inverse);
   font: inherit;
-  font-size: 18px;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
-.secundario { background: white; color: var(--azul); }
+.secundario { background: var(--color-bg-surface); color: var(--azul); }
 .enlace {
   background: transparent;
   color: var(--azul);
@@ -202,10 +209,10 @@ button, .principal, .secundario {
   align-self: flex-start;
   border: 0;
   min-height: auto;
-  font-size: 16px;
+  font-size: var(--font-size-base);
 }
 button:disabled { opacity: .65; cursor: wait; }
-button:not(.enlace):enabled:hover, .principal:hover, .secundario:hover { background: #00378a; color: white; }
+button:not(.enlace):enabled:hover, .principal:hover, .secundario:hover { background: var(--color-secondary); color: var(--color-text-inverse); }
 .enlace:hover, a:not(.principal, .secundario):hover { text-decoration: underline; }
-:focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
 </style>

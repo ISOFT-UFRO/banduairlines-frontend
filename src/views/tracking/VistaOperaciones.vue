@@ -157,8 +157,8 @@ onUnmounted(detenerRefrescoMock)
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #ffffff;
-  color: #102e50;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 .operaciones-vista__contenido {
   flex: 1;
@@ -175,7 +175,7 @@ onUnmounted(detenerRefrescoMock)
 }
 .operaciones__aviso {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .operaciones__acceso {
   display: grid;
@@ -193,23 +193,23 @@ onUnmounted(detenerRefrescoMock)
   align-items: center;
   padding: 0.45rem 0.9rem;
   border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 .operaciones__enlace-primario {
-  background: #005ce6;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 .operaciones__enlace-primario:hover {
-  background: #004ec4;
+  background: var(--color-primary-hover);
 }
 .operaciones__enlace-secundario {
-  background: #ffffff;
-  color: #0b2c5f;
-  border: 1px solid #cbd5e1;
+  background: var(--color-bg-surface);
+  color: var(--color-secondary);
+  border: 1px solid var(--color-border-strong);
 }
 .operaciones__enlace-secundario:hover {
-  background: #e2e8f0;
+  background: var(--color-bg-muted);
 }
 </style>

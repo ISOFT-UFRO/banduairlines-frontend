@@ -41,9 +41,9 @@ withDefaults(
   border: 1px solid transparent;
   border-radius: var(--radio-control);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -63,7 +63,7 @@ withDefaults(
 
 .boton--primario {
   background: var(--color-primario);
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .boton--primario:hover:not(:disabled) {
@@ -72,7 +72,7 @@ withDefaults(
 
 .boton--peligro {
   background: var(--color-peligro);
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .boton--peligro:hover:not(:disabled) {

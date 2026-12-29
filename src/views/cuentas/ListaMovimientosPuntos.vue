@@ -29,11 +29,11 @@ function fecha(iso: string) {
 </template>
 
 <style scoped>
-.vacio { margin: 0; color: #475569; }
+.vacio { margin: 0; color: var(--color-text-secondary); }
 .movimientos { list-style: none; margin: 0; padding: 0; }
-li { border-top: 1px solid #e2e8f0; padding: 12px 0; display: flex; justify-content: space-between; gap: 14px; overflow-wrap: anywhere; }
+li { border-top: 1px solid var(--color-border); padding: 12px 0; display: flex; justify-content: space-between; gap: 14px; overflow-wrap: anywhere; }
 li div { min-width: 0; display: grid; gap: 2px; }
-span { color: #475569; font-size: .9rem; }
-strong { color: #0b6147; white-space: nowrap; }
-strong.negativo { color: #9c2438; }
+span { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+strong { color: var(--color-success); white-space: nowrap; }
+strong.negativo { color: var(--color-danger); }
 </style>

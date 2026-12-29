@@ -47,7 +47,7 @@ defineProps<{
 
 .icono__trazo {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--color-text-inverse);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;

@@ -186,8 +186,8 @@ function ir(ruta: string) {
 
 <style scoped>
 .cabecera-global {
-  background: #ffffff;
-  border-bottom: 1px solid var(--borde, #dce5ef);
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .barra {
@@ -198,8 +198,8 @@ function ir(ruta: string) {
   min-height: clamp(78px, 5.8vw, 96px);
   margin-inline: auto;
   font-size: clamp(13px, 1.1vw, 18px);
-  font-weight: 500;
-  color: #141922;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
 }
 
 .inicio {
@@ -240,7 +240,7 @@ nav {
 
 nav > * {
   max-width: 5.3em;
-  line-height: 1.25;
+  line-height: var(--line-height-tight);
   text-decoration: none;
 }
 
@@ -264,11 +264,11 @@ nav > .nav-cabinas {
 nav [aria-current],
 .barra nav button:hover,
 .barra nav a:hover {
-  color: #0644b7;
+  color: var(--color-primary);
 }
 
 nav [aria-current] {
-  font-weight: 750;
+  font-weight: var(--font-weight-bold);
 }
 
 .accesos,
@@ -281,9 +281,9 @@ nav [aria-current] {
 }
 
 .accesos {
-  color: var(--marino, #00368b);
+  color: var(--color-secondary);
   font-size: .96em;
-  font-weight: 550;
+  font-weight: var(--font-weight-semibold);
 }
 
 .sesion {
@@ -294,7 +294,7 @@ nav [aria-current] {
   gap: 0 .26em;
   width: 12.5em;
   min-height: 4em;
-  border: 1px solid #1155c4;
+  border: 1px solid var(--color-primary);
   border-radius: 99px;
   white-space: nowrap;
 }
@@ -306,7 +306,7 @@ nav [aria-current] {
 }
 
 .sesion:hover {
-  background: #f1f6ff;
+  background: var(--color-primary-soft);
 }
 
 .sesion button:hover {
@@ -318,8 +318,8 @@ nav [aria-current] {
 .barra .perfil {
   min-height: 4em;
   border-radius: 99px;
-  background: var(--marino, #00368b);
-  color: #ffffff;
+  background: var(--color-secondary);
+  color: var(--color-text-inverse);
 }
 
 .barra .viajes {
@@ -336,7 +336,7 @@ nav [aria-current] {
 }
 
 .barra :is(.viajes, .perfil):hover {
-  background: #1052c1;
+  background: var(--color-primary-hover);
 }
 
 @media (max-width: 1110px) {
@@ -392,7 +392,7 @@ nav [aria-current] {
     gap: 0 .5rem;
     min-height: auto;
     width: calc(100% - 2rem);
-    font-size: .875rem;
+    font-size: var(--font-size-sm);
   }
   .inicio img {
     width: clamp(7rem, 32vw, 9rem);
@@ -404,10 +404,10 @@ nav [aria-current] {
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    color: var(--marino, #00368b);
+    color: var(--color-secondary);
   }
   .boton-menu[aria-expanded='true'] {
-    background: #edf4ff;
+    background: var(--color-info-bg);
   }
   .accesos {
     display: contents;
@@ -440,7 +440,7 @@ nav [aria-current] {
     display: flex;
     align-items: center;
     min-height: 2.875rem;
-    border-bottom: 1px solid var(--borde, #dce5ef);
+    border-bottom: 1px solid var(--color-border);
   }
 }
 </style>

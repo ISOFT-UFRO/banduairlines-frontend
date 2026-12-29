@@ -156,24 +156,24 @@ onUnmounted(() => { activo = false })
 </template>
 
 <style scoped>
-.historial { box-sizing: border-box; max-width: 1450px; margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; color: #06234b; font: 16px/1.4 Inter, 'Segoe UI', sans-serif; text-align: left; }
+.historial { box-sizing: border-box; max-width: 1450px; margin: auto; padding: 38px clamp(16px, 5vw, 86px) 60px; color: var(--color-text-primary); font-family: var(--font-family-base); font-size: var(--font-size-base); line-height: var(--line-height-normal); text-align: left; }
 .cabecera-perfil { margin-bottom: 24px; }
-section h2 { font-size: 22px; margin: 0; }
+section h2 { font-size: var(--font-size-lg); margin: 0; }
 p { margin: 10px 0 18px; }
-section, dialog { padding: clamp(16px, 2vw, 30px); background: white; border: none; border-radius: 14px; color: inherit; }
+section, dialog { padding: clamp(16px, 2vw, 30px); background: var(--color-bg-surface); border: none; border-radius: 14px; color: inherit; }
 dialog { margin: auto; width: min(460px, 80vw); overflow-wrap: anywhere; }
-dialog::backdrop { background: #06234b80; }
+dialog::backdrop { background: var(--color-bg-overlay); }
 form, nav, .acciones { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-label { display: grid; gap: 6px; flex: 1 1 150px; min-width: 0; font-size: 14px; }
-input, button { font: inherit; color: inherit; background: white; padding: 9px 12px; border: 1px solid #bbc6d3; border-radius: 7px; min-width: 0; }
-button { color: #0057cc; font-size: 14px; border-color: #005be7; cursor: pointer; }
-button:hover:enabled, .principal { background: #005be7; color: white; }
+label { display: grid; gap: 6px; flex: 1 1 150px; min-width: 0; font-size: var(--font-size-sm); }
+input, button { font: inherit; color: inherit; background: var(--color-bg-surface); padding: 9px 12px; border: 1px solid var(--color-border-strong); border-radius: 7px; min-width: 0; }
+button { color: var(--color-primary); font-size: var(--font-size-sm); border-color: var(--color-primary); cursor: pointer; }
+button:hover:enabled, .principal { background: var(--color-primary); color: var(--color-text-inverse); }
 button:disabled { opacity: .5; cursor: default; }
-small { display: block; margin: 10px 0 22px; color: #475569; }
-[role=alert] { color: #a11b29; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #dae3ef; }
-th { background: #f0f5fc; }
+small { display: block; margin: 10px 0 22px; color: var(--color-text-secondary); }
+[role=alert] { color: var(--color-danger); }
+table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--color-border); }
+th { background: var(--color-primary-soft); }
 .acciones { gap: 6px; }
 .acciones button { padding: 7px 9px; }
 nav { margin-top: 20px; align-items: center; justify-content: flex-end; }
@@ -181,9 +181,9 @@ nav span:first-child { margin-right: auto; }
 @media (max-width: 850px) {
   thead { display: none; }
   table, tbody, tr { display: block; }
-  tr { border-top: 1px solid #bbc6d3; padding: 12px 0; }
+  tr { border-top: 1px solid var(--color-border-strong); padding: 12px 0; }
   td { display: flex; justify-content: space-between; padding: 6px 0; border: none; }
-  td[data-label]::before { content: attr(data-label); font-weight: 600; }
+  td[data-label]::before { content: attr(data-label); font-weight: var(--font-weight-semibold); }
   nav { justify-content: center; }
   nav span:first-child { width: 100%; text-align: center; }
 }

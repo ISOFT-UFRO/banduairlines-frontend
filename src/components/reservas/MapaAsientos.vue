@@ -144,7 +144,7 @@ function alPulsar(asiento: AsientoMapa) {
 
 <style scoped>
 .avion {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 110px 110px 24px 24px;
   padding: 2.75rem 1.25rem 1.25rem;
   display: grid;
@@ -165,13 +165,13 @@ function alPulsar(asiento: AsientoMapa) {
 }
 
 .encabezado-columnas {
-  font-size: 0.7rem;
+  font-size: var(--font-size-2xs);
   color: var(--color-texto-suave);
   margin-bottom: 0.25rem;
 }
 
 .numero {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -179,11 +179,11 @@ function alPulsar(asiento: AsientoMapa) {
   width: 30px;
   height: 30px;
   border-radius: 7px;
-  border: 1.5px solid #3a3a3c;
-  background: #fff;
-  color: #1d1d1f;
-  font-size: 0.72rem;
-  font-weight: 600;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-texto);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   padding: 0;
 }
@@ -194,8 +194,8 @@ function alPulsar(asiento: AsientoMapa) {
 }
 
 .asiento.ocupado {
-  background: #d4d4d8;
-  border-color: #d4d4d8;
+  background: var(--color-bg-muted);
+  border-color: var(--color-bg-muted);
   cursor: not-allowed;
   font-size: 0;
 }
@@ -204,7 +204,7 @@ function alPulsar(asiento: AsientoMapa) {
 .asiento.ajeno {
   background: var(--bandu-azul);
   border-color: var(--bandu-azul);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .asiento.ajeno {
@@ -213,13 +213,13 @@ function alPulsar(asiento: AsientoMapa) {
 
 .asiento.permitido {
   background: var(--bandu-verde-suave);
-  border-color: #3b9b4a;
+  border-color: var(--color-success-border);
 }
 
 .asiento.no-permitido {
   border-style: dashed;
-  border-color: #a1a1a6;
-  color: #a1a1a6;
+  border-color: var(--color-text-placeholder);
+  color: var(--color-text-placeholder);
   cursor: not-allowed;
 }
 
@@ -229,7 +229,7 @@ function alPulsar(asiento: AsientoMapa) {
 }
 
 .asiento:focus-visible {
-  outline: 3px solid #7aa4ee;
+  outline: 3px solid var(--color-border-focus);
   outline-offset: 1px;
 }
 </style>

@@ -242,7 +242,7 @@ function imprimir() {
   min-width: 0;
   border-radius: 12px;
   padding: 1.25rem;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 /* El modal ya trae su propio margen. */
 dialog .inspector {
@@ -255,17 +255,17 @@ dialog .inspector {
 }
 .inspector__aviso,
 .inspector__nota {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .inspector__nota {
   margin-top: -0.5rem !important;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
 }
 .inspector__ceja {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  color: #005ce6;
+  color: var(--color-primary);
 }
 .inspector__titular {
   display: flex;
@@ -273,8 +273,8 @@ dialog .inspector {
   align-items: center;
   gap: 0.4rem 0.75rem;
   margin: 0.35rem 0 0;
-  font-size: 1.4rem;
-  color: #0b2c5f;
+  font-size: var(--font-size-xl);
+  color: var(--color-secondary);
 }
 
 .inspector__tarjeta {
@@ -282,8 +282,8 @@ dialog .inspector {
   gap: 1rem;
   border-radius: 10px;
   padding: 1rem;
-  background: #0f2744;
-  color: #fff;
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
 }
 .inspector__ruta {
   display: grid;
@@ -295,18 +295,18 @@ dialog .inspector {
   display: grid;
 }
 .inspector__ruta strong {
-  font-size: 1.8rem;
+  font-size: var(--font-size-2xl);
 }
 .inspector__ruta p span,
 .inspector__horarios dt,
 .inspector__horarios dd,
 .inspector__avance p {
-  color: #b4c2d8;
-  font-size: 0.85rem;
+  color: var(--color-info-border);
+  font-size: var(--font-size-sm);
 }
 .inspector__sentido {
-  font-size: 1.4rem;
-  color: #6ea4ff;
+  font-size: var(--font-size-xl);
+  color: var(--color-accent);
 }
 .inspector__destino {
   text-align: right;
@@ -315,25 +315,25 @@ dialog .inspector {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  border-top: 1px solid #33496a;
+  border-top: 1px solid var(--color-text-secondary);
   padding-top: 1rem;
 }
 .inspector__horarios dl {
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
-  background: #182739;
+  background: var(--color-secondary);
 }
 .inspector__horarios dt {
   text-transform: uppercase;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
 }
 .inspector__horarios .inspector__hora {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #fff;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-inverse);
 }
 .inspector__horarios .inspector__cambio {
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 .inspector__tarjeta--cancelado .inspector__ruta strong,
 .inspector__tarjeta--cancelado .inspector__hora {
@@ -344,13 +344,13 @@ dialog .inspector {
   height: 6px;
   margin: 0.5rem 0.75rem;
   border-radius: 999px;
-  background: #607a9e;
+  background: var(--color-text-secondary);
 }
 .inspector__relleno {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #005ce6;
+  background: var(--color-primary);
 }
 .inspector__avion {
   position: absolute;
@@ -360,13 +360,13 @@ dialog .inspector {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: #005ce6;
+  background: var(--color-primary);
   transform: translate(-50%, -50%);
 }
 .inspector__avion svg {
   width: 1rem;
   height: 1rem;
-  fill: #fff;
+  fill: var(--color-text-inverse);
   transform: rotate(90deg);
 }
 .inspector__avance p {
@@ -377,12 +377,12 @@ dialog .inspector {
   margin-top: 0.5rem;
 }
 .inspector__avance strong {
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .inspector__motivo {
-  border: 1px solid #d9d9d9;
-  border-left: 4px solid #0f2744;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-text-primary);
   border-radius: 6px;
   padding: 0.6rem 0.75rem;
   overflow-wrap: anywhere;
@@ -392,28 +392,28 @@ dialog .inspector {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #005ce6;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
 }
 .inspector__hito-cabecera span {
   text-transform: uppercase;
 }
 .inspector__hito-titulo {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .inspector__hito-detalle {
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .inspector__imprimir {
   justify-self: center;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0.5rem 2rem;
-  background: #fff;
-  color: #0b2c5f;
+  background: var(--color-bg-surface);
+  color: var(--color-secondary);
   font: inherit;
   cursor: pointer;
 }
@@ -434,7 +434,7 @@ dialog .inspector {
 }
 @media print {
   body.imprimiendo-itinerario {
-    background: #fff !important;
+    background: var(--color-bg-surface) !important;
   }
   body.imprimiendo-itinerario > :not(#itinerario-impresion) {
     display: none !important;
@@ -442,7 +442,7 @@ dialog .inspector {
   body.imprimiendo-itinerario > #itinerario-impresion {
     display: grid;
     padding: 0;
-    background: #fff;
+    background: var(--color-bg-surface);
   }
   #itinerario-impresion,
   #itinerario-impresion * {

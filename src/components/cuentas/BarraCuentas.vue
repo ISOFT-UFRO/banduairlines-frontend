@@ -58,37 +58,40 @@ function alSalir(evento: FocusEvent) {
 
 <style scoped>
 .barra-cuentas {
-  --azul: #00378a;
+  --azul: var(--color-secondary);
   display: flex;
   align-items: center;
   gap: clamp(12px, 2vw, 34px);
   padding: 10px 1.45% 10px .45%;
   min-height: clamp(70px, 5.44vw, 94px);
-  background: white;
-  font: 500 clamp(13px, 1.042vw, 18px)/1.22 Inter, sans-serif;
-  color: #1c1c1c;
+  background: var(--color-bg-surface);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(13px, 1.042vw, 18px);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
 }
 img { display: block; }
 .marca { margin-right: auto; }
 .marca img { width: clamp(144px, 13.25vw, 229px); aspect-ratio: 229/65; object-fit: cover; }
 nav, .viajes { display: flex; align-items: center; }
 .sitio { width: min(41vw, 710px); justify-content: space-between; }
-.sitio a.router-link-exact-active { color: var(--azul); font-weight: 700; }
+.sitio a.router-link-exact-active { color: var(--azul); font-weight: var(--font-weight-bold); }
 a { text-decoration: none; color: inherit; }
 button { color: inherit; border: 0; padding: 0; background: transparent; text-align: left; }
 .sitio a:hover, .sitio button:hover, .opciones a:hover { color: var(--azul); text-decoration: underline; }
 .acciones { gap: clamp(6px, .58vw, 10px); color: var(--azul); }
 .sesion, .viajes { border-radius: 60px; padding: .72em 1.1em; }
 .sesion { border: 1px solid var(--azul); padding-inline: 1.65em; }
-.sesion:hover, .sesion[aria-current="page"] { background: #edf4ff; }
-.viajes { gap: .55em; background: var(--azul); color: white; }
-.viajes:hover { background: #00255d; }
+.sesion:hover, .sesion[aria-current="page"] { background: var(--color-primary-soft); }
+.viajes { gap: .55em; background: var(--azul); color: var(--color-text-inverse); }
+.viajes:hover { background: var(--color-primary-active); }
 details { position: relative; }
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-.opciones, dialog { background: white; color: var(--azul); border-radius: 14px; border: 1px solid #dce5ef; box-shadow: 0 8px 24px #10234b22; padding: 18px; }
+.opciones, dialog { background: var(--color-bg-surface); color: var(--azul); border-radius: 14px; border: 1px solid var(--color-border); box-shadow: var(--shadow-md); padding: 18px; }
 .opciones { position: absolute; z-index: 10; right: 0; top: calc(100% + 8px); display: grid; gap: 16px; white-space: nowrap; }
-dialog::backdrop { background: #10234b55; }
+dialog::backdrop { background: var(--color-bg-overlay); }
 dialog button { text-decoration: underline; }
 @media (max-width: 1100px) {
   .barra-cuentas { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
@@ -99,6 +102,6 @@ dialog button { text-decoration: underline; }
   .marca { margin: 0; }
   .acciones { width: 100%; justify-content: center; gap: 12px; }
   .sesion, .viajes { padding: .55em .9em; }
-  .sitio { font-size: 12px; gap: 8px 14px; padding: 6px 0; }
+  .sitio { font-size: var(--font-size-xs); gap: 8px 14px; padding: 6px 0; }
 }
 </style>

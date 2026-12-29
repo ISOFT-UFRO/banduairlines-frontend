@@ -77,9 +77,9 @@ const textoCupones = computed(() =>
 
 .resumen__condiciones summary {
   width: fit-content;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   color: var(--color-primario);
   cursor: pointer;
 }
@@ -90,8 +90,8 @@ const textoCupones = computed(() =>
   gap: 4px;
   margin: 12px 0 0;
   padding-left: 20px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto);
 }
 </style>

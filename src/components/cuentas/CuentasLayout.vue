@@ -37,5 +37,5 @@ function actualizarPerfil(usuario: UsuarioSesion) {
 <style scoped>
 .contenido { min-width: 0; }
 .cuentas .contenido > :deep(*) { min-height: 0; }
-.cuentas { display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; background: #d9d9d9; }
+.cuentas { display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; background: var(--color-bg-muted); }
 </style>

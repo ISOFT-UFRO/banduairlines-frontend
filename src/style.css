@@ -1,21 +1,16 @@
-@font-face {
-  font-family: Inter;
-  src: url('/busqueda/inter-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
+@import './core/styles/tokens.css';
 
 :root {
-  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
-  --tinta: #102e50;
-  --secundario: #506682;
-  --azul: #005bea;
-  --marino: #00368b;
-  --borde: #dce5ef;
-  --campo: #f1f5f9;
-  --sombra: 0 3px 10px rgb(17 46 81 / 5%);
-  color: var(--tinta);
-  background: #fff;
+  font-family: var(--font-family-base);
+  --tinta: var(--color-text-primary);
+  --secundario: var(--color-text-secondary);
+  --azul: var(--color-primary);
+  --marino: var(--color-secondary);
+  --borde: var(--color-border);
+  --campo: var(--color-bg-subtle);
+  --sombra: var(--shadow-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -33,7 +28,7 @@ button:disabled { cursor: not-allowed; }
 
 a { color: inherit; }
 
-:focus-visible { outline: 3px solid #2b6de8; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 3px; }
 
 .solo-lectores {
   position: absolute;

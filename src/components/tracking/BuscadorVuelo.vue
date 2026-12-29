@@ -86,10 +86,10 @@ async function buscar() {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem 1rem;
-  border: 1px solid #dbe6ff;
+  border: 1px solid var(--color-info-border);
   border-radius: 8px;
   padding: 0.9rem 1rem;
-  background: #eff4ff;
+  background: var(--color-primary-soft);
 }
 .buscador__campo {
   display: grid;
@@ -99,29 +99,29 @@ async function buscar() {
   min-width: 0;
 }
 .buscador label {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 .buscador__control {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0 0.6rem;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 .buscador__control:focus-within {
-  outline: 2px solid #005ce6;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 1px;
 }
 .buscador__control svg {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;
-  fill: #64748b;
+  fill: var(--color-text-muted);
 }
 .buscador__control input {
   flex: 1;
@@ -139,10 +139,10 @@ async function buscar() {
   border: 0;
   border-radius: 6px;
   padding: 0 2.5rem;
-  background: #005ce6;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .buscador__boton:disabled {
@@ -152,9 +152,9 @@ async function buscar() {
 .buscador__aviso {
   flex-basis: 100%;
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #0b2c5f;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-secondary);
 }
 /* Vacío no ocupa espacio, pero sigue presente para que el lector de pantalla anuncie el texto. */
 .buscador__aviso:empty {

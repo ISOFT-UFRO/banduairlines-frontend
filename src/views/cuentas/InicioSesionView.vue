@@ -64,17 +64,19 @@ function enviar() {
 <style scoped>
 .inicio {
   color-scheme: light;
-  --azul: #005be7;
+  --azul: var(--color-primary);
   display: grid;
   justify-items: center;
   align-items: start;
   min-height: 100dvh;
   padding: clamp(32px, 9vh, 94px) 16px;
-  background: #d9d9d9;
-  color: #151515;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
   text-align: left;
-  font: 16px/1.2 Inter, "Segoe UI", sans-serif;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .inicio, section, input, button { box-sizing: border-box; }
@@ -88,35 +90,40 @@ section, form {
 section {
   width: min(560px, 100%);
   min-width: 0;
-  background: white;
+  background: var(--color-bg-surface);
   border-radius: 16px;
   padding: clamp(22px, 6vw, 48px);
 }
 
-strong { color: var(--azul); font-size: 12px; }
+strong { color: var(--azul); font-size: var(--font-size-xs); }
 h1, p { margin: 0; }
 h1 {
-  font: 700 clamp(26px, 6vw, 34px)/1.2 Inter, "Segoe UI", sans-serif;
-  letter-spacing: normal;
-  color: #00245b;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-text-primary);
 }
 
-label { color: #002e74; font-weight: 500; }
+label { color: var(--color-secondary); font-weight: var(--font-weight-medium); }
 input {
   display: block;
   width: 100%;
   margin: 4px 0 3px;
   padding: 0 10px;
   height: 47px;
-  font: 400 18px Inter, "Segoe UI", sans-serif;
-  color: #161616;
-  background: white;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
   border: 0;
-  border-bottom: 1px solid #8797aa;
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 input:hover {
-  border-bottom-color: #4d6684;
+  border-bottom-color: var(--color-text-secondary);
 }
 
 input:focus-visible {
@@ -124,34 +131,34 @@ input:focus-visible {
 }
 
 button {
-  background: white;
+  background: var(--color-bg-surface);
   color: var(--azul);
   border: 1px solid var(--azul);
   border-radius: 10px;
   min-height: 48px;
   font: inherit;
-  font-size: 18px;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
-button[type="submit"] { background: var(--azul); color: white; }
-button:hover:enabled { background: #00378a; color: white; }
+button[type="submit"] { background: var(--azul); color: var(--color-text-inverse); }
+button:hover:enabled { background: var(--color-secondary); color: var(--color-text-inverse); }
 button:disabled { opacity: .65; cursor: wait; }
 button.recuperar {
   align-self: flex-start;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   padding: 0;
   min-height: auto;
   border: none;
 }
-button.recuperar:hover:enabled { background: white; color: #00378a; text-decoration: underline; }
-:focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
-[role="alert"] { color: #a11b29; font-size: 15px; }
-input[aria-invalid="true"] { border-color: #a11b29; }
+button.recuperar:hover:enabled { background: var(--color-bg-surface); color: var(--color-secondary); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+[role="alert"] { color: var(--color-danger); font-size: var(--font-size-sm); }
+input[aria-invalid="true"] { border-color: var(--color-danger); }
 input:-webkit-autofill {
-  -webkit-text-fill-color: #161616;
-  caret-color: #161616;
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
-  box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-surface) inset;
+  box-shadow: 0 0 0 1000px var(--color-bg-surface) inset;
 }
 </style>

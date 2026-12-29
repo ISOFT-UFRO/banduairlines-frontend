@@ -202,41 +202,41 @@ function accionBanner() {
 
 <style scoped>
 .reserva {
-  --azul-oscuro: #0b2559;
-  --azul: #005ae0;
-  --gris-panel: #b7c9df;
+  --azul-oscuro: var(--color-text-primary);
+  --azul: var(--color-primary);
+  --gris-panel: var(--color-info-border);
 
   /* Colores que cambian según el estado del check-in */
-  --cabecera: #b7c9df;
-  --chip-fondo: #e3e3e3;
-  --chip-punto: #8a8a8a;
-  --banner-fondo: #e6e9ee;
-  --banner-borde: #8a96a8;
-  --banner-texto: #1a1a1a;
-  --banner-icono: #5b6b82;
+  --cabecera: var(--color-info-border);
+  --chip-fondo: var(--color-bg-muted);
+  --chip-punto: var(--color-text-placeholder);
+  --banner-fondo: var(--color-bg-subtle);
+  --banner-borde: var(--color-border-strong);
+  --banner-texto: var(--color-text-primary);
+  --banner-icono: var(--color-text-muted);
 
   overflow: hidden;
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 8px;
   text-align: left;
-  color: #1a1a1a;
+  color: var(--color-text-primary);
 }
 
 .estado-disponible {
-  --chip-fondo: #f7f3a4;
-  --chip-punto: #c9b800;
-  --banner-fondo: #aecbf5;
-  --banner-borde: #005ae0;
-  --banner-icono: #005ae0;
+  --chip-fondo: var(--color-warning-bg);
+  --chip-punto: var(--color-warning-accent);
+  --banner-fondo: var(--color-info-bg);
+  --banner-borde: var(--color-primary);
+  --banner-icono: var(--color-primary);
 }
 
 .estado-realizado {
-  --cabecera: #b3cdf5;
-  --chip-fondo: #bff5bf;
-  --chip-punto: #1f9d2b;
-  --banner-fondo: #bff5bf;
-  --banner-borde: #1f9d2b;
-  --banner-icono: #1f9d2b;
+  --cabecera: var(--color-info-bg);
+  --chip-fondo: var(--color-success-bg);
+  --chip-punto: var(--color-success);
+  --banner-fondo: var(--color-success-bg);
+  --banner-borde: var(--color-success);
+  --banner-icono: var(--color-success);
 }
 
 .cabecera {
@@ -250,17 +250,17 @@ function accionBanner() {
 
 .reserva-destino {
   margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: normal;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--azul-oscuro);
 }
 
 .codigo {
   margin: 2px 0 0;
-  font-size: 9px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   color: var(--azul);
 }
 
@@ -282,8 +282,8 @@ function accionBanner() {
   padding: 3px 8px;
   border-radius: 999px;
   background: var(--chip-fondo);
-  font-size: 9px;
-  color: #1a1a1a;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-primary);
   white-space: nowrap;
 }
 
@@ -302,13 +302,13 @@ function accionBanner() {
   padding: 0;
   border: 1px solid var(--azul-oscuro);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--azul-oscuro);
   cursor: pointer;
 }
 
 .icono-boton:hover {
-  background: #eef3fb;
+  background: var(--color-primary-soft);
 }
 
 .menu {
@@ -323,10 +323,10 @@ function accionBanner() {
   min-width: 150px;
   margin: 0;
   padding: 4px;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-md);
   list-style: none;
 }
 
@@ -337,14 +337,14 @@ function accionBanner() {
   border-radius: 4px;
   background: none;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   text-align: left;
-  color: #1a1a1a;
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
 .menu-item:hover {
-  background: #eef3fb;
+  background: var(--color-primary-soft);
 }
 
 .cuerpo {
@@ -372,8 +372,8 @@ function accionBanner() {
 
 .banner-texto {
   flex: 1;
-  font-size: 10px;
-  line-height: 1.35;
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-normal);
 }
 
 .banner-texto p {
@@ -381,8 +381,8 @@ function accionBanner() {
 }
 
 .banner-titulo {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .paneles {
@@ -394,15 +394,15 @@ function accionBanner() {
 
 .reserva-panel {
   padding: 12px 14px;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--color-border);
   border-left: 3px solid var(--gris-panel);
   border-radius: 4px;
 }
 
 .panel-titulo {
   margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
   color: var(--azul-oscuro);
 }
 
@@ -411,14 +411,14 @@ dl {
 }
 
 dt {
-  font-size: 9px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   color: var(--azul-oscuro);
 }
 
 dd {
   margin: 2px 0 8px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .panel-cancelar {
@@ -426,19 +426,19 @@ dd {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-left-color: #f4a6a6;
+  border-left-color: var(--color-danger-border);
 }
 
 .cancelar-titulo {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .cancelar-texto {
   margin: 2px 0 0;
-  font-size: 9px;
-  color: #6b6b6b;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-muted);
 }
 
 .boton {
@@ -447,8 +447,8 @@ dd {
   border: 1px solid transparent;
   border-radius: 5px;
   font: inherit;
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -462,41 +462,41 @@ dd {
 
 .estado-disponible .banner-boton {
   background: var(--azul);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .estado-disponible .banner-boton:hover {
-  background: #0049b8;
+  background: var(--color-primary-hover);
 }
 
 .estado-realizado .banner-boton {
-  border-color: #1f9d2b;
-  background: #fff;
-  color: #1f9d2b;
+  border-color: var(--color-success);
+  background: var(--color-bg-surface);
+  color: var(--color-success);
 }
 
 .estado-realizado .banner-boton:hover {
-  background: #effcef;
+  background: var(--color-success-bg);
 }
 
 .boton-contorno {
   border-color: var(--azul);
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--azul);
 }
 
 .boton-contorno:hover {
-  background: #eef3fb;
+  background: var(--color-primary-soft);
 }
 
 .boton-peligro {
-  border-color: #d32f2f;
-  background: #fff;
-  color: #d32f2f;
+  border-color: var(--color-danger);
+  background: var(--color-bg-surface);
+  color: var(--color-danger);
 }
 
 .boton-peligro:hover {
-  background: #fdeeee;
+  background: var(--color-danger-bg);
 }
 
 @media (max-width: 640px) {

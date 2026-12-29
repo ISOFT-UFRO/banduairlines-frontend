@@ -224,45 +224,45 @@ watch(() => props.mensajeExito, (mensaje) => {
 </template>
 
 <style scoped>
-.administracion-cuentas { box-sizing: border-box; width: 100%; min-width: 0; min-height: calc(100vh - 4rem); padding: 2rem; background: #d9d9d9; color: #233d5a; }
-.admin-panel { box-sizing: border-box; width: 100%; max-width: 72rem; min-width: 0; margin: 0 auto; padding: 2rem; border-radius: 1rem; background: #fff; box-shadow: 0 0.5rem 1.5rem rgb(24 45 75 / 12%); }
+.administracion-cuentas { box-sizing: border-box; width: 100%; min-width: 0; min-height: calc(100vh - 4rem); padding: 2rem; background: var(--color-bg-muted); color: var(--color-text-primary); }
+.admin-panel { box-sizing: border-box; width: 100%; max-width: 72rem; min-width: 0; margin: 0 auto; padding: 2rem; border-radius: 1rem; background: var(--color-bg-surface); box-shadow: var(--shadow-lg); }
 .admin-encabezado, .admin-seccion-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.admin-etiqueta { margin: 0 0 .6rem; color: #005be7; font-size: .8rem; font-weight: 700; }
+.admin-etiqueta { margin: 0 0 .6rem; color: var(--color-primary); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
 h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .5rem; color: #17375e; font-size: clamp(1.6rem, 3vw, 2.2rem); }
-h2 { margin-bottom: .75rem; color: #17375e; font-size: 1.25rem; }
-.admin-descripcion, .admin-ayuda, .admin-ayuda-campo { color: #52657b; }
-.admin-seccion { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #dce3ed; }
+h1 { margin-bottom: .5rem; color: var(--color-text-primary); font-size: clamp(1.6rem, 3vw, 2.2rem); }
+h2 { margin-bottom: .75rem; color: var(--color-text-primary); font-size: var(--font-size-lg); }
+.admin-descripcion, .admin-ayuda, .admin-ayuda-campo { color: var(--color-text-secondary); }
+.admin-seccion { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
 .admin-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .admin-campo { display: flex; flex-direction: column; gap: .4rem; }
-.admin-campo label { font-weight: 600; }
-.admin-campo input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.75rem; padding: .65rem .75rem; border: 1px solid #aab8c9; border-radius: .35rem; color: #233d5a; font: inherit; }
-.admin-campo input:focus-visible, button:focus-visible { outline: 3px solid #77aaff; outline-offset: 2px; }
+.admin-campo label { font-weight: var(--font-weight-semibold); }
+.admin-campo input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.75rem; padding: .65rem .75rem; border: 1px solid var(--color-border-strong); border-radius: .35rem; color: var(--color-text-primary); font: inherit; }
+.admin-campo input:focus-visible, button:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 2px; }
 .admin-formulario-acciones { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; }
-.admin-boton { min-height: 2.6rem; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .4rem; font: inherit; font-weight: 600; cursor: pointer; }
+.admin-boton { min-height: 2.6rem; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .4rem; font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .admin-boton:disabled, .admin-enlace:disabled { cursor: not-allowed; opacity: .6; }
-.admin-boton--principal { background: #005be7; color: white; }
-.admin-boton--secundario { border-color: #005be7; background: white; color: #005be7; }
-.admin-boton--peligro { background: #a3212c; color: white; }
+.admin-boton--principal { background: var(--color-primary); color: var(--color-text-inverse); }
+.admin-boton--secundario { border-color: var(--color-primary); background: var(--color-bg-surface); color: var(--color-primary); }
+.admin-boton--peligro { background: var(--color-danger); color: var(--color-text-inverse); }
 .admin-tabla-contenedor { overflow-x: auto; }
 .admin-tabla { width: 100%; border-collapse: collapse; text-align: left; }
-.admin-tabla th, .admin-tabla td { padding: .8rem .65rem; border-bottom: 1px solid #dce3ed; vertical-align: top; }
-.admin-tabla th { color: #17375e; }
+.admin-tabla th, .admin-tabla td { padding: .8rem .65rem; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.admin-tabla th { color: var(--color-text-primary); }
 .admin-acciones { min-width: 12rem; }
-.admin-enlace { margin: 0 .6rem .4rem 0; padding: 0; border: 0; background: transparent; color: #005be7; font: inherit; text-decoration: underline; cursor: pointer; }
-.admin-enlace--peligro { color: #a3212c; }
-.admin-confirmacion { max-width: 26rem; margin-top: .5rem; padding: .75rem; border: 1px solid #d8a0a4; border-radius: .5rem; background: #fff8f8; }
+.admin-enlace { margin: 0 .6rem .4rem 0; padding: 0; border: 0; background: transparent; color: var(--color-primary); font: inherit; text-decoration: underline; cursor: pointer; }
+.admin-enlace--peligro { color: var(--color-danger); }
+.admin-confirmacion { max-width: 26rem; margin-top: .5rem; padding: .75rem; border: 1px solid var(--color-danger-border); border-radius: .5rem; background: var(--color-danger-bg); }
 .admin-confirmacion p { margin-bottom: .75rem; }
 .admin-paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
 .admin-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.5rem; }
-.admin-detalle div { padding-bottom: .5rem; border-bottom: 1px solid #e1e7ef; }
-.admin-detalle dt { color: #52657b; font-size: .9rem; }
-.admin-detalle dd { margin: .25rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.admin-detalle div { padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
+.admin-detalle dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.admin-detalle dd { margin: .25rem 0 0; font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
 .admin-vacio, .admin-estado { padding: 1rem; text-align: center; }
 .admin-aviso, .admin-mensaje { margin-top: 1rem; padding: .85rem 1rem; border-radius: .5rem; }
-.admin-aviso, .admin-mensaje--error { border: 1px solid #b92c37; background: #fff2f2; color: #7c1720; }
-.admin-mensaje--exito { border: 1px solid #21804b; background: #effaf3; color: #185b36; }
-.admin-error { color: #a3212c; }
+.admin-aviso, .admin-mensaje--error { border: 1px solid var(--color-danger-border); background: var(--color-danger-bg); color: var(--color-danger); }
+.admin-mensaje--exito { border: 1px solid var(--color-success-border); background: var(--color-success-bg); color: var(--color-success); }
+.admin-error { color: var(--color-danger); }
 .admin-solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @media (max-width: 700px) {
   .administracion-cuentas { padding: 1rem; }

@@ -54,23 +54,23 @@ function enviar() {
 </template>
 
 <style scoped>
-.inicio { --azul: #005be7; display: grid; justify-items: center; align-items: start; min-height: 100dvh; padding: clamp(32px, 9vh, 94px) 16px; background: #d9d9d9; color: #151515; text-align: left; font: 16px/1.35 Inter, 'Segoe UI', sans-serif; }
+.inicio { --azul: var(--color-primary); display: grid; justify-items: center; align-items: start; min-height: 100dvh; padding: clamp(32px, 9vh, 94px) 16px; background: var(--color-bg-muted); color: var(--color-text-primary); text-align: left; font-family: var(--font-family-base); font-size: var(--font-size-base); line-height: var(--line-height-normal); }
 .inicio, section, input, button { box-sizing: border-box; }
 section, form { display: flex; flex-direction: column; gap: 18px; }
-section { width: min(560px, 100%); background: white; border-radius: 16px; padding: clamp(22px, 6vw, 48px); }
-strong { color: var(--azul); font-size: 12px; }
+section { width: min(560px, 100%); background: var(--color-bg-surface); border-radius: 16px; padding: clamp(22px, 6vw, 48px); }
+strong { color: var(--azul); font-size: var(--font-size-xs); }
 h1, p { margin: 0; }
-h1 { color: #00245b; font-size: clamp(26px, 6vw, 34px); line-height: 1.2; }
-.aviso { padding: 14px; border-left: 4px solid #c97a00; background: #fff7e8; }
-label { color: #002e74; font-weight: 600; }
-input { display: block; width: 100%; margin-top: -12px; padding: 0 10px; height: 47px; font: inherit; color: #161616; background: white; border: 0; border-bottom: 1px solid #b6bdc7; }
-input[aria-invalid='true'] { border-color: #a11b29; }
+h1 { color: var(--color-text-primary); font-size: clamp(26px, 6vw, 34px); line-height: var(--line-height-tight); }
+.aviso { padding: 14px; border-left: 4px solid var(--color-warning-accent); background: var(--color-warning-bg); }
+label { color: var(--color-secondary); font-weight: var(--font-weight-semibold); }
+input { display: block; width: 100%; margin-top: -12px; padding: 0 10px; height: 47px; font: inherit; color: var(--color-text-primary); background: var(--color-bg-surface); border: 0; border-bottom: 1px solid var(--color-border-strong); }
+input[aria-invalid='true'] { border-color: var(--color-danger); }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-button { background: white; color: var(--azul); border: 1px solid var(--azul); border-radius: 10px; min-height: 48px; padding: 0 18px; font: inherit; cursor: pointer; }
-button.primario { background: var(--azul); color: white; }
-button.peligro { background: #a11b29; color: white; border-color: #a11b29; }
+button { background: var(--color-bg-surface); color: var(--azul); border: 1px solid var(--azul); border-radius: 10px; min-height: 48px; padding: 0 18px; font: inherit; cursor: pointer; }
+button.primario { background: var(--azul); color: var(--color-text-inverse); }
+button.peligro { background: var(--color-danger); color: var(--color-text-inverse); border-color: var(--color-danger); }
 button:hover:enabled { filter: brightness(.88); }
 button:disabled { opacity: .65; cursor: wait; }
-:focus-visible { outline: 2px solid #00378a; outline-offset: 3px; }
-[role='alert'] { color: #a11b29; font-size: 15px; }
+:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+[role='alert'] { color: var(--color-danger); font-size: var(--font-size-sm); }
 </style>

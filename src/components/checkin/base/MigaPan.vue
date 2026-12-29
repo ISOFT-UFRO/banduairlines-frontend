@@ -37,8 +37,8 @@ const emit = defineEmits<{
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 

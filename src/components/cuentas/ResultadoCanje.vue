@@ -328,8 +328,8 @@ function formatearPuntos(cantidad: number): string {
   min-height: calc(100vh - 56px);
   padding: 50px 20px;
   box-sizing: border-box;
-  background: #d9d9d9;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg-muted);
+  font-family: var(--font-family-base);
 }
 
 .resultado-tarjeta {
@@ -338,8 +338,8 @@ function formatearPuntos(cantidad: number): string {
   padding: 30px;
   box-sizing: border-box;
   border-radius: 11px;
-  background: #ffffff;
-  color: #082a50;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 
 .resultado-tarjeta.con-historial {
@@ -349,31 +349,31 @@ function formatearPuntos(cantidad: number): string {
 .etiqueta {
   display: block;
   margin-bottom: 15px;
-  color: #0062c9;
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
 }
 
 h1 {
   margin: 0 0 12px;
-  color: #082a50;
-  font-size: 23px;
-  font-weight: 700;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .nombre-beneficio {
   margin: 0 0 8px;
-  color: #082a50;
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .descripcion {
   margin: 0 0 16px;
-  color: #303030;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .resumen {
@@ -383,41 +383,41 @@ h1 {
   padding: 14px;
   margin: 16px 0;
   border-radius: 6px;
-  background: #b4cdf5;
+  background: var(--color-info-bg);
 }
 
 .fila {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #082a50;
-  font-size: 12px;
-  line-height: 1.4;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .fila strong {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-align: right;
 }
 
 .actualizacion {
   margin: 18px 0;
   padding: 14px;
-  border: 1px solid #d7e4f6;
+  border: 1px solid var(--color-info-border);
   border-radius: 6px;
-  background: #f6f9ff;
+  background: var(--color-primary-soft);
 }
 
 .actualizacion h2 {
   margin: 0 0 12px;
-  color: #082a50;
-  font-size: 17px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
 }
 
 .actualizacion h3 {
   margin: 16px 0 8px;
-  color: #082a50;
-  font-size: 14px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
 }
 
 .saldo-actualizado {
@@ -426,27 +426,27 @@ h1 {
   flex-wrap: wrap;
   gap: 6px 12px;
   margin: 0;
-  color: #082a50;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .estado-consulta,
 .error-actualizacion {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .error-actualizacion {
-  color: #9d1d2f;
+  color: var(--color-danger);
 }
 
 .nota {
   margin: 12px 0 16px;
-  color: #444444;
-  font-size: 12px;
-  line-height: 1.5;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .acciones {
@@ -463,34 +463,34 @@ h1 {
   padding: 10px 14px;
   border-radius: 6px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   cursor: pointer;
 }
 
 .boton-volver {
   border: 0;
-  background: #0062e6;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 .boton-reintentar,
 .boton-historial {
-  border: 1px solid #0062e6;
-  background: #ffffff;
-  color: #0062c9;
+  border: 1px solid var(--color-primary);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
 }
 
 .boton-volver:hover {
-  background: #0052c6;
+  background: var(--color-primary-hover);
 }
 
 .boton-reintentar:hover,
 .boton-historial:hover {
-  background: #edf4ff;
+  background: var(--color-primary-soft);
 }
 
 button:focus-visible {
-  outline: 2px solid #082a50;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 

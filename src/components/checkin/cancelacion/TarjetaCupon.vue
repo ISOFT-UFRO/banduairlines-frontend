@@ -74,24 +74,24 @@ onBeforeUnmount(() => clearTimeout(temporizador))
   width: 80px;
   flex-shrink: 0;
   color: var(--color-exito);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .cupon__porcentaje {
-  font-size: 24px;
-  line-height: 34px;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
 }
 
 .cupon__dcto {
-  font-size: 11px;
-  line-height: 15px;
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-tight);
 }
 
 .cupon__separador {
   align-self: stretch;
   width: 1px;
   margin: 6px 0;
-  background: rgba(30, 158, 90, 0.4);
+  background: var(--color-success-border);
 }
 
 .cupon__texto {
@@ -103,24 +103,24 @@ onBeforeUnmount(() => clearTimeout(temporizador))
 }
 
 .cupon__encabezado {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 17px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
 .cupon__codigo {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: 0.02em;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-wide);
   color: var(--color-navy);
   overflow-wrap: anywhere;
 }
 
 .cupon__detalle {
-  font-size: 12px;
-  line-height: 17px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 

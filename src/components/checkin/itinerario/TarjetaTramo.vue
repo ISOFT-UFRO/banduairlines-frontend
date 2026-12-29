@@ -79,17 +79,17 @@ const puntos = computed(() =>
 }
 
 .tramo__etiqueta {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 15px;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   text-transform: uppercase;
   color: var(--color-texto-tenue);
 }
 
 .tramo__cifra {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 45px;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   color: var(--color-primario);
 }
 
@@ -109,29 +109,29 @@ const puntos = computed(() =>
 }
 
 .tramo__hora {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 42px;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   white-space: nowrap;
   color: var(--color-navy);
 }
 
 .tramo__dias {
   margin-left: 4px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-texto-secundario);
 }
 
 .tramo__codigo {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 21px;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
 }
 
 .tramo__ciudad {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
@@ -146,9 +146,9 @@ const puntos = computed(() =>
 }
 
 .tramo__duracion {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
@@ -158,8 +158,8 @@ const puntos = computed(() =>
 }
 
 .tramo__aeronave {
-  font-size: 12px;
-  line-height: 17px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-tenue);
 }
 
@@ -175,8 +175,8 @@ const puntos = computed(() =>
 
 .tramo__detalle {
   max-width: 230px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
@@ -205,8 +205,8 @@ const puntos = computed(() =>
   }
 
   .tramo__cifra {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-tight);
   }
 
   .tramo__horario {
@@ -216,7 +216,7 @@ const puntos = computed(() =>
   }
 
   .tramo__hora {
-    font-size: 24px;
+    font-size: var(--font-size-xl);
   }
 
   .tramo__estado {

@@ -104,8 +104,8 @@ void Promise.all([
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #ffffff;
-  color: #102e50;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 .seguimiento-vista__contenido {
   flex: 1;
@@ -135,14 +135,14 @@ void Promise.all([
 }
 .seguimiento__lista h2 {
   margin-top: 0;
-  font-size: 1.1rem;
+  font-size: var(--font-size-md);
 }
 .seguimiento__vacio,
 .seguimiento__aviso {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .seguimiento__aviso {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }
 </style>

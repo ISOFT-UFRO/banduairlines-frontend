@@ -200,11 +200,11 @@ onUnmounted(() => {
 <style scoped>
 .confirmada-page {
   min-height: 100vh;
-  background-color: #d8dade;
+  background-color: var(--color-bg-muted);
   padding: 40px 16px 56px;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-  color: #111827;
+  font-family: var(--font-family-base);
+  color: var(--color-text-primary);
 }
 
 .confirmada-container {
@@ -224,8 +224,8 @@ onUnmounted(() => {
   width: 48px;
   height: 48px;
   border-radius: 9999px;
-  background-color: #bbf7d0;
-  color: #111827;
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -239,23 +239,23 @@ onUnmounted(() => {
 
 .confirmada-title {
   margin: 0 0 4px;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #111827;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
 .confirmada-subtitle {
   margin: 0;
-  font-size: 14px;
-  color: #6b7280;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .reserva-card {
-  background-color: #ffffff;
+  background-color: var(--color-bg-surface);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-md);
   margin-bottom: 26px;
 }
 
@@ -265,8 +265,8 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 20px;
   padding: 24px 32px;
-  background-color: #00449e;
-  color: #ffffff;
+  background-color: var(--color-secondary);
+  color: var(--color-text-inverse);
   flex-wrap: wrap;
 }
 
@@ -277,22 +277,22 @@ onUnmounted(() => {
 }
 
 .codigo-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #dbeafe;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-info-bg);
 }
 
 .codigo-valor {
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: 0.08em;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .codigo-caption {
-  font-size: 12.5px;
-  color: #dbeafe;
+  font-size: var(--font-size-xs);
+  color: var(--color-info-bg);
 }
 
 .btn-copiar {
@@ -300,18 +300,18 @@ onUnmounted(() => {
   padding: 0 26px;
   border: none;
   border-radius: 9999px;
-  background-color: #ffffff;
-  color: #00449e;
+  background-color: var(--color-bg-surface);
+  color: var(--color-secondary);
   font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.15s ease;
 }
 
 .btn-copiar:hover {
-  background-color: #eff6ff;
+  background-color: var(--color-primary-soft);
 }
 
 .reserva-detalle {
@@ -329,15 +329,15 @@ onUnmounted(() => {
 
 .vuelo-ruta {
   margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 700;
-  color: #111827;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .vuelo-meta {
   margin: 0;
-  font-size: 13px;
-  color: #6b7280;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .badge-pago {
@@ -345,10 +345,10 @@ onUnmounted(() => {
   align-items: center;
   padding: 6px 16px;
   border-radius: 9999px;
-  background-color: #bbf7d0;
-  color: #166534;
-  font-size: 12.5px;
-  font-weight: 700;
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .tabla-wrapper {
@@ -359,21 +359,21 @@ onUnmounted(() => {
 .pasajeros-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: var(--font-size-sm);
 }
 
 .pasajeros-table thead th {
   padding: 0 16px 8px 0;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   text-align: left;
-  color: #6b7280;
+  color: var(--color-text-muted);
 }
 
 .pasajeros-table tbody td {
   padding: 7px 16px 7px 0;
-  color: #111827;
+  color: var(--color-text-primary);
   white-space: nowrap;
 }
 
@@ -386,15 +386,15 @@ onUnmounted(() => {
 }
 
 .total-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: #111827;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .total-valor {
-  font-size: 22px;
-  font-weight: 800;
-  color: #00449e;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -411,11 +411,11 @@ onUnmounted(() => {
   padding: 0 24px;
   border: none;
   border-radius: 9999px;
-  background-color: #00449e;
-  color: #ffffff;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -424,7 +424,7 @@ onUnmounted(() => {
 }
 
 .btn-primario:hover {
-  background-color: #00357a;
+  background-color: var(--color-primary-hover);
 }
 
 .btn-icon {
@@ -435,24 +435,24 @@ onUnmounted(() => {
 .btn-secundario {
   height: 44px;
   padding: 0 26px;
-  border: 1.5px solid #00449e;
+  border: 1.5px solid var(--color-primary);
   border-radius: 9999px;
-  background-color: #ffffff;
-  color: #00449e;
+  background-color: var(--color-bg-surface);
+  color: var(--color-primary);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .btn-secundario:hover {
-  background-color: #eff6ff;
+  background-color: var(--color-primary-soft);
 }
 
 .checkin-hint {
-  font-size: 12.5px;
-  color: #6b7280;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .cuenta-banner {
@@ -461,23 +461,23 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 16px;
   padding: 16px 22px;
-  border: 1.5px dashed #9ca3af;
+  border: 1.5px dashed var(--color-border-strong);
   border-radius: 12px;
-  font-size: 13px;
-  color: #374151;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
   flex-wrap: wrap;
 }
 
 .crear-cuenta-link {
-  color: #00449e;
-  font-weight: 700;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
   text-decoration: underline;
   white-space: nowrap;
 }
 
 @media (max-width: 600px) {
   .confirmada-title {
-    font-size: 24px;
+    font-size: var(--font-size-xl);
   }
 
   .codigo-banner,
@@ -486,7 +486,7 @@ onUnmounted(() => {
   }
 
   .codigo-valor {
-    font-size: 30px;
+    font-size: var(--font-size-2xl);
   }
 }
 </style>

@@ -78,12 +78,12 @@ function seleccionarCuenta(rol: Rol | null) {
 
 <style scoped>
 .cabecera-tracking {
-  background: #ffffff;
-  border-bottom: 1px solid #dce5ef;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 .cabecera-tracking__barra {
-  background: #f4f8ff;
-  border-top: 1px solid #dce5ef;
+  background: var(--color-primary-soft);
+  border-top: 1px solid var(--color-border);
 }
 .cabecera-tracking__barra-interior {
   width: min(1120px, calc(100% - 2rem));
@@ -93,7 +93,7 @@ function seleccionarCuenta(rol: Rol | null) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem 1.25rem;
-  font-size: 0.88rem;
+  font-size: var(--font-size-sm);
 }
 .cabecera-tracking__admin {
   display: flex;
@@ -102,8 +102,8 @@ function seleccionarCuenta(rol: Rol | null) {
   gap: 0.5rem 1rem;
 }
 .cabecera-tracking__volver {
-  color: #00368b;
-  font-weight: 600;
+  color: var(--color-secondary);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 .cabecera-tracking__volver:hover {
@@ -116,20 +116,20 @@ function seleccionarCuenta(rol: Rol | null) {
   gap: 0.4rem;
 }
 .cabecera-tracking__subenlace {
-  color: #334155;
+  color: var(--color-text-secondary);
   text-decoration: none;
   padding: 0.25rem 0.65rem;
   border-radius: 99px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .cabecera-tracking__subenlace:hover {
-  background: #e2edff;
-  color: #00368b;
+  background: var(--color-info-bg);
+  color: var(--color-secondary);
 }
 .cabecera-tracking__subenlace--activo {
-  background: #00368b;
-  color: #ffffff;
-  font-weight: 600;
+  background: var(--color-secondary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
 }
 .cabecera-tracking__demo {
   margin-left: auto;
@@ -139,33 +139,33 @@ function seleccionarCuenta(rol: Rol | null) {
   gap: 0.4rem;
 }
 .cabecera-tracking__etiqueta {
-  color: #506682;
-  font-weight: 600;
-  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
 }
 .cabecera-tracking__chip {
   padding: 0.25rem 0.7rem;
   border-radius: 99px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #102e50;
-  font-size: 0.82rem;
-  font-weight: 500;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 .cabecera-tracking__chip:hover {
-  border-color: #005bea;
-  color: #00368b;
+  border-color: var(--color-primary);
+  color: var(--color-secondary);
 }
 .cabecera-tracking__chip--activo {
-  background: #005bea;
-  border-color: #005bea;
-  color: #ffffff;
-  font-weight: 600;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
 }
 .cabecera-tracking__usuario {
   margin-left: auto;
-  color: #506682;
-  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 </style>

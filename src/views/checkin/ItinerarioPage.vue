@@ -210,25 +210,25 @@ watch(() => props.pnr, cargar, { immediate: true })
 
 .itinerario__titulo {
   margin: 0;
-  font-family: var(--fuente);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 45px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-navy);
 }
 
 .itinerario__subtitulo {
   margin: 6px 0 0;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
 .itinerario__actualizacion {
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-tenue);
 }
 
@@ -252,9 +252,9 @@ watch(() => props.pnr, cargar, { immediate: true })
   margin: 0;
   padding: 8px 16px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   color: var(--color-primario);
   background: var(--color-info-suave);
 }
