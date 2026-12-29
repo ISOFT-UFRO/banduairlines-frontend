@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
+import IconoAccionAdministracion from '../../components/administracion/IconoAccionAdministracion.vue'
 import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
 import { listarRutas } from '../../services/administracion/rutas'
@@ -38,13 +39,13 @@ function retryMetrics() {
 }
 
 const accionesRapidas = [
-  { label: 'Registrar aeronave', route: 'admin-aeronave-nueva' },
-  { label: 'Crear ruta', route: 'admin-ruta-nueva' },
-  { label: 'Configurar tarifa', route: 'admin-tarifa-nueva' },
-  { label: 'Nueva promoción', route: 'admin-promociones-nuevo' },
-  { label: 'Programar vuelo', route: 'admin-vuelo-nuevo' },
-  { label: 'Gestionar administradores', route: 'cuentas-administradores' },
-]
+  { label: 'Registrar aeronave', route: 'admin-aeronave-nueva', icono: 'avion' },
+  { label: 'Crear ruta', route: 'admin-ruta-nueva', icono: 'ruta' },
+  { label: 'Configurar tarifa', route: 'admin-tarifa-nueva', icono: 'tarifa' },
+  { label: 'Nueva promoción', route: 'admin-promociones-nuevo', icono: 'promocion' },
+  { label: 'Programar vuelo', route: 'admin-vuelo-nuevo', icono: 'calendario' },
+  { label: 'Gestionar administradores', route: 'cuentas-administradores', icono: 'administradores' },
+] as const
 </script>
 
 <template>
@@ -70,7 +71,13 @@ const accionesRapidas = [
     <section class="admin-card admin-quick">
       <h2>Acciones rápidas</h2>
       <p>Accesos para mantener la información base del sistema.</p>
-      <RouterLink v-for="action in accionesRapidas.filter(item => router.hasRoute(item.route))" :key="action.label" :to="{ name: action.route }">{{ action.label }}</RouterLink>
+      <div class="admin-quick-links">
+        <RouterLink v-for="action in accionesRapidas.filter(item => router.hasRoute(item.route))"
+          :key="action.route" :to="{ name: action.route }">
+          <IconoAccionAdministracion :nombre="action.icono" />
+          {{ action.label }}
+        </RouterLink>
+      </div>
     </section>
 
     <section class="admin-card admin-flights">

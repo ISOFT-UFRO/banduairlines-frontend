@@ -166,7 +166,7 @@
 .admin-shell .admin-button.compact { padding-block: 7px; border-radius: 8px; }
 .admin-shell .admin-button:disabled { opacity: .55; }
 
-.admin-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.admin-metrics, .admin-dashboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .admin-metric { display: flex; flex-direction: column; gap: 10px; min-height: 143px; }
 .admin-metric strong { color: var(--admin-navy); font-size: var(--font-size-2xl); line-height: var(--line-height-tight); }
 .admin-metric h2 { font-size: var(--font-size-sm); line-height: var(--line-height-tight); font-weight: var(--font-weight-medium); }
@@ -175,16 +175,15 @@
   font-size: var(--font-size-xs);
   line-height: var(--line-height-normal);
 }
-.admin-dashboard {
-  display: grid;
-  grid-template-columns: minmax(240px, 26.74%) minmax(0, 1fr);
-  gap: 20px;
-}
-.admin-quick, .admin-flights { display: flex; flex-direction: column; gap: 10px; min-height: 410px; }
-.admin-quick a, .admin-quick button {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
+.admin-flights { grid-column: span 3; min-width: 0; }
+.admin-quick, .admin-flights { display: flex; flex-direction: column; gap: 10px; }
+.admin-quick-links { display: grid; gap: 6px; }
+.admin-quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   text-align: left;
   background: var(--color-bg-subtle);
   border: 0;
@@ -194,7 +193,8 @@
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-medium);
 }
-.admin-quick a:hover, .admin-quick button:hover { background: var(--color-info-bg); }
+.admin-quick-links a:hover { background: var(--color-info-bg); }
+.admin-quick-links svg { width: 20px; height: 20px; flex: none; }
 
 .admin-table-scroll { overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
@@ -295,7 +295,7 @@
 
 @media (max-width: 880px) {
   .admin-dashboard { grid-template-columns: 1fr; }
-  .admin-quick, .admin-flights { min-height: auto; }
+  .admin-flights { grid-column: auto; }
   .admin-footer-inner { padding-inline: 24px 50px; }
 }
 
