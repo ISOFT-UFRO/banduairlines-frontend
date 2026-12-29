@@ -40,8 +40,13 @@ const paginasVisibles = computed(() => {
 
 watch(() => props.filas, () => { paginaLocal.value = 0 })
 
+const contenido = ref<HTMLElement | null>(null)
+const altoReservado = ref(0)
+watch([tamano, totalPaginas], () => { altoReservado.value = 0 })
+
 function cambiarPagina(nueva: number, nuevoTamano = tamano.value) {
   if (props.loading) return
+  if (nuevoTamano === tamano.value && nuevoTamano <= 10) altoReservado.value = contenido.value?.offsetHeight ?? 0
   if (props.paginacionRemota) {
     emit('paginar', nueva, nuevoTamano)
   } else {
@@ -67,24 +72,26 @@ function cambiarTamano(evento: Event) {
         </select>
       </label>
     </Teleport>
-    <div class="admin-table-scroll">
-      <table class="admin-table" :class="tableClass">
-        <slot name="columns" />
-        <thead><tr><th v-for="header in headers" :key="header" scope="col">{{ header }}</th></tr></thead>
-        <tbody v-if="sesionAdministracion && filasVisibles.length"><slot :filas-visibles="filasVisibles" /></tbody>
-      </table>
-    </div>
-    <div v-if="!sesionAdministracion || !filasVisibles.length" class="admin-empty admin-list-status">
-      <div v-if="!sesionAdministracion">
-        Inicia sesión para consultar el listado.
-        <button type="button" class="admin-text-button" @click="emit('request-login')">Iniciar sesión</button>
+    <div ref="contenido" :style="{ minHeight: altoReservado + 'px' }">
+      <div class="admin-table-scroll">
+        <table class="admin-table" :class="tableClass">
+          <slot name="columns" />
+          <thead><tr><th v-for="header in headers" :key="header" scope="col">{{ header }}</th></tr></thead>
+          <tbody v-if="sesionAdministracion && filasVisibles.length"><slot :filas-visibles="filasVisibles" /></tbody>
+        </table>
       </div>
-      <span v-else-if="loading" role="status">Cargando…</span>
-      <div v-else-if="error">
-        <span role="alert">{{ error }}</span>
-        <button type="button" class="admin-text-button" @click="emit('retry')">Reintentar</button>
+      <div v-if="!sesionAdministracion || !filasVisibles.length" class="admin-empty admin-list-status">
+        <div v-if="!sesionAdministracion">
+          Inicia sesión para consultar el listado.
+          <button type="button" class="admin-text-button" @click="emit('request-login')">Iniciar sesión</button>
+        </div>
+        <span v-else-if="loading" role="status">Cargando…</span>
+        <div v-else-if="error">
+          <span role="alert">{{ error }}</span>
+          <button type="button" class="admin-text-button" @click="emit('retry')">Reintentar</button>
+        </div>
+        <span v-else role="status">{{ emptyMessage }}</span>
       </div>
-      <span v-else role="status">{{ emptyMessage }}</span>
     </div>
     <nav v-if="mostrarPaginacion" class="admin-pagination" :aria-label="'Paginación de ' + label">
       <label class="admin-pagination-size">
