@@ -177,25 +177,25 @@ onUnmounted(() => consulta?.abort())
 </template>
 
 <style scoped>
-.cc-pagina { width: min(720px, calc(100% - 32px)); margin: 32px auto 64px; display: grid; gap: 20px; text-align: left; color: #142647; }
-.cc-tarjeta { background: #fff; border: 1px solid #dfe7f3; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgb(20 38 71 / .06); display: grid; gap: 16px; }
+.cc-pagina { width: min(720px, calc(100% - 32px)); margin: 32px auto 64px; display: grid; gap: 20px; text-align: left; color: var(--color-text-primary); }
+.cc-tarjeta { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm); display: grid; gap: 16px; }
 .cc-directo { grid-template-columns: 1fr auto; align-items: end; }
-.cc-directo label { display: grid; gap: 6px; font-size: .8rem; font-weight: 650; color: #33415f; }
-.cc-directo input { min-height: 42px; padding: 0 12px; border: 1px solid #c9d3e6; border-radius: 8px; background: #fff; font: inherit; font-weight: 500; color: #142647; }
-.cc-vuelo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e1e7f2; }
+.cc-directo label { display: grid; gap: 6px; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+.cc-directo input { min-height: 42px; padding: 0 12px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg-surface); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+.cc-vuelo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
 .cc-vuelo div { display: grid; gap: 2px; }
-.cc-vuelo small { font-size: .74rem; color: #51607d; }
+.cc-vuelo small { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .cc-formulario { display: grid; gap: 18px; }
-.cc-estado { margin: 0; font-size: .85rem; color: #51607d; }
-.cc-alerta { margin: 0; padding: 12px 14px; border: 1px solid #f1b4b4; border-radius: 8px; background: #fdecec; color: #991b1b; font-size: .85rem; }
-.cc-exito { border-color: #b8e0cb; }
-.cc-exito h2 { margin: 0; font-size: 1.1rem; color: #137350; }
-.cc-exito p { margin: 0; font-size: .88rem; color: #33415f; }
+.cc-estado { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.cc-alerta { margin: 0; padding: 12px 14px; border: 1px solid var(--color-danger-border); border-radius: 8px; background: var(--color-danger-bg); color: var(--color-danger); font-size: var(--font-size-sm); }
+.cc-exito { border-color: var(--color-success-border); }
+.cc-exito h2 { margin: 0; font-size: var(--font-size-md); color: var(--color-success); }
+.cc-exito p { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .cc-resumen { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.cc-resumen li { display: flex; justify-content: space-between; padding: 10px 12px; border: 1px solid #e1e7f2; border-radius: 8px; font-size: .86rem; }
+.cc-resumen li { display: flex; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; font-size: var(--font-size-sm); }
 .cc-acciones { display: flex; justify-content: flex-end; gap: 12px; }
-.cc-boton { min-height: 42px; padding: 0 22px; border: 0; border-radius: 8px; background: #1452cc; color: #fff; font-weight: 720; }
+.cc-boton { min-height: 42px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--color-primary); color: var(--color-text-inverse); font-weight: var(--font-weight-bold); }
 .cc-boton:disabled { opacity: .6; }
-.cc-boton-borde { min-height: 42px; padding: 0 18px; border: 1.5px solid #1452cc; border-radius: 8px; background: #fff; color: #1452cc; font-weight: 720; }
+.cc-boton-borde { min-height: 42px; padding: 0 18px; border: 1.5px solid var(--color-primary); border-radius: 8px; background: var(--color-bg-surface); color: var(--color-primary); font-weight: var(--font-weight-bold); }
 @media (max-width: 640px) { .cc-directo { grid-template-columns: 1fr; } }
 </style>
