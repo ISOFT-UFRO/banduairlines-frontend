@@ -83,12 +83,5 @@ function validate(input: DatosPromocion): string {
         </CampoAdministracion>
       </div>
     </template>
-
-    <template #guidance>
-      <div class="admin-card admin-catalog-guidance">
-        <h2>Validación</h2>
-        <p>Si el descuento es porcentual, el valor se interpreta como %. Si es monto fijo, se interpreta en pesos.</p>
-      </div>
-    </template>
   </FormularioCatalogo>
 </template>
