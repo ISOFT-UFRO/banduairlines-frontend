@@ -386,7 +386,7 @@ async function continuar() {
 }
 
 .completando {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -396,7 +396,7 @@ async function continuar() {
 
 .subtitulo-panel {
   margin: 0 0 1rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 

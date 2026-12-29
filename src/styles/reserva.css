@@ -1,24 +1,24 @@
 .modulo-reservas {
-  --bandu-azul: #0a44a8;
-  --bandu-azul-oscuro: #08357f;
-  --bandu-azul-suave: #e6eefb;
-  --bandu-fondo-flujo: #d9d9d9;
-  --bandu-verde-suave: #c3f5c0;
-  --bandu-verde-texto: #1a5c28;
-  --bandu-amarillo-suave: #fde9a8;
-  --bandu-rojo: #d3302f;
-  --bandu-rojo-suave: #fdc9cb;
+  --bandu-azul: var(--color-primary);
+  --bandu-azul-oscuro: var(--color-primary-hover);
+  --bandu-azul-suave: var(--color-primary-soft);
+  --bandu-fondo-flujo: var(--color-bg-muted);
+  --bandu-verde-suave: var(--color-success-bg);
+  --bandu-verde-texto: var(--color-success);
+  --bandu-amarillo-suave: var(--color-warning-bg);
+  --bandu-rojo: var(--color-danger);
+  --bandu-rojo-suave: var(--color-danger-bg);
   --bandu-radio-panel: 16px;
-  --color-texto: #1d1d1f;
-  --color-texto-suave: #5b6675;
-  --color-borde: #d8dee6;
-  --color-exito: #1a7f37;
+  --color-texto: var(--color-text-primary);
+  --color-texto-suave: var(--color-text-muted);
+  --color-borde: var(--color-border);
+  --color-exito: var(--color-success);
 
   zoom: 1.24;
   color: var(--color-texto);
   text-align: left;
-  line-height: 1.5;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: var(--line-height-normal);
+  font-family: var(--font-family-base);
 }
 
 .modulo-reservas,
@@ -36,7 +36,7 @@
 
 .modulo-reservas.fondo-flujo, .modulo-reservas .fondo-flujo {
   background: var(--bandu-fondo-flujo);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-family-base);
   padding: 1.25rem 1rem 3rem;
   min-height: 100%;
 }
@@ -66,19 +66,19 @@
 
 .modulo-reservas .flujo-titulo {
   margin: 2rem 0 0.25rem;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #1d1d1f;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-texto);
 }
 
 .modulo-reservas .flujo-subtitulo {
   margin: 0 0 1.25rem;
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   color: var(--color-texto-suave);
 }
 
 .modulo-reservas .panel-reserva {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: var(--bandu-radio-panel);
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
@@ -86,8 +86,8 @@
 
 .modulo-reservas .panel-reserva h2 {
   margin: 0 0 0.9rem;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
 }
 
 .modulo-reservas .panel-enfocado {
@@ -110,8 +110,8 @@
   gap: 0.4rem;
   padding: 0.6rem 1.4rem;
   border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   text-decoration: none;
   border: 1.5px solid var(--bandu-azul);
@@ -119,7 +119,7 @@
 
 .modulo-reservas .boton-azul {
   background: var(--bandu-azul);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .modulo-reservas .boton-azul:hover:not(:disabled) {
@@ -127,7 +127,7 @@
 }
 
 .modulo-reservas .boton-borde {
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--bandu-azul);
 }
 
@@ -144,7 +144,7 @@
 .modulo-reservas .boton-azul:focus-visible,
 .modulo-reservas .boton-borde:focus-visible,
 .modulo-reservas .enlace-subrayado:focus-visible {
-  outline: 3px solid #7aa4ee;
+  outline: 3px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
@@ -153,8 +153,8 @@
   border: none;
   padding: 0;
   color: var(--bandu-azul);
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -163,24 +163,24 @@
   display: inline-block;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
 }
 
 .modulo-reservas .etiqueta-verde {
   background: var(--bandu-verde-suave);
-  color: #14301a;
+  color: var(--bandu-verde-texto);
 }
 
 .modulo-reservas .etiqueta-amarilla {
   background: var(--bandu-amarillo-suave);
-  color: #4a3a00;
+  color: var(--color-warning);
 }
 
 .modulo-reservas .campo-reserva {
   display: grid;
   gap: 0.15rem;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -189,10 +189,10 @@
   width: 100%;
   padding: 0.35rem 0;
   border: none;
-  border-bottom: 1.5px solid #3a3a3c;
+  border-bottom: 1.5px solid var(--color-border-strong);
   background: transparent;
-  color: #1d1d1f;
-  font-size: 0.85rem;
+  color: var(--color-texto);
+  font-size: var(--font-size-sm);
   border-radius: 0;
 }
 
@@ -213,12 +213,12 @@
 }
 
 .modulo-reservas .mensaje-campo {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--bandu-rojo);
 }
 
 .modulo-reservas .ayuda-campo {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -241,27 +241,27 @@
   align-items: flex-start;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 .modulo-reservas .aviso-info {
-  background: #e3edfb;
-  color: #123a7a;
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .modulo-reservas .aviso-exito {
   background: var(--bandu-verde-suave);
-  color: #14301a;
+  color: var(--bandu-verde-texto);
 }
 
 .modulo-reservas .aviso-alerta {
   background: var(--bandu-amarillo-suave);
-  color: #4a3a00;
+  color: var(--color-warning);
 }
 
 .modulo-reservas .aviso-error {
   background: var(--bandu-rojo-suave);
-  color: #6b1212;
+  color: var(--color-danger);
 }
 
 .modulo-reservas .solo-lectores {

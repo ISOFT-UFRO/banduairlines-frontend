@@ -290,12 +290,12 @@ async function guardarEnMisViajes() {
 
 .titulo h1 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: var(--font-size-xl);
 }
 
 .titulo p {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -307,7 +307,7 @@ async function guardarEnMisViajes() {
   height: 44px;
   border-radius: 50%;
   background: var(--bandu-verde-suave);
-  font-size: 1.3rem;
+  font-size: var(--font-size-lg);
 }
 
 .check.pendiente {
@@ -321,7 +321,7 @@ async function guardarEnMisViajes() {
   gap: 1rem;
   flex-wrap: wrap;
   background: var(--bandu-azul);
-  color: #fff;
+  color: var(--color-text-inverse);
   border-radius: var(--bandu-radio-panel);
   padding: 1.5rem 1.75rem;
   margin-bottom: 1rem;
@@ -332,35 +332,35 @@ async function guardarEnMisViajes() {
 }
 
 .sobretitulo {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .valor {
-  font-size: 2.4rem;
-  font-weight: 700;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.3em;
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
 }
 
 .ayuda {
-  font-size: 0.75rem;
-  color: #dbe6fb;
+  font-size: var(--font-size-xs);
+  color: var(--color-info-bg);
 }
 
 .copiar {
   padding: 0.6rem 1.4rem;
   border: none;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--bandu-azul);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
 .copiar:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--color-text-inverse);
   outline-offset: 2px;
 }
 
@@ -380,7 +380,7 @@ async function guardarEnMisViajes() {
 
 .subtitulo {
   margin: 0.15rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -391,16 +391,16 @@ async function guardarEnMisViajes() {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 th {
   text-align: left;
-  font-size: 0.65rem;
-  letter-spacing: 0.05em;
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   color: var(--color-texto-suave);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   padding: 0 1rem 0.4rem 0;
 }
 
@@ -415,13 +415,13 @@ td {
   margin: 0.75rem 0 0;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-borde);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
 }
 
 .total strong {
   color: var(--bandu-azul);
-  font-size: 1.3rem;
+  font-size: var(--font-size-lg);
 }
 
 .acciones {
@@ -433,12 +433,12 @@ td {
 }
 
 .nota {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
 .cuenta {
-  border: 1.5px dashed #8e8e93;
+  border: 1.5px dashed var(--color-border-strong);
   border-radius: 12px;
   padding: 0.9rem 1.25rem;
   display: flex;
@@ -446,7 +446,7 @@ td {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 .cuenta p {
@@ -461,7 +461,7 @@ td {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .pagina-confirmacion__contenido {

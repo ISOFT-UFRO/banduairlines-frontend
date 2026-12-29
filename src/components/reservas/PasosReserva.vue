@@ -87,7 +87,7 @@ async function buscarOtroVuelo() {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 14px;
   padding: 0.7rem 1.25rem;
 }
@@ -105,15 +105,15 @@ async function buscarOtroVuelo() {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  font-size: 0.82rem;
-  color: #3a3a3c;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .paso:not(:last-child)::after {
   content: '';
   width: 36px;
   height: 1.5px;
-  background: #3a3a3c;
+  background: var(--color-border-strong);
 }
 
 .paso.completado:not(:last-child)::after,
@@ -135,8 +135,8 @@ async function buscarOtroVuelo() {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid #6b6b70;
-  font-size: 0.72rem;
+  border: 1.5px solid var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .completado .circulo {
@@ -148,12 +148,12 @@ async function buscarOtroVuelo() {
 .actual .circulo {
   background: var(--bandu-azul);
   border-color: var(--bandu-azul);
-  color: #fff;
+  color: var(--color-text-inverse);
 }
 
 .actual .texto {
   color: var(--bandu-azul);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .contador {
@@ -165,7 +165,7 @@ async function buscarOtroVuelo() {
   border: 1.5px solid var(--bandu-azul);
   border-radius: 999px;
   color: var(--bandu-azul);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
 }
 
 .superposicion {
@@ -173,13 +173,13 @@ async function buscarOtroVuelo() {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.45);
+  background: var(--color-bg-overlay);
   z-index: 50;
   padding: 1rem;
 }
 
 .dialogo {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 18px;
   padding: 1.75rem;
   max-width: 400px;

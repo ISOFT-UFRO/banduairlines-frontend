@@ -357,12 +357,12 @@ function rechazarNuevoPrecio() {
 
 .linea-reserva {
   margin: 0 0 0.25rem;
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
 }
 
 .nota {
   margin: 0.4rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -373,16 +373,16 @@ function rechazarNuevoPrecio() {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
 }
 
 th {
   text-align: left;
-  font-size: 0.65rem;
-  letter-spacing: 0.05em;
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   color: var(--color-texto-suave);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   padding: 0 0.75rem 0.4rem 0;
   border-bottom: 1px solid var(--color-borde);
 }
@@ -408,7 +408,7 @@ td {
 
 .mensaje-promocion {
   margin: 0.6rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .ok {
@@ -429,7 +429,7 @@ td {
   margin: 0;
   display: grid;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--color-borde);
 }
@@ -454,8 +454,8 @@ dd {
   justify-content: space-between;
   align-items: baseline;
   margin: 0.8rem 0;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .monto span {
@@ -464,7 +464,7 @@ dd {
 
 .monto strong {
   color: var(--bandu-azul);
-  font-size: 1.3rem;
+  font-size: var(--font-size-lg);
   white-space: nowrap;
 }
 
@@ -474,7 +474,7 @@ dd {
 
 .legal {
   margin: 0.75rem 0 0;
-  font-size: 0.68rem;
+  font-size: var(--font-size-2xs);
   color: var(--color-texto-suave);
 }
 

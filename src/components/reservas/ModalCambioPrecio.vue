@@ -100,13 +100,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', alPresionarTecla))
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.5);
+  background: var(--color-bg-overlay);
   z-index: 60;
   padding: 1rem;
 }
 
 .dialogo {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 20px;
   padding: 1.5rem;
   width: min(500px, 100%);
@@ -127,12 +127,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', alPresionarTecla))
 
 h2 {
   margin: 0.75rem 0 0.4rem;
-  font-size: 1.2rem;
+  font-size: var(--font-size-lg);
 }
 
 .texto {
   margin: 0 0 1rem;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -140,10 +140,10 @@ h2 {
   margin: 0;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  background: #f2f2f3;
+  background: var(--color-bg-subtle);
   display: grid;
   gap: 0.5rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .comparacion div {
@@ -165,12 +165,12 @@ dd {
 .nuevo {
   padding-top: 0.5rem;
   border-top: 1px solid var(--color-borde);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .nuevo strong {
   color: var(--bandu-azul);
-  font-size: 1.15rem;
+  font-size: var(--font-size-md);
 }
 
 .diferencia {
@@ -179,18 +179,18 @@ dd {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--bandu-rojo-suave);
-  color: #6b1212;
-  font-size: 0.7rem;
+  color: var(--bandu-rojo);
+  font-size: var(--font-size-2xs);
 }
 
 .diferencia.baja {
   background: var(--bandu-verde-suave);
-  color: #14301a;
+  color: var(--bandu-verde-texto);
 }
 
 .nota {
   margin: 0.75rem 0 1rem;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 

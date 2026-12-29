@@ -67,7 +67,7 @@ const codigosAsientos = computed(() =>
 
 <style scoped>
 .resumen-viaje {
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: var(--bandu-radio-panel);
   padding: 1.25rem;
   position: sticky;
@@ -77,19 +77,19 @@ const codigosAsientos = computed(() =>
 
 .sobretitulo {
   margin: 0;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--letter-spacing-wide);
   color: var(--color-texto-suave);
 }
 
 h2 {
   margin: 0.2rem 0 0.4rem;
-  font-size: 1.15rem;
+  font-size: var(--font-size-md);
 }
 
 .detalle {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-texto-suave);
 }
 
@@ -99,7 +99,7 @@ h2 {
   border-top: 1px solid var(--color-borde);
   display: grid;
   gap: 0.45rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-xs);
 }
 
 .lineas div {
@@ -128,12 +128,12 @@ dd {
   margin: 0.9rem 0 0;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-borde);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .total strong {
   color: var(--bandu-azul);
-  font-size: 1.3rem;
+  font-size: var(--font-size-lg);
 }
 </style>

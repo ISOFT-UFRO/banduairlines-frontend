@@ -216,30 +216,30 @@ async function continuar() {
 }
 
 .icono {
-  color: #6b6b70;
+  color: var(--color-text-muted);
   display: grid;
 }
 
 .descripcion {
   flex: 1;
   display: grid;
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
 }
 
 .descripcion strong {
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
 }
 
 .descripcion small {
   color: var(--color-texto-suave);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
 }
 
 .contador {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .contador output {
@@ -251,9 +251,9 @@ async function continuar() {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1.5px solid #1d1d1f;
-  background: #fff;
-  font-size: 1rem;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-base);
   line-height: 1;
   cursor: pointer;
   padding: 0;
@@ -265,7 +265,7 @@ async function continuar() {
 }
 
 .paso:focus-visible {
-  outline: 3px solid #7aa4ee;
+  outline: 3px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
