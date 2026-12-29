@@ -71,5 +71,5 @@ function navegar(ruta: string) {
 </template>
 
 <style scoped>
-p { margin: 0; color: #151515; }
+p { margin: 0; color: var(--color-text-primary); }
 </style>

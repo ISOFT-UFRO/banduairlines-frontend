@@ -28,17 +28,19 @@ function continuar() {
 
 <style scoped>
 .acceso-cuenta {
-  --azul: #005be7;
+  --azul: var(--color-primary);
   display: grid;
   justify-items: center;
   align-items: start;
   min-height: 100dvh;
   padding: clamp(32px, 9vh, 94px) 16px;
-  background: #d9d9d9;
-  color: #151515;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
   text-align: left;
-  font: 16px/1.35 Inter, 'Segoe UI', sans-serif;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .acceso-cuenta,
@@ -54,12 +56,12 @@ section {
   min-width: 0;
   padding: clamp(22px, 6vw, 48px);
   border-radius: 16px;
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 
 strong {
   color: var(--azul);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 h1,
@@ -68,9 +70,12 @@ p {
 }
 
 h1 {
-  color: #00245b;
-  font: 700 clamp(26px, 6vw, 34px)/1.2 Inter, 'Segoe UI', sans-serif;
-  letter-spacing: normal;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 button {
@@ -79,17 +84,17 @@ button {
   border: 1px solid var(--azul);
   border-radius: 10px;
   background: var(--azul);
-  color: #fff;
+  color: var(--color-text-inverse);
   font: inherit;
   cursor: pointer;
 }
 
 button:hover {
-  background: #00378a;
+  background: var(--color-primary-hover);
 }
 
 :focus-visible {
-  outline: 2px solid #00378a;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 </style>

@@ -37,9 +37,9 @@ const niveles = { BASICO: 'Básico', PLATA: 'Plata', ORO: 'Oro' }
 </template>
 
 <style scoped>
-h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.17; }
+h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
 p { margin: 4px 0 0; }
-.nivel { margin: 0; color: #0057bb; font-size: .87rem; }
+.nivel { margin: 0; color: var(--color-primary); font-size: var(--font-size-sm); }
 nav, .pestanas, .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 nav { margin-top: 20px; }
 .acciones { margin-left: auto; }
@@ -51,17 +51,17 @@ a, .salir {
   min-height: 40px;
   padding: 7px 14px;
   font: inherit;
-  font-size: .94rem;
-  border: 1px solid #80a6d8;
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  color: #00428e;
-  background: white;
+  color: var(--color-secondary);
+  background: var(--color-bg-surface);
   text-decoration: none;
   cursor: pointer;
 }
 .pestanas a { min-width: 174px; }
-a:hover { background: #edf4ff; }
-a[aria-current="page"] { background: #005be7; color: white; border-color: #005be7; }
+a:hover { background: var(--color-primary-soft); }
+a[aria-current="page"] { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); }
 @media (max-width: 650px) {
   .pestanas, .acciones, a, .salir { width: 100%; }
 }

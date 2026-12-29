@@ -22,6 +22,6 @@ async function salir() {
 </template>
 
 <style scoped>
-button { padding: 7px 14px; min-height: 40px; color: #005be7; background: white; border: 1px solid #005be7; border-radius: 8px; }
-button:hover:enabled { background: #edf4ff; }
+button { padding: 7px 14px; min-height: 40px; color: var(--color-primary); background: var(--color-bg-surface); border: 1px solid var(--color-primary); border-radius: 8px; }
+button:hover:enabled { background: var(--color-primary-soft); }
 </style>

@@ -163,9 +163,11 @@ function fechaExpiracion(fecha: string | undefined) {
   justify-items: center;
   align-content: start;
   padding: clamp(1.5rem, 8vh, 5rem) 1rem;
-  background: #d9d9d9;
-  color: #1c1c1c;
-  font: 1rem/1.5 Inter, "Segoe UI", sans-serif;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -177,46 +179,46 @@ function fechaExpiracion(fecha: string | undefined) {
   gap: 1rem;
   padding: clamp(1.5rem, 6vw, 3rem);
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 .5rem 1.5rem rgb(24 45 75 / 12%);
-  color: #102d52;
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
 }
-.cambio-correo-marca { margin: 0; color: #075bd8; font-size: .75rem; font-weight: 700; letter-spacing: .05em; }
-h1 { margin: 0; color: #102d52; font-size: clamp(1.65rem, 5vw, 2rem); line-height: 1.2; }
+.cambio-correo-marca { margin: 0; color: var(--color-primary); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-wide); }
+h1 { margin: 0; color: var(--color-text-primary); font-size: clamp(1.65rem, 5vw, 2rem); line-height: var(--line-height-tight); }
 .cambio-correo-card > p { margin: 0; }
 .cambio-correo-formulario { display: flex; flex-direction: column; gap: 1rem; }
 .cambio-correo-campo { min-width: 0; display: flex; flex-direction: column; gap: .45rem; }
-label { color: #183654; font-weight: 600; }
+label { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
 input {
   width: 100%;
   min-height: 2.9rem;
   padding: .55rem .75rem;
-  border: 1px solid #aab8c9;
+  border: 1px solid var(--color-border-strong);
   border-radius: .4rem;
-  background: #fff;
-  color: #233d5a;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   font: inherit;
 }
-input:focus-visible, button:focus-visible { outline: 3px solid #77aaff; outline-offset: 2px; }
-input[aria-invalid="true"] { border-color: #a52636; }
-.cambio-correo-ayuda { color: #53677e; font-size: .8rem; }
-.cambio-correo-error { margin: 0; color: #a52636; font-size: .88rem; }
-.cambio-correo-exito { margin: 0; color: #185b36; font-size: .9rem; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 2px; }
+input[aria-invalid="true"] { border-color: var(--color-danger); }
+.cambio-correo-ayuda { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.cambio-correo-error { margin: 0; color: var(--color-danger); font-size: var(--font-size-sm); }
+.cambio-correo-exito { margin: 0; color: var(--color-success); font-size: var(--font-size-sm); }
 .cambio-correo-boton {
   min-height: 2.9rem;
   padding: .65rem 1rem;
-  border: 1px solid #075bd8;
+  border: 1px solid var(--color-primary);
   border-radius: .45rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .cambio-correo-boton:disabled, .cambio-correo-enlace:disabled { cursor: wait; opacity: .65; }
-.cambio-correo-boton--principal { background: #075bd8; color: white; }
-.cambio-correo-boton--principal:hover:enabled { background: #0349b5; }
-.cambio-correo-boton--secundario { background: white; color: #075bd8; }
-.cambio-correo-boton--secundario:hover:enabled { background: #f1f5ff; }
-.cambio-correo-enlace { align-self: flex-start; min-height: 2.5rem; padding: .25rem 0; border: 0; background: transparent; color: #075bd8; font: inherit; text-decoration: underline; cursor: pointer; }
+.cambio-correo-boton--principal { background: var(--color-primary); color: var(--color-text-inverse); }
+.cambio-correo-boton--principal:hover:enabled { background: var(--color-primary-hover); }
+.cambio-correo-boton--secundario { background: var(--color-bg-surface); color: var(--color-primary); }
+.cambio-correo-boton--secundario:hover:enabled { background: var(--color-primary-soft); }
+.cambio-correo-enlace { align-self: flex-start; min-height: 2.5rem; padding: .25rem 0; border: 0; background: transparent; color: var(--color-primary); font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) {
   .cambio-correo { padding: 1rem; }
   .cambio-correo-card { padding: 1.4rem; }

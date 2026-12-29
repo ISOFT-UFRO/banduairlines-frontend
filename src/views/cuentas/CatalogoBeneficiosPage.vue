@@ -293,9 +293,9 @@ onUnmounted(() => {
   align-items: flex-start;
   padding: 50px 20px;
   box-sizing: border-box;
-  background: #d9d9d9;
-  color: #082a50;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
 }
 
 .tarjeta-intermedia {
@@ -303,18 +303,18 @@ onUnmounted(() => {
   max-width: 355px;
   padding: 30px;
   border-radius: 11px;
-  background: #ffffff;
+  background: var(--color-bg-surface);
   box-sizing: border-box;
 }
 
 .tarjeta-intermedia h2 {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-size: var(--font-size-lg);
 }
 
 .tarjeta-intermedia p {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .tarjeta-intermedia button {
@@ -323,22 +323,22 @@ onUnmounted(() => {
   min-height: 40px;
   margin-top: 12px;
   padding: 10px;
-  border: 1px solid #0062e6;
+  border: 1px solid var(--color-primary);
   border-radius: 6px;
-  background: #ffffff;
-  color: #0062c9;
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   cursor: pointer;
 }
 
 .tarjeta-intermedia button:first-of-type {
-  background: #0062e6;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 .tarjeta-intermedia button:focus-visible {
-  outline: 2px solid #082a50;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 3px;
 }
 </style>

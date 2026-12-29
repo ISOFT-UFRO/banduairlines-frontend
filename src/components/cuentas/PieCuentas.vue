@@ -18,12 +18,12 @@
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  background: white;
+  background: var(--color-bg-surface);
   padding: 16px 13.8% 16px 14.5%;
 }
 .marca { width: clamp(128px, 11vw, 180px); aspect-ratio: 229/65; object-fit: cover; }
 .ufro { width: clamp(56px, 5.1vw, 67px); aspect-ratio: 89/77; object-fit: cover; margin-left: auto; }
-small { display: flex; align-items: center; gap: 5px; font: 500 12px/1.5 Inter, sans-serif; color: #686868; }
+small { display: flex; align-items: center; gap: 5px; font-family: var(--font-family-base); font-weight: var(--font-weight-medium); font-size: var(--font-size-xs); line-height: var(--line-height-normal); color: var(--color-text-muted); }
 .esquina { position: absolute; right: -4px; bottom: -9px; }
 @media (max-width: 900px) {
   .pie { padding-inline: 5%; }
