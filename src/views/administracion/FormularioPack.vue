@@ -49,8 +49,7 @@ function validate(input: DatosPack) {
 </script>
 
 <template>
-  <FormularioCatalogo :catalog="packs" resource="packs" :title="id ? 'Editar pack' : 'Crear pack'"
-    subtitle="Define los beneficios del pack tarifario." section="Datos del pack"
+  <FormularioCatalogo :catalog="packs" resource="packs" :title="id ? 'Editar pack' : 'Crear pack'" section="Datos del pack"
     active-label="Pack activo" save-label="Guardar pack" :draft="draft" :hydrate="hydrate"
     :validate="validate" :return-query="context" @request-login="emit('request-login')">
     <template #default="{ disabled }">

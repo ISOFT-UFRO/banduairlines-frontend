@@ -47,7 +47,7 @@ function refresh() {
 </script>
 
 <template>
-  <EncabezadoPagina :title="code ? 'Detalle de vuelo ' + code : 'Detalle de vuelo'" subtitle="Programación del vuelo y oferta comercial asociada.">
+  <EncabezadoPagina :title="code ? 'Detalle de vuelo ' + code : 'Detalle de vuelo'">
     <div v-if="flight && !vueloFinalizado(flight)" class="admin-actions">
       <RouterLink v-if="router.hasRoute('admin-vuelo-cabinas')" class="admin-button" :to="{ name: 'admin-vuelo-cabinas', query: { vueloId: flight.id } }">Configurar cabinas</RouterLink>
       <RouterLink class="admin-button" :to="{ name: 'admin-vuelo-editar', params: { id: flight.id } }">Editar programación</RouterLink>

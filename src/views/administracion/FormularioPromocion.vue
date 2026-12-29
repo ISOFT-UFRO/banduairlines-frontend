@@ -53,8 +53,7 @@ function validate(input: DatosPromocion): string {
 
 <template>
   <FormularioCatalogo :catalog="promociones" resource="promociones"
-    :title="readOnly ? 'Detalle de promoción' : route.params.id ? 'Editar promoción' : 'Crear promoción'"
-    subtitle="Define código, vigencia, tipo y valor del descuento." section="Datos de la promoción"
+    :title="readOnly ? 'Detalle de promoción' : route.params.id ? 'Editar promoción' : 'Crear promoción'" section="Datos de la promoción"
     active-label="Promoción activa" save-label="Guardar promoción" :draft="draft" :hydrate="hydrate"
     :validate="validate" :read-only="readOnly" :saved-code="savedCode" @request-login="emit('request-login')">
     <template #default="{ disabled }">

@@ -49,7 +49,7 @@ const accionesRapidas = [
 </script>
 
 <template>
-  <EncabezadoPagina title="Panel de Administración" subtitle="Gestiona la base operacional y comercial de BanduAirlines." />
+  <EncabezadoPagina title="Panel de Administración" />
 
   <section class="admin-metrics" aria-label="Resumen operacional">
     <article class="admin-card admin-metric">
@@ -70,7 +70,6 @@ const accionesRapidas = [
   <div class="admin-dashboard">
     <section class="admin-card admin-quick">
       <h2>Acciones rápidas</h2>
-      <p>Accesos para mantener la información base del sistema.</p>
       <div class="admin-quick-links">
         <RouterLink v-for="action in accionesRapidas.filter(item => router.hasRoute(item.route))"
           :key="action.route" :to="{ name: action.route }">
@@ -82,7 +81,6 @@ const accionesRapidas = [
 
     <section class="admin-card admin-flights">
       <h2>Próximos vuelos</h2>
-      <p>Las tres salidas programadas más cercanas.</p>
       <div class="admin-table-scroll">
         <table class="admin-table admin-flight-table" aria-label="Próximos vuelos">
           <colgroup><col class="flight-code"><col class="flight-route"><col class="flight-time"><col class="flight-status"><col></colgroup>

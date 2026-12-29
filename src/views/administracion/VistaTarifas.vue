@@ -81,7 +81,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Tarifas" subtitle="Asigna precios por vuelo, clase de cabina y pack.">
+  <EncabezadoPagina title="Tarifas">
     <div class="admin-row-actions admin-toolbar-wrap">
       <RouterLink v-if="router.hasRoute('admin-packs')" class="admin-button" :to="{ name: 'admin-packs', query: listQuery() }">Ver packs</RouterLink>
       <RouterLink class="admin-button primary" :to="{ name: 'admin-tarifa-nueva', query: listQuery() }">Crear tarifa</RouterLink>

@@ -107,7 +107,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Rutas" subtitle="Define origen, destino y disponibilidad de cada ruta.">
+  <EncabezadoPagina title="Rutas">
     <RouterLink class="admin-button primary" :to="{ name: 'admin-ruta-nueva' }">Crear ruta</RouterLink>
   </EncabezadoPagina>
 

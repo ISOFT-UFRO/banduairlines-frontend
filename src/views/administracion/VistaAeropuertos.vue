@@ -46,7 +46,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Aeropuertos" subtitle="Mantén los aeropuertos disponibles para crear rutas.">
+  <EncabezadoPagina title="Aeropuertos">
     <RouterLink class="admin-button primary" :to="{ name: 'admin-aeropuerto-nuevo' }">Registrar aeropuerto</RouterLink>
   </EncabezadoPagina>
 

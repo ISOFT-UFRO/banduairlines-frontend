@@ -67,8 +67,7 @@ async function submit() {
 </script>
 
 <template>
-  <EncabezadoPagina :title="editing ? 'Editar aeropuerto' : 'Registrar aeropuerto'"
-    :subtitle="editing ? 'El código IATA no se puede cambiar si el aeropuerto tiene rutas asociadas.' : 'Agrega un aeropuerto al catálogo de rutas.'" />
+  <EncabezadoPagina :title="editing ? 'Editar aeropuerto' : 'Registrar aeropuerto'" />
   <form class="admin-card admin-route-form admin-consultation" :aria-busy="saving" @input="error = ''" @submit.prevent="submit">
     <h2>Datos del aeropuerto</h2>
     <div class="admin-form-grid admin-form-grid-pair">

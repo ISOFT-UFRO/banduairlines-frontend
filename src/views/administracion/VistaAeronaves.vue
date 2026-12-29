@@ -70,7 +70,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Aeronaves" subtitle="Consulta las aeronaves registradas y configura su mapa de asientos.">
+  <EncabezadoPagina title="Aeronaves">
     <RouterLink class="admin-button primary" :to="{ name: 'admin-aeronave-nueva' }">Registrar aeronave</RouterLink>
   </EncabezadoPagina>
 

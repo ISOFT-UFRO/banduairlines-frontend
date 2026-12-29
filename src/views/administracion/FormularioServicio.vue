@@ -37,8 +37,7 @@ function validate(input: DatosServicio): string {
 </script>
 
 <template>
-  <FormularioCatalogo :catalog="extras" resource="servicios" :title="editing ? 'Editar servicio adicional' : 'Configurar servicio adicional'"
-    subtitle="El tipo de servicio es un valor definido por el sistema." section="Datos del servicio"
+  <FormularioCatalogo :catalog="extras" resource="servicios" :title="editing ? 'Editar servicio adicional' : 'Configurar servicio adicional'" section="Datos del servicio"
     active-label="Servicio activo" save-label="Guardar servicio" :draft="draft" :hydrate="hydrate"
     :validate="validate" @request-login="emit('request-login')">
     <template #default="{ disabled }">

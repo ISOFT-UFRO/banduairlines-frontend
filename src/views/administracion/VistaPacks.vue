@@ -22,7 +22,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <EncabezadoPagina title="Packs" subtitle="Configura los beneficios que puedes usar al crear tarifas.">
+  <EncabezadoPagina title="Packs">
     <div class="admin-row-actions admin-toolbar-wrap">
       <RouterLink v-if="router.hasRoute('admin-tarifas')" class="admin-button" :to="{ name: 'admin-tarifas', query: context }">Ver tarifas</RouterLink>
       <RouterLink class="admin-button primary" :to="{ name: 'admin-pack-nuevo', query: context }">Crear pack</RouterLink>

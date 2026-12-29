@@ -139,9 +139,7 @@
   .admin-topbar { min-height: auto; padding: .625rem 1rem; font-size: .875rem; }
   .admin-top-logo img { width: clamp(7rem, 32vw, 9rem); }
 }
-.admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 82px; }
-.admin-page-header > div { align-self: start; }
-.admin-page-header p { margin-top: 3px; color: var(--admin-muted); }
+.admin-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-card { min-width: 0; border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; }
 
 .admin-shell .admin-button {
@@ -271,10 +269,10 @@
 .admin-field-arrow { position: absolute; right: 7px; top: 8px; pointer-events: none; }
 .admin-field-line { display: block; position: absolute; left: 0; bottom: 0; clip-path: inset(0); pointer-events: none; }
 .admin-field-control { overflow: hidden; }
-.admin-shell .admin-switch-field { align-self: center; }
-.admin-switches { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .admin-field-control :focus-visible { outline-offset: -2px; }
 .admin-shell .admin-switch { display: flex; align-self: start; align-items: center; gap: 8px; border: none; padding: 0; background: none; font-weight: var(--font-weight-medium); }
+.admin-shell .admin-switch-field { align-self: center; }
+.admin-switches { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .admin-switch[aria-checked="false"] img { border-radius: 20px; outline: 1px solid var(--color-border-strong); outline-offset: -1px; }
 .admin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 
@@ -304,7 +302,7 @@
 @media (max-width: 600px) {
   .admin-main { padding-inline: 16px; }
   .admin-topbar { padding-inline: 16px; }
-  .admin-page-header { flex-wrap: wrap; align-items: flex-start; min-height: 0; }
+  .admin-page-header { flex-wrap: wrap; align-items: flex-start; }
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .admin-card { padding: 16px; }
   .admin-metric { min-height: 125px; }
@@ -413,7 +411,6 @@
 .admin-shell .admin-baggage-switch { align-self: center; flex-wrap: wrap; text-align: left; }
 
 @media (min-width: 851px) {
-  .admin-fare-header { min-height: 74px; }
   .admin-fare-form { gap: 8px; padding-block: 18px; }
   .admin-fare-form .admin-form-intro { gap: 4px; }
   .admin-fare-form > .admin-grid-four .admin-form-field { min-height: 64px; }
@@ -475,7 +472,6 @@
 }
 
 @media (min-width: 851px) {
-  .admin-seat-header { min-height: 70px; }
   .admin-seat-map, .admin-seat-form { min-height: 708px; }
 }
 
@@ -483,9 +479,7 @@
 .admin-cabin-table { min-width: 760px; }
 .admin-crumb { margin-bottom: -4px; color: var(--admin-blue); font-size: var(--font-size-xs); line-height: var(--line-height-normal); }
 .admin-crumb a:hover { text-decoration: underline; }
-.admin-schedule-header { min-height: 78px; }
 .admin-schedule-header h1 { color: var(--admin-text); font-size: var(--font-size-3xl); line-height: var(--line-height-tight); }
-.admin-schedule-header p { font-size: var(--font-size-md); line-height: var(--line-height-normal); }
 .admin-schedule-form { gap: 10px; }
 .admin-schedule-table { min-width: 560px; }
 .admin-schedule-table th { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }

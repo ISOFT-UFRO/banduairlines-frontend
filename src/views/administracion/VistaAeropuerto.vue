@@ -14,7 +14,7 @@ const { data: airport, loading, error, refresh } = usarDatosAdministracion(signa
 </script>
 
 <template>
-  <EncabezadoPagina title="Detalle de aeropuerto" subtitle="Consulta los datos del catálogo de aeropuertos." />
+  <EncabezadoPagina title="Detalle de aeropuerto" />
 
   <section class="admin-card admin-route-form admin-consultation" :aria-busy="loading">
     <h2>Datos del aeropuerto</h2>

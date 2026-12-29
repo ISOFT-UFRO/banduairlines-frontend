@@ -43,7 +43,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Viajes y conexiones" subtitle="Consulta itinerarios directos o con una conexión disponibles en Búsqueda.">
+  <EncabezadoPagina title="Viajes y conexiones">
     <button type="button" class="admin-button primary" @click="openFinder">Buscar itinerarios</button>
   </EncabezadoPagina>
 

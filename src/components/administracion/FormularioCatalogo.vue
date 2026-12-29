@@ -11,7 +11,6 @@ const props = defineProps<{
   catalog: Catalogo<Row, Input>
   resource: 'servicios' | 'promociones' | 'packs'
   title: string
-  subtitle: string
   section: string
   activeLabel: string
   saveLabel: string
@@ -117,7 +116,7 @@ async function submit() {
 </script>
 
 <template>
-  <EncabezadoPagina :title="title" :subtitle="subtitle" />
+  <EncabezadoPagina :title="title" />
 
   <form class="admin-card admin-route-form admin-catalog-form" @submit.prevent="submit">
     <h2>{{ section }}</h2>

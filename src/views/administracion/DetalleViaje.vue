@@ -20,7 +20,7 @@ const connection = computed(() => trip.value?.tramos[1])
 </script>
 
 <template>
-  <EncabezadoPagina title="Detalle del viaje" subtitle="Consulta los tramos de un itinerario de Búsqueda." />
+  <EncabezadoPagina title="Detalle del viaje" />
 
   <section class="admin-card admin-route-form admin-consultation" :aria-busy="loading">
     <div class="admin-consultation-intro">

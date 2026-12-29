@@ -14,7 +14,6 @@ const props = defineProps<{
   catalog: Catalogo<Row, Input>
   resource: 'servicios' | 'promociones'
   title: string
-  subtitle: string
   singular: string
   createLabel: string
   searchLabel: string
@@ -109,7 +108,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina :title="title" :subtitle="subtitle">
+  <EncabezadoPagina :title="title">
     <RouterLink class="admin-button primary admin-catalog-create" :to="{ name: 'admin-' + resource + '-nuevo' }">{{ createLabel }}</RouterLink>
   </EncabezadoPagina>
 

@@ -45,7 +45,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Vuelos" subtitle="Consulta y administra la programación de vuelos.">
+  <EncabezadoPagina title="Vuelos">
     <div class="admin-actions">
       <RouterLink v-if="router.hasRoute('admin-vuelo-cabinas')" class="admin-button" :to="{ name: 'admin-vuelo-cabinas' }">Configurar cabinas</RouterLink>
       <RouterLink class="admin-button primary" :to="{ name: 'admin-vuelo-nuevo' }">Programar vuelo</RouterLink>

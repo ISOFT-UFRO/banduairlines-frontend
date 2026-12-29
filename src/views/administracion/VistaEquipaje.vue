@@ -105,7 +105,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Equipaje" subtitle="Consulta y ajusta las condiciones de equipaje asociadas a cada pack." />
+  <EncabezadoPagina title="Equipaje" />
 
   <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar por pack" />

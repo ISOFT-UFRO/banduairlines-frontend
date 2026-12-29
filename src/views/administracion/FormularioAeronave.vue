@@ -85,8 +85,7 @@ async function submit() {
 
 <template>
   <template v-if="editingMap">
-    <EncabezadoPagina ref="mapHeader" tabindex="-1" class="admin-seat-header" title="Mapa de asientos"
-      subtitle="Ajusta la distribución de la aeronave antes de registrarla." />
+    <EncabezadoPagina ref="mapHeader" tabindex="-1" class="admin-seat-header" title="Mapa de asientos" />
     <EstadoFormulario v-if="!sesionAdministracion" @request-login="emit('request-login')" />
     <EditorAsientos v-model="seats"
       :aircraft-label="[model.trim(), registration.trim().toUpperCase()].filter(Boolean).join(' · ')"
@@ -96,8 +95,7 @@ async function submit() {
       </template>
     </EditorAsientos>
   </template>
-  <EncabezadoPagina v-else :title="editing ? 'Editar aeronave' : existing ? 'Detalle de aeronave' : 'Registrar aeronave'"
-    :subtitle="existing ? 'ID de aeronave: ' + (id ?? 'inválido') : 'Registra los datos básicos de la aeronave.'" />
+  <EncabezadoPagina v-else :title="editing ? 'Editar aeronave' : existing ? 'Detalle de aeronave' : 'Registrar aeronave'" />
 
   <form v-if="!editingMap" class="admin-card admin-route-form" @submit.prevent="submit">
     <div class="admin-form-intro">
