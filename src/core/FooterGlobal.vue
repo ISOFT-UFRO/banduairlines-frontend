@@ -30,8 +30,8 @@ function irInicio() {
 .pie-global {
   position: relative;
   margin-top: auto;
-  background: #ffffff;
-  border-top: 1px solid var(--borde, #dce5ef);
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border);
 }
 
 .pie-global::after {
@@ -41,7 +41,7 @@ function irInicio() {
   right: 0;
   border: solid transparent;
   border-width: 0 0 38px 38px;
-  border-bottom-color: #24569d;
+  border-bottom-color: var(--color-secondary);
 }
 
 .pie-global__contenedor {
@@ -57,7 +57,7 @@ function irInicio() {
 .pie-global p {
   margin: 0;
   font-size: .9em;
-  color: #606874;
+  color: var(--color-text-muted);
 }
 
 .pie-global a img {
@@ -80,7 +80,7 @@ function irInicio() {
     padding-bottom: 22px;
   }
   .pie-global p {
-    line-height: 1.6;
+    line-height: var(--line-height-normal);
   }
   .pie-global::after {
     border-width: 0 0 24px 24px;
