@@ -69,18 +69,18 @@ const vista = computed(() => {
 .tarjeta {
   display: grid;
   gap: 0.75rem;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--color-border);
   border-left: 4px solid transparent;
   border-radius: 10px;
   padding: 0.85rem 1rem;
-  background: #fff;
-  color: #1e293b;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   text-align: left;
 }
 .tarjeta--activa {
-  border-color: #bccdf5;
-  border-left-color: #005ce6;
-  background: #f5f8ff;
+  border-color: var(--color-info-border);
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 .tarjeta__cabecera,
 .tarjeta__pie {
@@ -94,7 +94,7 @@ const vista = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #0b2c5f;
+  color: var(--color-secondary);
 }
 .tarjeta__sigla {
   display: inline-grid;
@@ -102,10 +102,10 @@ const vista = computed(() => {
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 6px;
-  background: #0f2744;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 .tarjeta__ruta {
   display: grid;
@@ -118,14 +118,14 @@ const vista = computed(() => {
   min-width: 0;
 }
 .tarjeta__extremo strong {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  color: #0b2c5f;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+  color: var(--color-secondary);
 }
 .tarjeta__extremo span {
   overflow: hidden;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -136,44 +136,44 @@ const vista = computed(() => {
   display: block;
   width: 1.2rem;
   height: 1.2rem;
-  fill: #6ea4ff;
+  fill: var(--color-accent);
   transform: rotate(90deg);
 }
 .tarjeta__salida {
   display: grid;
   gap: 0.15rem;
-  border-top: 1px solid #edf1f7;
+  border-top: 1px solid var(--color-border);
   padding-top: 0.6rem;
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 .tarjeta__etiqueta {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .tarjeta__hora {
   margin-right: 0.25rem;
-  font-size: 1.1rem;
-  color: #0b2c5f;
+  font-size: var(--font-size-md);
+  color: var(--color-secondary);
 }
 .tarjeta__retraso {
-  font-weight: 600;
-  color: #8a5200;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning);
 }
 .tarjeta--cancelada .tarjeta__extremo strong,
 .tarjeta--cancelada .tarjeta__hora {
   text-decoration: line-through;
-  color: #a12727;
+  color: var(--color-danger);
 }
 .tarjeta__pie {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 .tarjeta__accion {
-  font-weight: 600;
-  color: #005ce6;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
 }
 .tarjeta__solo-lector {
   position: absolute;

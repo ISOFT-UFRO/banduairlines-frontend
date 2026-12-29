@@ -113,17 +113,17 @@ const visibles = computed(() =>
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 .lista__orden select {
-  border: 1px solid #d0d9e6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0.2rem 0.4rem;
-  background: #fff;
-  color: #0b2c5f;
+  background: var(--color-bg-surface);
+  color: var(--color-secondary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .lista__filtros {
   display: flex;
@@ -134,41 +134,41 @@ const visibles = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid #d0d9e6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
   padding: 0.25rem 0.7rem;
-  background: #fff;
-  color: #334155;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .lista__chip span {
   border-radius: 999px;
   padding: 0 0.4rem;
-  background: #eef2f7;
-  font-size: 0.75rem;
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-xs);
 }
 .lista__chip[aria-pressed='true'] {
-  border-color: #0f2744;
-  background: #0f2744;
-  color: #fff;
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
 }
 .lista__chip[aria-pressed='true'] span {
-  background: #33496a;
+  background: var(--color-text-secondary);
 }
 .lista__vacio {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .lista__enlace {
   border: 0;
   padding: 0;
   background: none;
-  color: #005ce6;
+  color: var(--color-primary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -190,10 +190,10 @@ const visibles = computed(() =>
   cursor: pointer;
 }
 .lista__vuelo:focus-visible {
-  outline: 2px solid #005ce6;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 .lista__vuelo:hover :deep(.tarjeta) {
-  border-color: #bccdf5;
+  border-color: var(--color-info-border);
 }
 </style>

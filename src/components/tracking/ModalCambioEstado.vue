@@ -408,7 +408,7 @@ async function confirmarCambio() {
 <style scoped>
 .modal-estado__cargando {
   margin: 0.5rem 0;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .modal-estado__error-carga {
@@ -428,8 +428,8 @@ async function confirmarCambio() {
   gap: 0.75rem 1rem;
   padding: 0.9rem 1rem;
   border-radius: 10px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
 }
 
 .resumen-vuelo__item {
@@ -439,16 +439,16 @@ async function confirmarCambio() {
 }
 
 .resumen-vuelo__etiqueta {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .resumen-vuelo__valor {
-  font-size: 0.92rem;
-  color: #0f172a;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.45rem;
@@ -456,24 +456,24 @@ async function confirmarCambio() {
 }
 
 .resumen-vuelo__detalle {
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .resumen-vuelo__retraso {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #475569;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
 }
 
 .aviso-bloqueado {
   margin: 0;
   padding: 0.7rem 0.9rem;
   border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  font-size: 0.9rem;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .grupo-estados {
@@ -496,32 +496,32 @@ async function confirmarCambio() {
   gap: 0.55rem;
   padding: 0.65rem 0.75rem;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-subtle);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .opcion-estado:hover:not(.opcion-estado--deshabilitada) {
-  border-color: #94a3b8;
-  background: #f1f5f9;
+  border-color: var(--color-text-placeholder);
+  background: var(--color-bg-muted);
 }
 
 .opcion-estado--activa {
-  border-color: #1d4ed8;
-  background: #eff6ff;
-  box-shadow: 0 0 0 1px #1d4ed8;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .opcion-estado--deshabilitada {
   opacity: 0.62;
-  background: #f8fafc;
+  background: var(--color-bg-subtle);
   cursor: not-allowed;
 }
 
 .opcion-estado__radio {
   margin-top: 0.2rem;
-  accent-color: #1d4ed8;
+  accent-color: var(--color-primary);
 }
 
 .opcion-estado__texto {
@@ -530,15 +530,15 @@ async function confirmarCambio() {
 }
 
 .opcion-estado__nombre {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: #0f172a;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .opcion-estado__razon {
-  font-size: 0.76rem;
-  line-height: 1.3;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
 }
 
 .campo {
@@ -547,42 +547,42 @@ async function confirmarCambio() {
 }
 
 .campo__etiqueta {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  color: #334155;
+  color: var(--color-text-secondary);
 }
 
 .campo__nota {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-transform: none;
-  letter-spacing: 0;
-  color: #64748b;
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-text-muted);
 }
 
 .campo__control {
   width: 100%;
   box-sizing: border-box;
   padding: 0.55rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: var(--font-size-sm);
 }
 
 .campo__control:focus {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 1px;
-  border-color: #1d4ed8;
-  background: #fff;
+  border-color: var(--color-primary);
+  background: var(--color-bg-surface);
 }
 
 .campo__control--error {
-  border-color: #dc2626;
-  background: #fef2f2;
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
 }
 
 .campo__textarea {
@@ -594,19 +594,19 @@ async function confirmarCambio() {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.78rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .campo__contador--excedido {
-  color: #b91c1c;
-  font-weight: 700;
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
 }
 
 .campo__error {
   margin: 0;
-  font-size: 0.82rem;
-  color: #b91c1c;
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
 }
 
 .aviso-propagacion {
@@ -616,14 +616,14 @@ async function confirmarCambio() {
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e3a8a;
-  font-size: 0.86rem;
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info);
+  font-size: var(--font-size-sm);
 }
 
 .aviso-propagacion__icono {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   flex-shrink: 0;
 }
 
@@ -631,8 +631,8 @@ async function confirmarCambio() {
   border-radius: 8px;
   padding: 0.55rem 1.1rem;
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   border: 1px solid transparent;
 }
@@ -643,22 +643,22 @@ async function confirmarCambio() {
 }
 
 .btn--secundario {
-  background: #fff;
-  color: #334155;
-  border-color: #cbd5e1;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
 }
 
 .btn--secundario:hover:not(:disabled) {
-  background: #f1f5f9;
+  background: var(--color-bg-subtle);
 }
 
 .btn--primario {
-  background: #1d4ed8;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 .btn--primario:hover:not(:disabled) {
-  background: #1e40af;
+  background: var(--color-primary-hover);
 }
 
 @media (max-width: 560px) {

@@ -104,11 +104,11 @@ const indicadores = computed<Indicador[]>(() => {
 .resumen__indicador {
   display: grid;
   gap: 0.35rem;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--color-border);
   border-top: 4px solid var(--acento);
   border-radius: 12px;
   padding: 1rem 1.1rem;
-  background: #fff;
+  background: var(--color-bg-surface);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -117,18 +117,18 @@ const indicadores = computed<Indicador[]>(() => {
   border-color: var(--acento);
 }
 .resumen__indicador:focus-visible {
-  outline: 2px solid #005ce6;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
-.resumen__indicador--total { --acento: #0f2744; --valor: #0b2c5f; }
-.resumen__indicador--vuelo { --acento: #1f4fbf; --valor: #1f4fbf; }
-.resumen__indicador--demora { --acento: #d98a00; --valor: #8a5200; }
-.resumen__indicador--cancelado { --acento: #c62828; --valor: #a12727; }
+.resumen__indicador--total { --acento: var(--color-text-primary); --valor: var(--color-secondary); }
+.resumen__indicador--vuelo { --acento: var(--color-info); --valor: var(--color-info); }
+.resumen__indicador--demora { --acento: var(--color-warning-accent); --valor: var(--color-warning); }
+.resumen__indicador--cancelado { --acento: var(--color-danger); --valor: var(--color-danger); }
 .resumen__titulo {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .resumen__valor {
   display: flex;
@@ -136,17 +136,17 @@ const indicadores = computed<Indicador[]>(() => {
   gap: 0.4rem;
 }
 .resumen__valor strong {
-  font-size: 2rem;
-  line-height: 1.1;
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
   color: var(--valor);
 }
 .resumen__valor span {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--valor);
 }
 .resumen__detalle {
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 </style>
