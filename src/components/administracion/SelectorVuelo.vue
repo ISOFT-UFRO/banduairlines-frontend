@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, useTemplateRef } from 'vue'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import BuscadorAdministracion from './BuscadorAdministracion.vue'
 import TablaAdministracion from './TablaAdministracion.vue'
@@ -9,6 +9,7 @@ import { estadoVuelo, fechaVuelo, listarVuelos, type VueloProgramado } from '../
 import type { SeleccionVuelo } from '../../services/administracion/tarifas'
 
 const props = defineProps<{ open: boolean }>()
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ dismiss: []; select: [flight: SeleccionVuelo] }>()
 const search = ref('')
 const { data: flights, loading, error, refresh } = usarDatosAdministracion(signal => props.open ? listarVuelos(signal) : undefined)
@@ -34,19 +35,23 @@ const rows = computed(() => {
 
 <template>
   <DialogoAdministracion :open="open" title="Seleccionar vuelo" class="admin-flight-picker" @dismiss="emit('dismiss')">
-    <BuscadorAdministracion v-model="search" label="Buscar por código, ruta o fecha" />
+    <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
+      <BuscadorAdministracion v-model="search" label="Buscar por código, ruta o fecha" />
+    </div>
     <TablaAdministracion class="picker-flights" label="Vuelos disponibles" :headers="['Código', 'Ruta', 'Salida', 'Estado', 'Acción']"
-      table-class="picker-table" :empty="!rows.length" :loading="loading" :error="error"
+      table-class="picker-table" :filas="rows" :barra-filtros="barraFiltros" :loading="loading" :error="error"
       :empty-message="flights?.length ? 'No hay vuelos que coincidan con la búsqueda.' : 'Todavía no hay vuelos programados.'"
       @retry="refresh">
-      <tr v-for="flight in rows" :key="flight.id">
-        <td>{{ flight.codigoVuelo }}</td><td>{{ flightPath(flight) }}</td>
-        <td>{{ fechaVuelo(flight.salidaProgramada) }}</td><td>{{ estadoVuelo(flight.estado) }}</td>
-        <td>
-          <button type="button" class="admin-button compact" :aria-label="'Seleccionar vuelo ' + flight.codigoVuelo"
-            @click="emit('select', { id: flight.id, code: flight.codigoVuelo })">Seleccionar</button>
-        </td>
-      </tr>
+      <template #default="{ filasVisibles }">
+        <tr v-for="flight in filasVisibles" :key="flight.id">
+          <td>{{ flight.codigoVuelo }}</td><td>{{ flightPath(flight) }}</td>
+          <td>{{ fechaVuelo(flight.salidaProgramada) }}</td><td>{{ estadoVuelo(flight.estado) }}</td>
+          <td>
+            <button type="button" class="admin-button compact" :aria-label="'Seleccionar vuelo ' + flight.codigoVuelo"
+              @click="emit('select', { id: flight.id, code: flight.codigoVuelo })">Seleccionar</button>
+          </td>
+        </tr>
+      </template>
     </TablaAdministracion>
   </DialogoAdministracion>
 </template>

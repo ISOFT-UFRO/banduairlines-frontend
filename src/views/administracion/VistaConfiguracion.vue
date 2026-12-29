@@ -20,8 +20,7 @@ const definitions = [
 </script>
 
 <template>
-  <EncabezadoPagina :title="types ? 'Tipos del sistema' : 'Clases de cabina'"
-    :subtitle="types ? 'Referencia de las enumeraciones compartidas.' : 'Referencia de las clases disponibles definidas por el sistema.'">
+  <EncabezadoPagina :title="types ? 'Tipos del sistema' : 'Clases de cabina'">
     <RouterLink class="admin-button" :to="{ name: types ? 'admin-configuracion' : 'admin-tipos' }">{{ types ? 'Clases de cabina' : 'Tipos del sistema' }}</RouterLink>
   </EncabezadoPagina>
 

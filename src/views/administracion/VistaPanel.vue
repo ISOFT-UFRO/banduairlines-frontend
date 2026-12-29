@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import EncabezadoPagina from '../../components/administracion/EncabezadoPagina.vue'
-import DialogoAdministracion from '../../components/administracion/DialogoAdministracion.vue'
+import IconoAccionAdministracion from '../../components/administracion/IconoAccionAdministracion.vue'
 import EstadoFormulario from '../../components/administracion/EstadoFormulario.vue'
 import { usarDatosAdministracion } from '../../composables/administracion/usarDatosAdministracion'
 import { listarRutas } from '../../services/administracion/rutas'
@@ -14,7 +14,6 @@ import { listarAeronaves } from '../../services/administracion/aeronaves'
 
 const emit = defineEmits<{ 'request-login': [] }>()
 const router = useRouter()
-const configuration = ref(false)
 const routes = usarDatosAdministracion(signal => listarRutas({ page: 0, size: 1 }, signal))
 const promociones = usarDatosAdministracion(contarPromocionesVigentes)
 const packs = usarDatosAdministracion(listarPacks)
@@ -40,19 +39,17 @@ function retryMetrics() {
 }
 
 const accionesRapidas = [
-  { label: 'Registrar aeronave', route: 'admin-aeronave-nueva' },
-  { label: 'Crear ruta', route: 'admin-ruta-nueva' },
-  { label: 'Configurar tarifa', route: 'admin-tarifa-nueva' },
-  { label: 'Nueva promoción', route: 'admin-promociones-nuevo' },
-  { label: 'Programar vuelo', route: 'admin-vuelo-nuevo' },
-  { label: 'Gestionar administradores', route: 'cuentas-administradores' },
-]
+  { label: 'Registrar aeronave', route: 'admin-aeronave-nueva', icono: 'avion' },
+  { label: 'Crear ruta', route: 'admin-ruta-nueva', icono: 'ruta' },
+  { label: 'Configurar tarifa', route: 'admin-tarifa-nueva', icono: 'tarifa' },
+  { label: 'Nueva promoción', route: 'admin-promociones-nuevo', icono: 'promocion' },
+  { label: 'Programar vuelo', route: 'admin-vuelo-nuevo', icono: 'calendario' },
+  { label: 'Gestionar administradores', route: 'cuentas-administradores', icono: 'administradores' },
+] as const
 </script>
 
 <template>
-  <EncabezadoPagina title="Panel de Administración" subtitle="Gestiona la base operacional y comercial de BanduAirlines.">
-    <button class="admin-button primary admin-configuration" @click="configuration = true">Nueva configuración</button>
-  </EncabezadoPagina>
+  <EncabezadoPagina title="Panel de Administración" />
 
   <section class="admin-metrics" aria-label="Resumen operacional">
     <article class="admin-card admin-metric">
@@ -73,13 +70,17 @@ const accionesRapidas = [
   <div class="admin-dashboard">
     <section class="admin-card admin-quick">
       <h2>Acciones rápidas</h2>
-      <p>Accesos para mantener la información base del sistema.</p>
-      <RouterLink v-for="action in accionesRapidas.filter(item => router.hasRoute(item.route))" :key="action.label" :to="{ name: action.route }">{{ action.label }}</RouterLink>
+      <div class="admin-quick-links">
+        <RouterLink v-for="action in accionesRapidas.filter(item => router.hasRoute(item.route))"
+          :key="action.route" :to="{ name: action.route }">
+          <IconoAccionAdministracion :nombre="action.icono" />
+          {{ action.label }}
+        </RouterLink>
+      </div>
     </section>
 
     <section class="admin-card admin-flights">
       <h2>Próximos vuelos</h2>
-      <p>Las tres salidas programadas más cercanas.</p>
       <div class="admin-table-scroll">
         <table class="admin-table admin-flight-table" aria-label="Próximos vuelos">
           <colgroup><col class="flight-code"><col class="flight-route"><col class="flight-time"><col class="flight-status"><col></colgroup>
@@ -96,13 +97,4 @@ const accionesRapidas = [
       <p v-if="flights.data.value && !upcoming.length" role="status">No hay próximos vuelos programados.</p>
     </section>
   </div>
-
-  <DialogoAdministracion :open="configuration" title="Nueva configuración" @dismiss="configuration = false">
-    <div class="admin-actions">
-      <button class="admin-button" autofocus @click="configuration = false">Cancelar</button>
-      <RouterLink v-if="router.hasRoute('admin-servicios-nuevo')" class="admin-button" :to="{ name: 'admin-servicios-nuevo' }" @click="configuration = false">Servicio</RouterLink>
-      <RouterLink v-if="router.hasRoute('admin-promociones-nuevo')" class="admin-button" :to="{ name: 'admin-promociones-nuevo' }" @click="configuration = false">Promoción</RouterLink>
-      <RouterLink v-if="router.hasRoute('admin-ruta-nueva')" class="admin-button primary" :to="{ name: 'admin-ruta-nueva' }" @click="configuration = false">Crear ruta</RouterLink>
-    </div>
-  </DialogoAdministracion>
 </template>

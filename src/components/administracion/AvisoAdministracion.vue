@@ -1,10 +1,17 @@
 <script setup lang="ts">
+import { watchEffect } from 'vue'
 
-
-defineProps<{ title: string; message?: string; tone?: 'error' }>()
+const props = defineProps<{ title: string; message?: string; tone?: 'error' }>()
 const emit = defineEmits<{ dismiss: [] }>()
 const success = new URL('../../assets/administracion/exito.svg', import.meta.url).href
 const error = new URL('../../assets/administracion/error.svg', import.meta.url).href
+
+watchEffect(onCleanup => {
+  if (props.tone === 'error') return
+  void [props.title, props.message]
+  const espera = setTimeout(() => emit('dismiss'), 4000)
+  onCleanup(() => clearTimeout(espera))
+})
 </script>
 
 <template>
