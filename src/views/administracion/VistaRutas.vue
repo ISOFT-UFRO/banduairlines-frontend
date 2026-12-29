@@ -150,7 +150,7 @@ function clearFilters() {
     <p>La ruta dejará de estar disponible para nuevas programaciones.</p>
     <div class="admin-actions">
       <button class="admin-button" autofocus :disabled="saving" @click="target = undefined">Cancelar</button>
-      <button class="admin-button primary" :disabled="saving" @click="target && changeState(target)">{{ saving ? 'Desactivando…' : 'Desactivar' }}</button>
+      <button class="admin-button danger" :disabled="saving" @click="target && changeState(target)">{{ saving ? 'Desactivando…' : 'Desactivar' }}</button>
     </div>
   </DialogoAdministracion>
 

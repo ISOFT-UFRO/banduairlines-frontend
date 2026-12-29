@@ -159,7 +159,7 @@ function clearFilters() {
     <p>El registro dejará de estar disponible para nuevas operaciones.</p>
     <div class="admin-actions">
       <button type="button" class="admin-button" autofocus :disabled="saving" @click="target = undefined">Cancelar</button>
-      <button type="button" class="admin-button primary" :disabled="saving" @click="target && changeState(target)">
+      <button type="button" class="admin-button danger" :disabled="saving" @click="target && changeState(target)">
         {{ saving ? 'Desactivando…' : 'Desactivar' }}
       </button>
     </div>

@@ -284,7 +284,7 @@
 .admin-footer-corner { position: absolute; right: -3px; top: -8.5px; }
 .admin-dialog { width: min(540px, calc(100% - 32px)); max-height: calc(100% - 32px); margin: auto; border: 1px solid var(--admin-border); border-radius: 8px; padding: 0; color: var(--admin-text); box-shadow: var(--shadow-lg); }
 .admin-dialog::backdrop { background: var(--color-bg-overlay); }
-.admin-dialog-content { display: grid; align-content: start; gap: 14px; min-height: 218px; padding: 24px; }
+.admin-dialog-content { display: grid; align-content: start; gap: 14px; padding: 24px; }
 .admin-dialog-heading { display: flex; align-items: center; gap: 12px; }
 .admin-dialog-heading h2 { font-size: var(--font-size-lg); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
 .admin-shell .admin-dialog-close, .admin-shell .admin-toast button { border: 0; padding: 0; background: transparent; color: var(--color-text-secondary); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }

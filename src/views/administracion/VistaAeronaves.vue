@@ -103,7 +103,7 @@ function clearFilters() {
           <div class="admin-row-actions">
             <RouterLink :to="{ name: 'admin-aeronave-detalle', params: { id: item.id } }" class="admin-button compact">Ver</RouterLink>
             <RouterLink :to="{ name: 'admin-aeronave-editar', params: { id: item.id } }" class="admin-button compact">Editar</RouterLink>
-            <button v-if="item.estado === 'ACTIVA'" type="button" class="admin-button compact" :disabled="saving" @click="deactivating = item">Desactivar</button>
+            <button v-if="item.estado === 'ACTIVA'" type="button" class="admin-button danger compact" :disabled="saving" @click="deactivating = item">Desactivar</button>
             <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(item)">Activar</button>
             <button type="button" class="admin-button danger compact" :disabled="saving" @click="removing = item">Eliminar</button>
           </div>
@@ -116,7 +116,7 @@ function clearFilters() {
     <p>{{ deactivating?.matricula }} quedará en mantenimiento y no se podrá asignar a nuevos vuelos.</p>
     <div class="admin-actions">
       <button type="button" class="admin-button" autofocus :disabled="saving" @click="deactivating = undefined">Cancelar</button>
-      <button type="button" class="admin-button primary" :disabled="saving" @click="deactivating && changeState(deactivating)">{{ saving ? 'Desactivando…' : 'Desactivar' }}</button>
+      <button type="button" class="admin-button danger" :disabled="saving" @click="deactivating && changeState(deactivating)">{{ saving ? 'Desactivando…' : 'Desactivar' }}</button>
     </div>
   </DialogoAdministracion>
 
