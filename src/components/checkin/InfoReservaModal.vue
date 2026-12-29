@@ -113,8 +113,8 @@ function verTarjetas() {
 
 .info-reserva__subtitulo {
   margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
   color: var(--color-navy);
 }
 

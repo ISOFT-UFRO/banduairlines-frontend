@@ -25,7 +25,7 @@ defineProps<{ volver: RouteLocationRaw }>()
   flex-direction: column;
   align-items: center;
   padding: 40px 24px;
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 8px;
   text-align: center;
 }
@@ -37,29 +37,29 @@ defineProps<{ volver: RouteLocationRaw }>()
   height: 64px;
   margin-bottom: 14px;
   border-radius: 50%;
-  background: #b7c9df;
-  color: #0b2559;
+  background: var(--color-info-border);
+  color: var(--color-text-primary);
 }
 
 .titulo {
   margin: 0 0 12px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: normal;
-  color: #0b2559;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-text-primary);
 }
 
 .texto {
   max-width: 410px;
   margin: 0 0 12px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: #1a1a1a;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
 }
 
 .enlace {
-  font-size: 10px;
-  color: #005ae0;
+  font-size: var(--font-size-2xs);
+  color: var(--color-primary);
   text-decoration: none;
 }
 

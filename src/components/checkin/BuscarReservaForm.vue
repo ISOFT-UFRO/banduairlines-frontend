@@ -91,47 +91,47 @@ async function confirmar() {
 
 <style scoped>
 .tarjeta {
-  --azul-oscuro: #0b2559;
-  --azul: #005ae0;
-  --azul-hover: #0049b8;
-  --rojo: #c62828;
-  --gris-linea: #e3e3e3;
+  --azul-oscuro: var(--color-text-primary);
+  --azul: var(--color-primary);
+  --azul-hover: var(--color-primary-hover);
+  --rojo: var(--color-danger);
+  --gris-linea: var(--color-border);
 
   box-sizing: border-box;
   width: 100%;
   max-width: 336px;
   padding: 34px 34px 36px;
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 12px;
   text-align: left;
-  font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.3;
-  letter-spacing: normal;
-  color: #1a1a1a;
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-text-primary);
 }
 
 .etiqueta {
   margin: 0 0 14px;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   color: var(--azul);
 }
 
 .titulo {
   margin: 0 0 18px;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.3px;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
   color: var(--azul-oscuro);
 }
 
 .descripcion {
   margin: 0 0 14px;
-  font-size: 11px;
-  line-height: 1.3;
-  color: #1a1a1a;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
 }
 
 .alerta {
@@ -139,8 +139,8 @@ async function confirmar() {
   padding: 11px 12px;
   border: 1px solid var(--rojo);
   border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--rojo);
 }
 
@@ -152,8 +152,8 @@ async function confirmar() {
 .campo-label {
   display: block;
   margin-bottom: 6px;
-  font-size: 8px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   color: var(--azul-oscuro);
 }
 
@@ -166,13 +166,13 @@ async function confirmar() {
   border-radius: 0;
   background: transparent;
   font: inherit;
-  font-size: 13px;
-  color: #1a1a1a;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
   outline: none;
 }
 
 .campo-busqueda input::placeholder {
-  color: #a8a8a8;
+  color: var(--color-text-placeholder);
 }
 
 .campo-busqueda input:focus {
@@ -191,8 +191,8 @@ async function confirmar() {
   border-radius: 6px;
   background: var(--azul);
   font: inherit;
-  font-size: 12px;
-  color: #fff;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-inverse);
   cursor: pointer;
   transition: background 0.15s;
 }

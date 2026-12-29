@@ -31,11 +31,11 @@ defineProps<{
 
 .aviso__titulo {
   margin: 4px 0 0;
-  font-family: var(--fuente);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 42px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-navy);
 }
 
@@ -45,8 +45,8 @@ defineProps<{
 
 .aviso__texto {
   max-width: 760px;
-  font-size: 15px;
-  line-height: 21px;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 

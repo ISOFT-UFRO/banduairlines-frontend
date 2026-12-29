@@ -168,15 +168,15 @@ onBeforeUnmount(() => limpiarImpresion?.())
 
 <style scoped>
 .tarjeta {
-  --azul-oscuro: #0b2559;
-  --azul: #005ae0;
-  --gris-panel: #b7c9df;
+  --azul-oscuro: var(--color-text-primary);
+  --azul: var(--color-primary);
+  --gris-panel: var(--color-info-border);
 
   overflow: hidden;
-  background: #fff;
+  background: var(--color-bg-surface);
   border-radius: 8px;
   text-align: left;
-  color: #1a1a1a;
+  color: var(--color-text-primary);
 }
 
 .cabecera {
@@ -194,7 +194,7 @@ onBeforeUnmount(() => limpiarImpresion?.())
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--azul-oscuro);
 }
 
@@ -205,21 +205,21 @@ onBeforeUnmount(() => limpiarImpresion?.())
 
 .nombre {
   margin: 0;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: normal;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--azul-oscuro);
 }
 
 .nombre span,
 .apellido span {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .apellido {
   margin: 1px 0 0;
-  font-size: 9px;
+  font-size: var(--font-size-2xs);
   color: var(--azul-oscuro);
 }
 
@@ -232,13 +232,13 @@ onBeforeUnmount(() => limpiarImpresion?.())
   padding: 0;
   border: 1px solid var(--azul);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--azul);
   cursor: pointer;
 }
 
 .icono-boton:hover {
-  background: #eef3fb;
+  background: var(--color-primary-soft);
 }
 
 .icono-boton:focus-visible {
@@ -261,15 +261,15 @@ onBeforeUnmount(() => limpiarImpresion?.())
 
 .tarjeta-panel {
   padding: 10px 12px;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--color-border);
   border-left: 3px solid var(--gris-panel);
   border-radius: 4px;
 }
 
 .panel-titulo {
   margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   color: var(--azul-oscuro);
 }
 
@@ -285,14 +285,14 @@ onBeforeUnmount(() => limpiarImpresion?.())
 }
 
 dt {
-  font-size: 8px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   color: var(--azul-oscuro);
 }
 
 dd {
   margin: 2px 0 0;
-  font-size: 10px;
+  font-size: var(--font-size-2xs);
 }
 
 .codigo {
@@ -302,21 +302,21 @@ dd {
   justify-content: center;
   padding: 10px;
   border-radius: 4px;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .codigo-reserva {
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
   color: var(--azul-oscuro);
 }
 
 .numero-ticket {
   margin: 2px 0 0;
-  font-size: 8px;
-  color: #1a1a1a;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-primary);
 }
 
 @media (max-width: 640px) {
@@ -336,7 +336,7 @@ dd {
   gap: 16px;
   padding-bottom: 12px;
   margin-bottom: 18px;
-  border-bottom: 1.5px solid #1a1a1a;
+  border-bottom: 1.5px solid var(--color-text-primary);
 }
 
 .doc-encabezado p {
@@ -344,50 +344,50 @@ dd {
 }
 
 .doc-logo {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-style: italic;
-  font-weight: 800;
-  color: #1f2a8a;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-secondary);
 }
 
 .doc-encabezado .doc-titulo {
   margin-top: 10px;
-  font-size: 14px;
-  color: #0b2559;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }
 
 .doc-meta {
-  font-size: 9px;
+  font-size: var(--font-size-2xs);
   text-align: right;
-  color: #1a1a1a;
+  color: var(--color-text-primary);
 }
 
 .doc-encabezado .doc-reserva {
   margin-bottom: 2px;
-  font-weight: 700;
-  color: #0b2559;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .antes-de-viajar {
   margin-top: 14px;
   padding: 10px 14px;
-  border: 1px solid #e3e3e3;
-  border-left: 3px solid #b7c9df;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-info-border);
   border-radius: 4px;
 }
 
 .antes-de-viajar h3 {
   margin: 0 0 6px;
-  font-size: 10px;
-  font-weight: 700;
-  color: #0b2559;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .antes-de-viajar ul {
   margin: 0;
   padding-left: 12px;
-  font-size: 9px;
-  line-height: 1.6;
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-relaxed);
 }
 
 
@@ -405,10 +405,10 @@ dd {
     box-sizing: border-box;
     width: 100%;
     padding: 24px 32px;
-    background: #fff;
-    font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.3;
-    letter-spacing: normal;
+    background: var(--color-bg-surface);
+    font-family: var(--font-family-base);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-normal);
     text-align: left;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -423,7 +423,7 @@ dd {
   }
 
   .documento.imprimiendo .tarjeta {
-    border: 1px solid #b7c9df;
+    border: 1px solid var(--color-info-border);
   }
 
   .documento.imprimiendo .icono-boton {

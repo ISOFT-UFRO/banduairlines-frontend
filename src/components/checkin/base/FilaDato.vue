@@ -36,20 +36,20 @@ withDefaults(
 
 .fila__valor {
   margin: 0;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-align: right;
   color: var(--color-texto);
 }
 
 .fila--destacada .fila__etiqueta {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-texto);
 }
 
 .fila--destacada .fila__valor {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 28px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   white-space: nowrap;
   color: var(--color-exito);
 }

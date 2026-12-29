@@ -124,16 +124,16 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
 .tabla-pasajeros td {
   padding: 12px 0;
   border-bottom: 1px solid var(--color-borde);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   text-align: left;
   vertical-align: middle;
 }
 
 .tabla-pasajeros thead th {
   padding-top: 0;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 17px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   color: var(--color-texto-secundario);
 }
 
@@ -145,7 +145,7 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
 
 .tabla-pasajeros tfoot th,
 .tabla-pasajeros .tabla-pasajeros__nombre {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-texto);
 }
 
@@ -154,14 +154,14 @@ const varios = computed(() => props.pasajerosConCheckin.length > 1)
 }
 
 .tabla-pasajeros__sin-cupon {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-peligro);
 }
 
 .tabla-pasajeros .tabla-pasajeros__total {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 28px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   white-space: nowrap;
   color: var(--color-exito);
 }

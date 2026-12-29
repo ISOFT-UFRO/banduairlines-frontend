@@ -1,23 +1,23 @@
 
 .checkin-modulo {
-  --color-navy: #0b2545;
-  --color-primario: #1d6fe8;
-  --color-primario-hover: #155bc4;
-  --color-texto: #1b2432;
-  --color-texto-secundario: #5b6678;
-  --color-texto-tenue: #9aa3b2;
-  --color-borde: #dde2ea;
-  --color-fondo: #f4f6fa;
-  --color-superficie: #ffffff;
-  --color-neutro-suave: #eef1f5;
-  --color-info-suave: #e8f1fe;
-  --color-exito: #1e9e5a;
-  --color-exito-suave: #e6f6ee;
-  --color-advertencia: #b7790a;
-  --color-advertencia-suave: #fff6df;
-  --color-peligro: #d93b3b;
-  --color-peligro-hover: #b92f2f;
-  --color-peligro-suave: #fdecec;
+  --color-navy: var(--color-text-primary);
+  --color-primario: var(--color-primary);
+  --color-primario-hover: var(--color-primary-hover);
+  --color-texto: var(--color-text-primary);
+  --color-texto-secundario: var(--color-text-muted);
+  --color-texto-tenue: var(--color-text-placeholder);
+  --color-borde: var(--color-border);
+  --color-fondo: var(--color-bg-page);
+  --color-superficie: var(--color-bg-surface);
+  --color-neutro-suave: var(--color-bg-subtle);
+  --color-info-suave: var(--color-info-bg);
+  --color-exito: var(--color-success);
+  --color-exito-suave: var(--color-success-bg);
+  --color-advertencia: var(--color-warning);
+  --color-advertencia-suave: var(--color-warning-bg);
+  --color-peligro: var(--color-danger);
+  --color-peligro-hover: var(--color-danger-hover);
+  --color-peligro-suave: var(--color-danger-bg);
 
   --radio-tarjeta: 14px;
   --radio-cupon: 12px;
@@ -27,13 +27,13 @@
   --espacio-seccion: 24px;
   --relleno-tarjeta: 28px;
 
-  --fuente: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --fuente: var(--font-family-base);
 
   color-scheme: light;
-  font-family: var(--fuente);
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: normal;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-normal);
   text-align: left;
   color: var(--color-texto);
   background: var(--color-fondo);

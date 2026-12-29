@@ -94,7 +94,7 @@ async function buscarPasajeros(): Promise<void> {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .invitado-formulario {
@@ -104,7 +104,7 @@ async function buscarPasajeros(): Promise<void> {
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
-  background: #d9d9d9;
+  background: var(--color-bg-muted);
 }
 
 .tarjeta-invitado {
@@ -112,40 +112,40 @@ async function buscarPasajeros(): Promise<void> {
   width: min(100%, 412px);
   padding: 22px 23px 24px;
   border-radius: 9px;
-  background: #fff;
-  color: #111;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 
 .tarjeta-invitado__marca {
   margin: 0 0 8px;
-  color: #005ae0;
-  font-size: 7px;
-  font-weight: 700;
-  line-height: 10px;
+  color: var(--color-primary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .tarjeta-invitado__titulo {
   margin: 0 0 7px;
-  color: #0b2545;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 22px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
 .tarjeta-invitado__descripcion {
   margin: 0 0 10px;
-  font-size: 9px;
-  line-height: 13px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .tarjeta-invitado__error {
   margin: 0 0 10px;
   padding: 8px;
-  border: 1px solid #d93b3b;
+  border: 1px solid var(--color-danger);
   border-radius: 5px;
-  color: #d93b3b;
-  font-size: 9px;
-  line-height: 13px;
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
 }
 
 .tarjeta-invitado__campos {
@@ -157,9 +157,9 @@ async function buscarPasajeros(): Promise<void> {
 .tarjeta-invitado__campo {
   display: block;
   min-width: 0;
-  color: #0b2545;
-  font-size: 7px;
-  font-weight: 700;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .tarjeta-invitado__campo input {
@@ -168,21 +168,21 @@ async function buscarPasajeros(): Promise<void> {
   margin-top: 3px;
   padding: 6px 4px 5px;
   border: 0;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--color-border);
   border-radius: 0;
   background: transparent;
-  color: #111;
+  color: var(--color-text-primary);
   font: inherit;
-  font-size: 9px;
-  font-weight: 400;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
 }
 
 .tarjeta-invitado__campo input::placeholder {
-  color: #a8a8a8;
+  color: var(--color-text-placeholder);
 }
 
 .tarjeta-invitado__campo input:focus {
-  border-bottom-color: #005ae0;
+  border-bottom-color: var(--color-border-focus);
   outline: none;
 }
 
@@ -196,16 +196,16 @@ async function buscarPasajeros(): Promise<void> {
   padding: 6px 11px;
   border: 0;
   border-radius: 6px;
-  background: #005ae0;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font: inherit;
-  font-size: 9px;
-  line-height: 13px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   cursor: pointer;
 }
 
 .tarjeta-invitado__acciones button:hover:not(:disabled) {
-  background: #0049b8;
+  background: var(--color-primary-hover);
 }
 
 .tarjeta-invitado__acciones button:disabled {

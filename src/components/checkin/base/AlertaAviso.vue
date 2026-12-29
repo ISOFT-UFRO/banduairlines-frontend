@@ -66,16 +66,16 @@ withDefaults(
 
 .alerta__titulo {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
   color: var(--tono);
 }
 
 .alerta__cuerpo {
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
   color: var(--color-texto);
 }
 </style>
