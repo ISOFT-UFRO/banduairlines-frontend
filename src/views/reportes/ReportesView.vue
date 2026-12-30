@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import FooterReportes from '../../components/reportes/FooterReportes.vue'
-import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
 import FiltrosReportes from '../../components/reportes/FiltrosReportes.vue'
 import TarjetasMetricas from '../../components/reportes/TarjetasMetricas.vue'
 import GraficosReportes from '../../components/reportes/GraficosReportes.vue'
@@ -16,7 +14,6 @@ const emit = defineEmits<{ regresar: [] }>()
 const datos = ref<EstadisticasComercialesResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
-const aviso = ref<string | null>(null)
 const demo = ref(false)
 const filtros = ref<FiltroReportesParams>({
   ...semana(fechaLocal(new Date())),
@@ -64,45 +61,18 @@ function regresar() {
   if (props.destinoRegreso) window.location.assign(props.destinoRegreso)
 }
 
-function manejarNavegacion(seccion: string) {
-  if (seccion === 'Reportes') return
-  aviso.value = `Navegación a la sección "${seccion}" pendiente de integración.`
-}
-
-function manejarPerfil() {
-  aviso.value = 'Menú de cuenta de Administrador.'
-}
-
 onMounted(() => void consultar())
 watch(() => props.token, () => void consultar())
 </script>
 
 <template>
   <div class="pagina-panel-reportes modulo-reportes">
-    <HeaderReportes
-      activo="Reportes"
-      @navegar="manejarNavegacion"
-      @perfil="manejarPerfil"
-    />
-
-    <main class="panel-reportes">
+    <div class="panel-reportes">
       <div class="panel-reportes__contenido">
         <div class="historial-reportes__barra-superior">
           <button type="button" class="boton-regresar" @click="regresar">
             <span aria-hidden="true">&lt;</span>
             <span>Regresar</span>
-          </button>
-        </div>
-
-        <div v-if="aviso" class="alerta-info" role="status" aria-live="polite">
-          <span>{{ aviso }}</span>
-          <button
-            type="button"
-            class="alerta-info__cerrar"
-            aria-label="Cerrar notificación"
-            @click="aviso = null"
-          >
-            ×
           </button>
         </div>
 
@@ -152,8 +122,6 @@ watch(() => props.token, () => void consultar())
         <TarjetasMetricas :datos="datos" />
         <GraficosReportes :datos="datos" />
       </div>
-    </main>
-
-    <FooterReportes />
+    </div>
   </div>
 </template>
