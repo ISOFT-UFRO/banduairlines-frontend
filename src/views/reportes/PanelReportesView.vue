@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import FooterReportes from '../../components/reportes/FooterReportes.vue'
-import HeaderReportes from '../../components/reportes/HeaderReportes.vue'
 import '../../styles/reportes.css'
 
 interface MetricaDia {
@@ -15,7 +13,7 @@ interface MetricaDia {
   variacionOcupacion: string
 }
 
-const emit = defineEmits<{ historial: []; filtros: [] }>()
+const emit = defineEmits<{ operacional: []; filtros: [] }>()
 
 const aviso = ref<string | null>(null)
 
@@ -348,17 +346,8 @@ function verTodasLasRutas() {
   aviso.value = 'Abriendo listado completo de rutas por ocupación...'
 }
 
-function manejarNavegacion(seccion: string) {
-  if (seccion === 'Reportes') return
-  aviso.value = `Navegación a la sección "${seccion}" pendiente de integración.`
-}
-
-function manejarPerfil() {
-  aviso.value = 'Menú de cuenta de Administrador.'
-}
-
-function irAHistorial() {
-  emit('historial')
+function abrirOperacional() {
+  emit('operacional')
 }
 
 function abrirFiltros() {
@@ -368,13 +357,7 @@ function abrirFiltros() {
 
 <template>
   <div class="pagina-panel-reportes modulo-reportes">
-    <HeaderReportes
-      activo="Reportes"
-      @navegar="manejarNavegacion"
-      @perfil="manejarPerfil"
-    />
-
-    <main class="panel-reportes">
+    <div class="panel-reportes">
       <div class="panel-reportes__contenido">
         <div v-if="aviso" class="alerta-info" role="status" aria-live="polite">
           <span>{{ aviso }}</span>
@@ -415,9 +398,9 @@ function abrirFiltros() {
           <button
             type="button"
             class="btn-primario"
-            @click="irAHistorial"
+            @click="abrirOperacional"
           >
-            Historial de reportes
+            Reporte operacional
           </button>
           <button
             type="button"
@@ -624,8 +607,6 @@ function abrirFiltros() {
           </ol>
         </section>
       </div>
-    </main>
-
-    <FooterReportes />
+    </div>
   </div>
 </template>
