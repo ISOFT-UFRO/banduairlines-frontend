@@ -14,6 +14,7 @@ import { sesionAdministracion, mensajeError } from '../../services/administracio
 import { obtenerEquipaje, listarPacks, guardarEquipaje, validarId, type DatosEquipaje } from '../../services/administracion/tarifas'
 import line from '../../assets/administracion/campo-equipaje.svg'
 
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ 'request-login': [] }>()
 const route = useRoute()
 const requestedPack = validarId(route.query.pack)
@@ -104,9 +105,9 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina title="Equipaje" subtitle="Consulta y ajusta las condiciones de equipaje asociadas a cada pack." />
+  <EncabezadoPagina title="Equipaje" />
 
-  <div class="admin-toolbar admin-toolbar-wrap">
+  <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" label="Buscar por pack" />
     <select v-model="kindFilter" class="admin-button admin-filter" aria-label="Filtrar por tipo de equipaje">
       <option value="">Tipo equipaje</option>
@@ -122,17 +123,19 @@ function clearFilters() {
   <AvisoAdministracion v-if="notice" title="Equipaje actualizado" :message="notice" @dismiss="notice = ''" />
 
   <TablaAdministracion label="Equipaje por pack" :headers="['Pack', 'Tipo', 'Cantidad / inclusión', 'Acciones']"
-    table-class="admin-baggage-table" :empty="!rows.length" :loading="loading" :error="error"
+    table-class="admin-baggage-table" :filas="rows" :barra-filtros="barraFiltros" :loading="loading" :error="error"
     empty-message="No hay equipaje que coincida con la búsqueda." @request-login="emit('request-login')" @retry="refresh">
     <template #columns>
       <colgroup><col style="width: 20%"><col style="width: 24%"><col style="width: 22%"><col></colgroup>
     </template>
-    <tr v-for="row in rows" :key="row.pack.id + '-' + row.kind">
-      <td>{{ row.pack.nombre }}</td>
-      <td>{{ kinds[row.kind] }}</td>
-      <td>{{ row.count }}</td>
-      <td><button type="button" class="admin-button compact" :aria-label="'Editar ' + kinds[row.kind] + ' de ' + row.pack.nombre" :disabled="saving" @click="edit(row.pack.id, row.kind)">Editar</button></td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="row in filasVisibles" :key="row.pack.id + '-' + row.kind">
+        <td>{{ row.pack.nombre }}</td>
+        <td>{{ kinds[row.kind] }}</td>
+        <td>{{ row.count }}</td>
+        <td><button type="button" class="admin-button compact" :aria-label="'Editar ' + kinds[row.kind] + ' de ' + row.pack.nombre" :disabled="saving" @click="edit(row.pack.id, row.kind)">Editar</button></td>
+      </tr>
+    </template>
   </TablaAdministracion>
 
   <form v-if="selected !== undefined" class="admin-card admin-route-form" @submit.prevent="submit">

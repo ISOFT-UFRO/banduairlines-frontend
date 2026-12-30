@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Row extends { id: number }, Input">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DialogoAdministracion from './DialogoAdministracion.vue'
 import TablaAdministracion from './TablaAdministracion.vue'
@@ -14,7 +14,6 @@ const props = defineProps<{
   catalog: Catalogo<Row, Input>
   resource: 'servicios' | 'promociones'
   title: string
-  subtitle: string
   singular: string
   createLabel: string
   searchLabel: string
@@ -26,6 +25,7 @@ const props = defineProps<{
   readOnly?: (row: Row) => boolean
   showStateAction?: boolean
 }>()
+const barraFiltros = useTemplateRef<HTMLElement>('barraFiltros')
 const emit = defineEmits<{ 'request-login': [] }>()
 
 const route = useRoute()
@@ -108,11 +108,11 @@ function clearFilters() {
 </script>
 
 <template>
-  <EncabezadoPagina :title="title" :subtitle="subtitle">
+  <EncabezadoPagina :title="title">
     <RouterLink class="admin-button primary admin-catalog-create" :to="{ name: 'admin-' + resource + '-nuevo' }">{{ createLabel }}</RouterLink>
   </EncabezadoPagina>
 
-  <div class="admin-toolbar admin-toolbar-wrap">
+  <div ref="barraFiltros" class="admin-toolbar admin-toolbar-wrap">
     <BuscadorAdministracion v-model="search" :label="searchLabel" />
     <template v-if="filterOptions">
       <select v-model="status" class="admin-button admin-filter" aria-label="Filtrar por estado">
@@ -131,32 +131,34 @@ function clearFilters() {
   <AvisoAdministracion v-if="notice" :title="notice" :message="committedLabel" @dismiss="dismissNotice" />
   <p v-if="actionError" class="admin-error" role="alert">{{ actionError }}</p>
 
-  <TablaAdministracion :label="title" :headers="headers" :table-class="tableClass" :empty="!rows.length"
+  <TablaAdministracion :label="title" :headers="headers" :table-class="tableClass" :filas="rows" :barra-filtros="barraFiltros"
     :loading="loading" :error="errorCarga" empty-message="No hay resultados."
     @retry="reload++" @request-login="emit('request-login')">
     <template #columns><slot name="columns" /></template>
-    <tr v-for="row in rows" :key="row.id">
-      <slot :row="row" />
-      <td>
-        <div class="admin-row-actions">
-          <RouterLink class="admin-button compact" :to="{
-            name: 'admin-' + resource + '-editar', params: { id: row.id }, query: readOnly?.(row) ? { ver: '1' } : {},
-          }">{{ readOnly?.(row) ? 'Ver' : 'Editar' }}</RouterLink>
-          <template v-if="showStateAction && !readOnly?.(row)">
-            <button v-if="catalog.isActive(row)" type="button" class="admin-button danger compact"
-              :disabled="saving" @click="target = row">Desactivar</button>
-            <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(row)">Activar</button>
-          </template>
-        </div>
-      </td>
-    </tr>
+    <template #default="{ filasVisibles }">
+      <tr v-for="row in filasVisibles" :key="row.id">
+        <slot :row="row" />
+        <td>
+          <div class="admin-row-actions">
+            <RouterLink class="admin-button compact" :to="{
+              name: 'admin-' + resource + '-editar', params: { id: row.id }, query: readOnly?.(row) ? { ver: '1' } : {},
+            }">{{ readOnly?.(row) ? 'Ver' : 'Editar' }}</RouterLink>
+            <template v-if="showStateAction && !readOnly?.(row)">
+              <button v-if="catalog.isActive(row)" type="button" class="admin-button danger compact"
+                :disabled="saving" @click="target = row">Desactivar</button>
+              <button v-else type="button" class="admin-button compact" :disabled="saving" @click="changeState(row)">Activar</button>
+            </template>
+          </div>
+        </td>
+      </tr>
+    </template>
   </TablaAdministracion>
 
   <DialogoAdministracion :open="!!target" :title="'Desactivar ' + singular" warning :busy="saving" @dismiss="target = undefined">
     <p>El registro dejará de estar disponible para nuevas operaciones.</p>
     <div class="admin-actions">
       <button type="button" class="admin-button" autofocus :disabled="saving" @click="target = undefined">Cancelar</button>
-      <button type="button" class="admin-button primary" :disabled="saving" @click="target && changeState(target)">
+      <button type="button" class="admin-button danger" :disabled="saving" @click="target && changeState(target)">
         {{ saving ? 'Desactivando…' : 'Desactivar' }}
       </button>
     </div>

@@ -53,8 +53,7 @@ function validate(input: DatosPromocion): string {
 
 <template>
   <FormularioCatalogo :catalog="promociones" resource="promociones"
-    :title="readOnly ? 'Detalle de promoción' : route.params.id ? 'Editar promoción' : 'Crear promoción'"
-    subtitle="Define código, vigencia, tipo y valor del descuento." section="Datos de la promoción"
+    :title="readOnly ? 'Detalle de promoción' : route.params.id ? 'Editar promoción' : 'Crear promoción'" section="Datos de la promoción"
     active-label="Promoción activa" save-label="Guardar promoción" :draft="draft" :hydrate="hydrate"
     :validate="validate" :read-only="readOnly" :saved-code="savedCode" @request-login="emit('request-login')">
     <template #default="{ disabled }">
@@ -81,13 +80,6 @@ function validate(input: DatosPromocion): string {
           <input v-model="expiracion" type="datetime-local" step="1" :class="{ placeholder: !expiracion }" :disabled="disabled" required>
           <span v-if="!expiracion" class="admin-date-placeholder" aria-hidden="true">dd/mm/aaaa hh:mm</span>
         </CampoAdministracion>
-      </div>
-    </template>
-
-    <template #guidance>
-      <div class="admin-card admin-catalog-guidance">
-        <h2>Validación</h2>
-        <p>Si el descuento es porcentual, el valor se interpreta como %. Si es monto fijo, se interpreta en pesos.</p>
       </div>
     </template>
   </FormularioCatalogo>

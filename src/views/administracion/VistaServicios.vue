@@ -8,7 +8,6 @@ const searchText = (row: Servicio) => row.nombre + ' ' + tiposServicio[row.tipo]
 
 <template>
   <ListaCatalogo :catalog="extras" resource="servicios" title="Servicios adicionales"
-    subtitle="Configura el precio de los servicios definidos por el sistema."
     singular="servicio" create-label="Configurar servicio" search-label="Buscar servicio"
     :headers="['Servicio', 'Precio', 'Estado', 'Acciones']" table-class="admin-services-table"
     :search-text="searchText" @request-login="emit('request-login')">

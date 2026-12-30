@@ -15,7 +15,6 @@ function status(row: Promocion): string {
 
 <template>
   <ListaCatalogo :catalog="promociones" resource="promociones" title="Promociones"
-    subtitle="Administra códigos promocionales con vigencia y descuento."
     singular="promoción" create-label="Crear promoción" search-label="Buscar código promocional"
     :headers="['Código', 'Tipo', 'Valor', 'Inicio', 'Expira', 'Estado', 'Acciones']" table-class="admin-promotions-table"
     :search-text="searchText" :filter-options="tiposDescuento" :filter-value="filterValue" :read-only="expired"

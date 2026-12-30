@@ -121,7 +121,7 @@ function retry() {
 </script>
 
 <template>
-  <EncabezadoPagina class="admin-seat-header" title="Mapa de asientos" subtitle="Consulta la distribución de la aeronave y administra sus asientos.">
+  <EncabezadoPagina class="admin-seat-header" title="Mapa de asientos">
     <button type="button" class="admin-button primary" :disabled="!canEdit || adding" @click="startAdd">Agregar asiento</button>
   </EncabezadoPagina>
 

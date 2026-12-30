@@ -103,7 +103,7 @@ async function submit() {
 
 <template>
   <nav class="admin-crumb" aria-label="Ubicación"><RouterLink :to="{ name: 'admin-vuelos' }">Vuelos</RouterLink> / {{ editing ? 'Editar programación' : 'Programar vuelo' }}</nav>
-  <EncabezadoPagina :title="editing ? 'Editar programación' : 'Programar vuelo'" subtitle="Define la ruta, la aeronave y los horarios de un vuelo." class="admin-schedule-header" />
+  <EncabezadoPagina :title="editing ? 'Editar programación' : 'Programar vuelo'" class="admin-schedule-header" />
 
   <AvisoAdministracion v-if="notice" title="Borrador guardado" :message="notice" @dismiss="notice = ''" />
 
