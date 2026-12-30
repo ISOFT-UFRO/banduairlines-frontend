@@ -19,7 +19,8 @@ export interface FuenteTracking {
   aeropuertos(): Promise<Aeropuerto[]>
 }
 
-export const MODO_FUENTE: 'mock' | 'http' = import.meta.env.VITE_TRACKING_FUENTE === 'http' ? 'http' : 'mock'
+// Por defecto se usa el backend real; el mock solo se activa explícitamente con VITE_TRACKING_FUENTE=mock.
+export const MODO_FUENTE: 'mock' | 'http' = import.meta.env.VITE_TRACKING_FUENTE === 'mock' ? 'mock' : 'http'
 
 export const fuente: FuenteTracking = MODO_FUENTE === 'mock' ? fuenteMock : fuenteHttp
 
