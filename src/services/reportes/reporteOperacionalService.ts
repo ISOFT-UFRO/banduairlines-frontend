@@ -8,7 +8,7 @@ import type {
 import { fechaLocal } from '../../utils/reportes/fechas'
 import { ReportesApiError } from './reportes.service'
 
-const API_BASE_URL = (
+export const API_BASE_URL = (
   import.meta.env.DEV
     ? ''
     : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim()
@@ -35,7 +35,7 @@ export function calcularRangoPeriodo(periodo: PeriodoOperacional, referencia = n
   }
 }
 
-function construirHeaders(token?: string): Record<string, string> {
+export function construirHeaders(token?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
   }
@@ -58,7 +58,7 @@ async function extraerMensajeError(response: Response): Promise<string | null> {
   return null
 }
 
-async function manejarErrorHttp(response: Response, contexto: string): Promise<never> {
+export async function manejarErrorHttp(response: Response, contexto: string): Promise<never> {
   const detalle = await extraerMensajeError(response)
   switch (response.status) {
     case 400:
