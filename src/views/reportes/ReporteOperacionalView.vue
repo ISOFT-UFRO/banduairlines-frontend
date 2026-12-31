@@ -4,34 +4,46 @@ import { routeLocationKey, routerKey } from 'vue-router'
 import {
   calcularRangoPeriodo,
   obtenerReporteOperacional,
-  obtenerRutasActivas,
-  OPCIONES_CLASE,
 } from '../../services/reportes/reporteOperacionalService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
+import {
+  agruparSerieTemporal,
+  detectarPeriodoInicial,
+  etiquetaPeriodoAplicado,
+  etiquetaRangoGrafico,
+  imprimirReportePdf,
+  textoGranularidad,
+  type FiltroAplicadoReporte,
+} from '../../utils/reportes/fechas'
 import type {
   ClaseCabinaOperacional,
   PeriodoOperacional,
   ReporteOperacionalResponse,
-  RutaCatalogoApi,
 } from '../../types/reportes/reporteOperacional'
 import '../../styles/reportes.css'
 
-const props = defineProps<{ token?: string }>()
+const props = defineProps<{ token?: string; filtrosIniciales?: FiltroAplicadoReporte; autoPdf?: boolean }>()
 const emit = defineEmits<{
   volver: []
+  'editar-filtros': []
+  'pdf-generado': []
   'request-login': []
 }>()
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
 
-const periodo = ref<PeriodoOperacional>('30d')
-const rutaId = ref<number | ''>('')
-const claseCabina = ref<ClaseCabinaOperacional>('')
+const inicioPeriodo = detectarPeriodoInicial(
+  props.filtrosIniciales?.desde,
+  props.filtrosIniciales?.hasta,
+  calcularRangoPeriodo,
+)
+const periodo = ref<PeriodoOperacional | 'custom'>(inicioPeriodo.periodo)
+const rangoPersonalizado = ref(inicioPeriodo.rangoPersonalizado)
+const rutaId = ref<number | ''>(props.filtrosIniciales?.rutaId ?? '')
+const claseCabina = ref<ClaseCabinaOperacional>(props.filtrosIniciales?.claseCabina ?? '')
 
-const rutas = ref<RutaCatalogoApi[]>([])
 const datos = ref<ReporteOperacionalResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
@@ -50,11 +62,22 @@ const tokenEfectivo = computed(() => {
   return tokenCompartido.value
 })
 
-const opcionesPeriodo = computed(() => [
-  { valor: '30d' as const, etiqueta: `Últimos 30 días (${formatearRangoCorto('30d')})` },
-  { valor: '14d' as const, etiqueta: `Últimos 14 días (${formatearRangoCorto('14d')})` },
-  { valor: '7d' as const, etiqueta: `Últimos 7 días (${formatearRangoCorto('7d')})` },
-])
+const rangoEfectivo = computed(() =>
+  periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value),
+)
+
+const etiquetasFiltros = computed(() => {
+  const chips = [etiquetaPeriodoAplicado(rangoEfectivo.value.desde, rangoEfectivo.value.hasta)]
+  if (typeof rutaId.value === 'number') {
+    chips.push(`Ruta: ${props.filtrosIniciales?.rutaEtiqueta ?? `#${rutaId.value}`}`)
+  } else {
+    chips.push('Ruta: Todas')
+  }
+  chips.push(`Cabina: ${claseCabina.value || 'Todas'}`)
+  return chips
+})
 
 const ANCHO_SVG = 640
 const ALTO_SVG = 190
@@ -64,8 +87,6 @@ const PAD_SUP = 18
 const PAD_INF = 18
 const MAX_RETRASO_MIN = 20
 
-const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
 const ETIQUETA_ESTADO: Record<string, { texto: string; clase: string }> = {
   ATERRIZADO: { texto: 'Aterrizado', clase: 'aterrizado' },
   PROGRAMADO: { texto: 'Programado', clase: 'programado' },
@@ -74,18 +95,6 @@ const ETIQUETA_ESTADO: Record<string, { texto: string; clase: string }> = {
   CANCELADO: { texto: 'Cancelado', clase: 'cancelado' },
   EMBARCANDO: { texto: 'Embarcando', clase: 'embarcando' },
   DESPEGADO: { texto: 'Despegado', clase: 'despegado' },
-}
-
-function formatearFechaCorta(iso: string): string {
-  const partes = iso.split('-')
-  if (partes.length !== 3) return iso
-  const mesIdx = Number(partes[1]) - 1
-  return `${partes[2]} ${MESES_CORTOS[mesIdx] ?? partes[1]}`
-}
-
-function formatearRangoCorto(p: PeriodoOperacional): string {
-  const r = calcularRangoPeriodo(p)
-  return `${formatearFechaCorta(r.desde)} - ${formatearFechaCorta(r.hasta)}`
 }
 
 function formatearEntero(valor: number): string {
@@ -153,25 +162,19 @@ async function sincronizarTokenCompartido() {
   tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
 }
 
-async function cargarRutas() {
-  try {
-    rutas.value = await obtenerRutasActivas(tokenEfectivo.value)
-  } catch {
-    rutas.value = []
-  }
-}
-
 async function consultar() {
   const id = ++solicitud
   error.value = ''
   cargando.value = true
   indiceHover.value = null
 
-  const { desde, hasta } = calcularRangoPeriodo(periodo.value)
+  const { desde, hasta } = periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value)
   try {
     const respuesta = await obtenerReporteOperacional(
       {
-        periodo: periodo.value,
+        periodo: periodo.value === 'custom' ? '30d' : periodo.value,
         desde,
         hasta,
         ...(typeof rutaId.value === 'number' ? { rutaId: rutaId.value } : {}),
@@ -179,7 +182,12 @@ async function consultar() {
       },
       tokenEfectivo.value,
     )
-    if (id === solicitud) datos.value = respuesta
+    if (id === solicitud) {
+      datos.value = respuesta
+      if (props.autoPdf) {
+        imprimirReportePdf(() => emit('pdf-generado'))
+      }
+    }
   } catch (e) {
     if (id === solicitud) {
       datos.value = null
@@ -197,42 +205,79 @@ function manejarVolver() {
   }
 }
 
-function exportarCsv() {
+function exportarPdf() {
   if (!datos.value) return
-  const filas = [
-    ['Ruta', 'Origen/Destino', 'Vuelos', 'Ocupacion %', 'Pasajeros', 'Puntualidad OTP %', 'Retraso Promedio (min)'],
-    ...datos.value.rendimientoPorRuta.map((r) => [
-      r.rutaIata,
-      r.origenDestino,
-      String(r.vuelos),
-      `${r.ocupacionPct}`,
-      String(r.pasajeros),
-      `${r.puntualidadOtpPct}`,
-      String(r.retrasoPromedioMin),
-    ]),
-  ]
-  const csv = filas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `reporte-operacional-${datos.value.desde}-${datos.value.hasta}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte Operacional (${datos.value.desde} al ${datos.value.hasta}) exportado en formato CSV.`
+  imprimirReportePdf()
 }
 
 // --- Geometría del gráfico combinado (barras de retraso + línea OTP) ---
+interface PuntoOperacionalAcumulado {
+  fecha: string
+  fechaEtiqueta: string
+  puntualidadOtpPct: number
+  retrasoPromedioMin: number
+  vuelosOperados: number
+  pasajeros: number
+  _sumOtp: number
+  _sumRet: number
+  _pesoVuelos: number
+  _sumOtpSimple: number
+  _sumRetSimple: number
+  _registros: number
+}
+
+const serieAgrupada = computed(() =>
+  agruparSerieTemporal<NonNullable<ReporteOperacionalResponse['evolucionDiaria']>[number], PuntoOperacionalAcumulado>(
+    datos.value?.evolucionDiaria ?? [],
+    rangoEfectivo.value.desde,
+    rangoEfectivo.value.hasta,
+    (clave, etiqueta) => ({
+      fecha: clave,
+      fechaEtiqueta: etiqueta,
+      puntualidadOtpPct: 0,
+      retrasoPromedioMin: 0,
+      vuelosOperados: 0,
+      pasajeros: 0,
+      _sumOtp: 0,
+      _sumRet: 0,
+      _pesoVuelos: 0,
+      _sumOtpSimple: 0,
+      _sumRetSimple: 0,
+      _registros: 0,
+    }),
+    (dest, item) => {
+      dest.vuelosOperados += item.vuelosOperados
+      dest.pasajeros += item.pasajeros
+      if (item.vuelosOperados > 0) {
+        dest._sumOtp += item.puntualidadOtpPct * item.vuelosOperados
+        dest._sumRet += item.retrasoPromedioMin * item.vuelosOperados
+        dest._pesoVuelos += item.vuelosOperados
+      }
+      dest._sumOtpSimple += item.puntualidadOtpPct
+      dest._sumRetSimple += item.retrasoPromedioMin
+      dest._registros += 1
+    },
+    (dest) => {
+      if (dest._pesoVuelos > 0) {
+        dest.puntualidadOtpPct = dest._sumOtp / dest._pesoVuelos
+        dest.retrasoPromedioMin = dest._sumRet / dest._pesoVuelos
+      } else if (dest._registros > 0) {
+        dest.puntualidadOtpPct = dest._sumOtpSimple / dest._registros
+        dest.retrasoPromedioMin = dest._sumRetSimple / dest._registros
+      }
+    },
+  ),
+)
+
 const barrasYLineas = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
+  const serie = serieAgrupada.value.items
   const n = serie.length
   if (!n) return []
 
   const anchoUtil = ANCHO_SVG - PAD_IZQ - PAD_DER
   const altoUtil = ALTO_SVG - PAD_SUP - PAD_INF
   const paso = anchoUtil / n
-  const anchoBarra = Math.max(6, Math.min(14, paso * 0.6))
-  const hoyIso = fechaLocal(new Date())
+  const anchoBarra = Math.max(4, Math.min(28, paso * 0.55))
 
   return serie.map((item, i) => {
     const cx = PAD_IZQ + paso * i + paso / 2
@@ -241,7 +286,6 @@ const barrasYLineas = computed(() => {
     const yBarra = PAD_SUP + altoUtil - altoBarra
     return {
       ...item,
-      fechaEtiqueta: item.fecha === hoyIso ? 'Hoy' : formatearFechaCorta(item.fecha),
       cx,
       xBarra: cx - anchoBarra / 2,
       anchoBarra,
@@ -360,25 +404,19 @@ const deltaPasajeros = computed(() =>
 )
 
 const puntosSparkVuelos = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.vuelosOperados)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.vuelosOperados)),
 )
 const puntosSparkPasajeros = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.pasajeros)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.pasajeros)),
 )
 
-watch([periodo, rutaId, claseCabina], () => {
-  void consultar()
-})
-
 watch(tokenEfectivo, () => {
-  void cargarRutas()
   void consultar()
 })
 
 onMounted(async () => {
   await sincronizarTokenCompartido()
   window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
-  void cargarRutas()
   void consultar()
 })
 
@@ -427,39 +465,19 @@ onBeforeUnmount(() => {
             <h1 class="op-cabecera__titulo">Reporte Operacional</h1>
 
             <div class="op-controles">
-              <label class="op-control">
-                <span class="sr-only">Período</span>
-                <select v-model="periodo" :disabled="cargando" aria-label="Período del reporte">
-                  <option v-for="op in opcionesPeriodo" :key="op.valor" :value="op.valor">
-                    {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <span v-for="chip in etiquetasFiltros" :key="chip" class="db-rango-chip">
+                {{ chip }}
+              </span>
 
-              <label class="op-control">
-                <span class="sr-only">Ruta</span>
-                <select v-model="rutaId" :disabled="cargando" aria-label="Filtrar por ruta">
-                  <option value="">Ruta: Todas las rutas</option>
-                  <option v-for="r in rutas" :key="r.id" :value="r.id">
-                    Ruta: {{ r.origenCodigoIata }} → {{ r.destinoCodigoIata }} ({{ r.origenCiudad }} → {{ r.destinoCiudad }})
-                  </option>
-                </select>
-              </label>
+              <button type="button" class="db-btn-secundario" @click="emit('editar-filtros')">
+                Cambiar filtros
+              </button>
 
-              <label class="op-control">
-                <span class="sr-only">Clase de cabina</span>
-                <select v-model="claseCabina" :disabled="cargando" aria-label="Filtrar por clase de cabina">
-                  <option v-for="c in OPCIONES_CLASE" :key="c.valor" :value="c.valor">
-                    Clase Cabina: {{ c.etiqueta }}
-                  </option>
-                </select>
-              </label>
-
-              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarCsv">
+              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarPdf">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Exportar Reporte</span>
+                <span>Exportar PDF</span>
               </button>
             </div>
           </header>
@@ -472,7 +490,7 @@ onBeforeUnmount(() => {
             <!-- Fila de 5 KPIs -->
             <section class="op-kpis" aria-label="Indicadores operacionales clave">
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Puntualidad General (OTP)</span>
+                <span class="op-kpi__etiqueta">Puntualidad General</span>
                 <strong class="op-kpi__valor">{{ datos.kpis.puntualidadOtpPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
@@ -493,7 +511,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ocupación Promedio (Load Factor)</span>
+                <span class="op-kpi__etiqueta">Ocupación Promedio</span>
                 <strong class="op-kpi__valor">{{ datos.kpis.ocupacionPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
@@ -547,7 +565,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Estado de Flota (Aeronaves)</span>
+                <span class="op-kpi__etiqueta">Estado de Flota</span>
                 <strong class="op-kpi__valor op-kpi__valor--compacto">
                   {{ datos.kpis.flota.activas }} Activas / {{ datos.kpis.flota.mantenimiento }} Mantenimiento<template v-if="datos.kpis.flota.retiradas > 0"> / {{ datos.kpis.flota.retiradas }} Retiradas</template>
                 </strong>
@@ -572,19 +590,19 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-evolucion-otp">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-evolucion-otp" class="op-card__titulo">
-                    Evolución de Puntualidad (OTP) y Retrasos Diarios ({{
-                      periodo === '30d' ? 'Últimos 30 días' : periodo === '14d' ? 'Últimos 14 días' : 'Últimos 7 días'
-                    }})
+                    Evolución de Puntualidad y Retrasos {{ textoGranularidad(serieAgrupada.granularidad, 'mp') }} · {{
+                      etiquetaRangoGrafico(rangoEfectivo.desde, rangoEfectivo.hasta)
+                    }}
                   </h2>
 
                   <div class="resumen-card__leyenda">
                     <span class="leyenda-item">
                       <span class="leyenda-punto op-dot--otp" />
-                      Puntualidad OTP (%)
+                      Puntualidad OTP
                     </span>
                     <span class="leyenda-item">
                       <span class="leyenda-punto op-dot--retraso" />
-                      Retraso Promedio (min)
+                      Retraso Promedio
                     </span>
                   </div>
                 </div>
@@ -632,9 +650,9 @@ onBeforeUnmount(() => {
 
                       <rect
                         v-if="puntoActivo"
-                        :x="puntoActivo.cx - 8"
+                        :x="puntoActivo.cx - Math.max(8, puntoActivo.anchoBarra / 2 + 2)"
                         :y="PAD_SUP"
-                        width="16"
+                        :width="Math.max(16, puntoActivo.anchoBarra + 4)"
                         :height="ALTO_SVG - PAD_SUP - PAD_INF"
                         class="op-banda-activa"
                       />
@@ -673,7 +691,12 @@ onBeforeUnmount(() => {
                       }"
                     >
                       <strong>
-                        {{ puntoActivo.puntualidadOtpPct.toFixed(1) }}% OTP | {{ Math.round(puntoActivo.retrasoPromedioMin) }} min promedio
+                        {{ puntoActivo.fechaEtiqueta }} ·
+                        {{
+                          puntoActivo.vuelosOperados === 0
+                            ? 'Sin operación'
+                            : `${puntoActivo.puntualidadOtpPct.toFixed(1)}% OTP | ${Math.round(puntoActivo.retrasoPromedioMin)} min promedio`
+                        }}
                       </strong>
                     </div>
                   </div>
@@ -722,7 +745,7 @@ onBeforeUnmount(() => {
                     <li v-for="estado in estadosNormalizados" :key="estado.estado" class="op-donut-item">
                       <span class="leyenda-punto" :class="`op-dot--${estado.clave}`" />
                       <span>
-                        {{ estado.etiqueta }}: {{ estado.porcentaje.toFixed(1).replace(/\.0$/, '') }}% ({{ formatearEntero(estado.cantidad) }} vuelos)
+                        {{ estado.etiqueta }}: {{ estado.porcentaje.toFixed(1).replace(/\.0$/, '') }}% · {{ formatearEntero(estado.cantidad) }} vuelos
                       </span>
                     </li>
                   </ul>
@@ -750,7 +773,7 @@ onBeforeUnmount(() => {
                         <th scope="col" class="tabla-rutas__th">Vuelos</th>
                         <th scope="col" class="tabla-rutas__th">Ocupación %</th>
                         <th scope="col" class="tabla-rutas__th">Pasajeros</th>
-                        <th scope="col" class="tabla-rutas__th">Puntualidad (OTP)</th>
+                        <th scope="col" class="tabla-rutas__th">Puntualidad OTP</th>
                         <th scope="col" class="tabla-rutas__th">Retraso Promedio</th>
                       </tr>
                     </thead>
@@ -774,7 +797,7 @@ onBeforeUnmount(() => {
                   Alertas de Estado y Motivos de Retraso
                 </h2>
 
-                <h3 class="op-subtitulo">Principales Motivos de Retraso (minutos acumulados)</h3>
+                <h3 class="op-subtitulo">Principales Motivos de Retraso</h3>
 
                 <p v-if="datos.motivosRetraso.length === 0" class="op-estado-vacio">
                   Sin registros para el período seleccionado
@@ -784,7 +807,7 @@ onBeforeUnmount(() => {
                   <li v-for="m in datos.motivosRetraso" :key="m.motivo" class="op-retrasos__item">
                     <div class="op-retrasos__fila">
                       <span>{{ m.motivo }}</span>
-                      <strong>{{ formatearEntero(m.minutosAcumulados) }} min ({{ m.cantidadEventos }})</strong>
+                      <strong>{{ formatearEntero(m.minutosAcumulados) }} min · {{ m.cantidadEventos }} eventos</strong>
                     </div>
                     <div class="op-retrasos__barra">
                       <div
