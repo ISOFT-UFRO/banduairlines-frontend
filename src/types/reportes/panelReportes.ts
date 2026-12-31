@@ -19,6 +19,7 @@ export interface DiaConsolidadoApi {
 export interface ReporteResumenTresDiasResponse {
   desde: string
   hasta: string
+  fechaMinimaDisponible?: string | null
   kpis: {
     ingresosTotalesClp: number
     deltaIngresosPct: number | null
