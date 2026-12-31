@@ -305,7 +305,7 @@ async function continuar() {
 
           <section class="panel-reserva" aria-labelledby="titulo-contacto">
             <h2 id="titulo-contacto" class="sin-margen">Datos de contacto</h2>
-            <p class="subtitulo-panel">Aquí te enviaremos el código de reserva y el comprobante.</p>
+            <p class="subtitulo-panel">Usarás este correo junto con tu código de reserva para hacer check-in.</p>
             <div class="fila-campos contacto">
               <label class="campo-reserva" :class="{ 'campo-error': errorContacto('correo') }">
                 <span>Correo electrónico</span>

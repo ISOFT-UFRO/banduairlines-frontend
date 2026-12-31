@@ -169,7 +169,7 @@ function iniciarSesion() {
             </section>
             <section class="opcion destacada">
               <h3>Continuar como invitado</h3>
-              <p>No necesitas una cuenta. Te enviamos el código de reserva por correo.</p>
+              <p>No necesitas una cuenta. Verás tu código de reserva al confirmarse el pago.</p>
               <button type="button" class="boton-blanco" @click="continuar">Continuar como invitado</button>
             </section>
           </template>

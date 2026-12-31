@@ -197,6 +197,10 @@ function rechazarNuevoPrecio() {
           <p class="flujo-subtitulo">Verifica que todo esté correcto antes de ir al pago.</p>
 
           <p v-if="errorCarga" class="aviso aviso-error" role="alert">{{ errorCarga }}</p>
+          <p v-if="reserva.errorServicios" class="aviso aviso-error" role="alert">
+            <span>{{ reserva.errorServicios }}</span>
+            <a :href="hrefPaso('equipaje')" class="enlace-subrayado">Revisar equipaje</a>
+          </p>
 
           <section class="panel-reserva" aria-labelledby="titulo-vuelo">
             <header class="cabecera">
@@ -256,7 +260,7 @@ function rechazarNuevoPrecio() {
           <section class="panel-reserva" aria-labelledby="titulo-promocion">
             <h2 id="titulo-promocion" class="titulo-icono">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Z M9 15l6-6 M9.5 9.5h.01 M14.5 14.5h.01" fill="none" stroke="#6b6b70" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Z M9 15l6-6 M9.5 9.5h.01 M14.5 14.5h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
               </svg>
               ¿Tienes un código promocional?
             </h2>
@@ -353,6 +357,10 @@ function rechazarNuevoPrecio() {
 
 .cabecera h2 {
   margin-bottom: 0.6rem;
+}
+
+.titulo-icono svg {
+  color: var(--color-texto-suave);
 }
 
 .linea-reserva {

@@ -46,8 +46,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', alPresionarTecla))
     >
       <span class="icono" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22">
-          <path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="#b3261e" stroke-width="1.6" />
-          <path d="M12 10v4.5M12 17.2v.1" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M12 10v4.5M12 17.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
       </span>
       <h2 id="titulo-cambio-precio">El precio de tu vuelo cambió</h2>
@@ -123,6 +123,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', alPresionarTecla))
   height: 40px;
   border-radius: 50%;
   background: var(--bandu-rojo-suave);
+  color: var(--bandu-rojo);
 }
 
 h2 {
