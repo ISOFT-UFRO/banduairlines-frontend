@@ -1655,9 +1655,15 @@
   color: var(--rep-azul);
 }
 
+.fa-ayuda-rango {
+  margin: 0.15rem 0 0;
+  font-size: var(--font-size-2xs);
+  color: var(--rep-gris);
+}
+
 .fa-formatos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -1829,5 +1835,47 @@
   .boton-reporte {
     min-width: 68px;
     padding: 0 0.75rem;
+  }
+}
+
+/* ============================================================
+ * Impresión / Exportación a PDF
+ * ============================================================ */
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  .admin-topbar,
+  .ver-reporte__barra-superior,
+  .db-accesos,
+  .op-btn-exportar,
+  .db-btn-secundario,
+  .btn-primario,
+  .modulo-reportes .op-btn-exportar,
+  .modulo-reportes .db-btn-secundario,
+  .modulo-reportes .btn-primario,
+  .alerta-info,
+  .alerta-reportes,
+  .admin-footer-corner {
+    display: none !important;
+  }
+
+  .admin-main {
+    padding: 0 !important;
+  }
+
+  .reporte-tarjeta,
+  .op-kpi,
+  .op-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
