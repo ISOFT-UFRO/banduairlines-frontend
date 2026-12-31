@@ -1261,6 +1261,82 @@
   color: var(--rep-gris);
 }
 
+.cm-area-ingresos {
+  fill: var(--rep-azul);
+  fill-opacity: 0.12;
+}
+
+.cm-area-boletos {
+  fill: var(--color-teal);
+  fill-opacity: 0.12;
+}
+
+.cm-linea-ingresos {
+  fill: none;
+  stroke: var(--rep-azul-oscuro);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.cm-linea-boletos {
+  fill: none;
+  stroke: var(--color-teal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cm-minibarras {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  flex: none;
+}
+
+.cm-minibarras__barra {
+  width: 4px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-accent);
+}
+
+.cm-extras-barra {
+  background: var(--rep-azul);
+}
+
+.cm-seg--0 { stroke: var(--rep-azul); }
+.cm-seg--1 { stroke: var(--color-accent); }
+.cm-seg--2 { stroke: var(--color-teal); }
+.cm-seg--3 { stroke: var(--color-violet); }
+.cm-seg--4 { stroke: var(--color-success); }
+.cm-seg--5 { stroke: var(--color-warning-accent); }
+
+.cm-dot--0 { background: var(--rep-azul); }
+.cm-dot--1 { background: var(--color-accent); }
+.cm-dot--2 { background: var(--color-teal); }
+.cm-dot--3 { background: var(--color-violet); }
+.cm-dot--4 { background: var(--color-success); }
+.cm-dot--5 { background: var(--color-warning-accent); }
+
+.cm-kpi__valor {
+  white-space: nowrap;
+}
+
+.cm-kpi__pie {
+  gap: 0.35rem;
+}
+
+.cm-kpi__pie .op-kpi__delta {
+  gap: 0.3rem;
+}
+
+.cm-kpi__pie .op-badge {
+  padding: 0.14rem 0.42rem;
+}
+
+.cm-kpi__pie .op-spark {
+  width: 46px;
+}
+
 /* ============================================================
  * Responsive
  * ============================================================ */
