@@ -5,13 +5,14 @@ import ReportesView from './ReportesView.vue'
 import ReporteOperacionalView from './ReporteOperacionalView.vue'
 import ReporteComercialView from './ReporteComercialView.vue'
 import ReporteFinancieroView from './ReporteFinancieroView.vue'
+import ReporteFidelizacionView from './ReporteFidelizacionView.vue'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
 
 const props = defineProps<{ token?: string }>()
 defineEmits<{ 'request-login': [] }>()
 
-type Pantalla = 'panel' | 'filtros' | 'operacional' | 'comercial' | 'financiero'
+type Pantalla = 'panel' | 'filtros' | 'operacional' | 'comercial' | 'financiero' | 'fidelizacion'
 const pantalla = ref<Pantalla>('panel')
 const tokenCompartido = ref<string | undefined>()
 
@@ -49,6 +50,7 @@ function navegar(destino: Pantalla) {
       @operacional="navegar('operacional')"
       @comercial="navegar('comercial')"
       @financiero="navegar('financiero')"
+      @fidelizacion="navegar('fidelizacion')"
       @filtros="navegar('filtros')"
     />
     <ReportesView
@@ -68,6 +70,11 @@ function navegar(destino: Pantalla) {
     />
     <ReporteFinancieroView
       v-else-if="pantalla === 'financiero'"
+      :token="tokenSesion"
+      @volver="navegar('panel')"
+    />
+    <ReporteFidelizacionView
+      v-else-if="pantalla === 'fidelizacion'"
       :token="tokenSesion"
       @volver="navegar('panel')"
     />
