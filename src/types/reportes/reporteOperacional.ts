@@ -56,6 +56,7 @@ export interface MotivoRetrasoApi {
 export interface ReporteOperacionalResponse {
   desde: string
   hasta: string
+  fechaMinimaDisponible?: string | null
   rutaId: number | null
   claseCabina: string | null
   kpis: {
