@@ -2,13 +2,18 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import { calcularRangoPeriodo } from '../../services/reportes/reporteOperacionalService'
-import {
-  obtenerReporteFinanciero,
-  OPCIONES_ESTADO_PAGO,
-} from '../../services/reportes/reporteFinancieroService'
+import { obtenerReporteFinanciero } from '../../services/reportes/reporteFinancieroService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
+import {
+  agruparSerieTemporal,
+  detectarPeriodoInicial,
+  etiquetaPeriodoAplicado,
+  etiquetaRangoGrafico,
+  imprimirReportePdf,
+  textoGranularidad,
+  type FiltroAplicadoReporte,
+} from '../../utils/reportes/fechas'
 import type { PeriodoOperacional } from '../../types/reportes/reporteOperacional'
 import type {
   EstadoPagoFiltro,
@@ -16,18 +21,26 @@ import type {
 } from '../../types/reportes/reporteFinanciero'
 import '../../styles/reportes.css'
 
-const props = defineProps<{ token?: string }>()
+const props = defineProps<{ token?: string; filtrosIniciales?: FiltroAplicadoReporte; autoPdf?: boolean }>()
 const emit = defineEmits<{
   volver: []
+  'editar-filtros': []
+  'pdf-generado': []
   'request-login': []
 }>()
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
 
-const periodo = ref<PeriodoOperacional>('30d')
-const pasarela = ref('')
-const estadoPago = ref<EstadoPagoFiltro>('')
+const inicioPeriodo = detectarPeriodoInicial(
+  props.filtrosIniciales?.desde,
+  props.filtrosIniciales?.hasta,
+  calcularRangoPeriodo,
+)
+const periodo = ref<PeriodoOperacional | 'custom'>(inicioPeriodo.periodo)
+const rangoPersonalizado = ref(inicioPeriodo.rangoPersonalizado)
+const pasarela = ref(props.filtrosIniciales?.pasarela ?? '')
+const estadoPago = ref<EstadoPagoFiltro>(props.filtrosIniciales?.estadoPago ?? '')
 
 const datos = ref<ReporteFinancieroResponse | null>(null)
 const cargando = ref(false)
@@ -47,17 +60,17 @@ const tokenEfectivo = computed(() => {
   return tokenCompartido.value
 })
 
-const opcionesPeriodo = computed(() => [
-  { valor: '30d' as const, etiqueta: `Últimos 30 días (${formatearRangoCorto('30d')})` },
-  { valor: '14d' as const, etiqueta: `Últimos 14 días (${formatearRangoCorto('14d')})` },
-  { valor: '7d' as const, etiqueta: `Últimos 7 días (${formatearRangoCorto('7d')})` },
-])
+const rangoEfectivo = computed(() =>
+  periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value),
+)
 
-const opcionesPasarela = computed(() => {
-  const lista = datos.value?.pasarelasDisponibles?.length
-    ? datos.value.pasarelasDisponibles
-    : ['FLOW']
-  return lista.map((p) => ({ valor: p, etiqueta: p === 'FLOW' ? 'Flow' : p }))
+const etiquetasFiltros = computed(() => {
+  const chips = [etiquetaPeriodoAplicado(rangoEfectivo.value.desde, rangoEfectivo.value.hasta)]
+  chips.push(`Pasarela: ${pasarela.value === 'FLOW' ? 'Flow' : pasarela.value || 'Todas'}`)
+  chips.push(`Estado Pago: ${estadoPago.value || 'Todos'}`)
+  return chips
 })
 
 const ANCHO_SVG = 640
@@ -66,20 +79,6 @@ const PAD_IZQ = 48
 const PAD_DER = 20
 const PAD_SUP = 18
 const PAD_INF = 18
-
-const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
-function formatearFechaCorta(iso: string): string {
-  const partes = iso.split('-')
-  if (partes.length !== 3) return iso
-  const mesIdx = Number(partes[1]) - 1
-  return `${partes[2]} ${MESES_CORTOS[mesIdx] ?? partes[1]}`
-}
-
-function formatearRangoCorto(p: PeriodoOperacional): string {
-  const r = calcularRangoPeriodo(p)
-  return `${formatearFechaCorta(r.desde)} - ${formatearFechaCorta(r.hasta)}`
-}
 
 function formatearEntero(valor: number): string {
   return new Intl.NumberFormat('es-CL').format(Math.round(valor))
@@ -179,11 +178,13 @@ async function consultar() {
   cargando.value = true
   indiceHover.value = null
 
-  const { desde, hasta } = calcularRangoPeriodo(periodo.value)
+  const { desde, hasta } = periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value)
   try {
     const respuesta = await obtenerReporteFinanciero(
       {
-        periodo: periodo.value,
+        periodo: periodo.value === 'custom' ? '30d' : periodo.value,
         desde,
         hasta,
         ...(pasarela.value ? { pasarela: pasarela.value } : {}),
@@ -191,7 +192,12 @@ async function consultar() {
       },
       tokenEfectivo.value,
     )
-    if (id === solicitud) datos.value = respuesta
+    if (id === solicitud) {
+      datos.value = respuesta
+      if (props.autoPdf) {
+        imprimirReportePdf(() => emit('pdf-generado'))
+      }
+    }
   } catch (e) {
     if (id === solicitud) {
       datos.value = null
@@ -209,51 +215,55 @@ function manejarVolver() {
   }
 }
 
-function exportarCsv() {
+function exportarPdf() {
   if (!datos.value) return
-  const filas = [
-    ['Orden Flow', 'Reserva', 'Fecha/Hora', 'Medio de Pago', 'Monto CLP', 'Estado', 'Resultado'],
-    ...datos.value.conciliacionTransacciones.map((t) => [
-      t.ordenFlow,
-      t.codigoReserva,
-      t.fechaHora,
-      t.medioPago,
-      String(t.montoClp),
-      t.estado,
-      t.resultado,
-    ]),
-  ]
-  const csv = filas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `reporte-financiero-${datos.value.desde}-${datos.value.hasta}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte Financiero (${datos.value.desde} al ${datos.value.hasta}) exportado en formato CSV.`
+  imprimirReportePdf()
 }
 
 // --- Geometría de barras apiladas (Confirmados + Pendientes/Expirados + Rechazados) ---
+const serieAgrupada = computed(() =>
+  agruparSerieTemporal(
+    datos.value?.evolucionDiaria ?? [],
+    rangoEfectivo.value.desde,
+    rangoEfectivo.value.hasta,
+    (clave, etiqueta) => ({
+      fecha: clave,
+      fechaEtiqueta: etiqueta,
+      confirmadosClp: 0,
+      pendientesExpiradosClp: 0,
+      rechazadosClp: 0,
+      transaccionesConfirmadas: 0,
+      transaccionesTotales: 0,
+      reservasExpiradas: 0,
+    }),
+    (dest, item) => {
+      dest.confirmadosClp += item.confirmadosClp
+      dest.pendientesExpiradosClp += item.pendientesExpiradosClp
+      dest.rechazadosClp += item.rechazadosClp
+      dest.transaccionesConfirmadas += item.transaccionesConfirmadas
+      dest.transaccionesTotales += item.transaccionesTotales
+      dest.reservasExpiradas += item.reservasExpiradas
+    },
+  ),
+)
+
 const maxMontoDiario = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
   const max = Math.max(
     0,
-    ...serie.map((d) => d.confirmadosClp + d.pendientesExpiradosClp + d.rechazadosClp),
+    ...serieAgrupada.value.items.map((d) => d.confirmadosClp + d.pendientesExpiradosClp + d.rechazadosClp),
   )
   return max > 0 ? max * 1.12 : 1
 })
 
 const barrasDiarias = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
+  const serie = serieAgrupada.value.items
   const n = serie.length
   if (!n) return []
 
   const anchoUtil = ANCHO_SVG - PAD_IZQ - PAD_DER
   const altoUtil = ALTO_SVG - PAD_SUP - PAD_INF
   const paso = anchoUtil / n
-  const anchoBarra = Math.max(6, Math.min(14, paso * 0.6))
-  const hoyIso = fechaLocal(new Date())
+  const anchoBarra = Math.max(4, Math.min(28, paso * 0.55))
   const base = PAD_SUP + altoUtil
 
   return serie.map((item, i) => {
@@ -268,7 +278,6 @@ const barrasDiarias = computed(() => {
 
     return {
       ...item,
-      fechaEtiqueta: item.fecha === hoyIso ? 'Hoy' : formatearFechaCorta(item.fecha),
       cx,
       xBarra,
       anchoBarra,
@@ -370,7 +379,7 @@ const ringDasharray = computed(() => {
 })
 
 const miniBarrasPagos = computed(() => {
-  const serie = (datos.value?.evolucionDiaria ?? []).slice(-7)
+  const serie = serieAgrupada.value.items.slice(-7)
   if (!serie.length) return []
   const max = Math.max(1, ...serie.map((d) => d.transaccionesTotales))
   return serie.map((d) => ({
@@ -406,15 +415,11 @@ const deltaExpiradas = computed(() =>
 )
 
 const puntosSparkRecaudacion = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.confirmadosClp)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.confirmadosClp)),
 )
 const puntosSparkExpiradas = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.reservasExpiradas)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.reservasExpiradas)),
 )
-
-watch([periodo, pasarela, estadoPago], () => {
-  void consultar()
-})
 
 watch(tokenEfectivo, () => {
   void consultar()
@@ -470,39 +475,19 @@ onBeforeUnmount(() => {
             <h1 class="op-cabecera__titulo">Reporte Financiero y de Pagos</h1>
 
             <div class="op-controles">
-              <label class="op-control">
-                <span class="sr-only">Período</span>
-                <select v-model="periodo" :disabled="cargando" aria-label="Período del reporte">
-                  <option v-for="op in opcionesPeriodo" :key="op.valor" :value="op.valor">
-                    {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <span v-for="chip in etiquetasFiltros" :key="chip" class="db-rango-chip">
+                {{ chip }}
+              </span>
 
-              <label class="op-control">
-                <span class="sr-only">Pasarela de pago</span>
-                <select v-model="pasarela" :disabled="cargando" aria-label="Filtrar por pasarela">
-                  <option value="">Pasarela: Todas</option>
-                  <option v-for="p in opcionesPasarela" :key="p.valor" :value="p.valor">
-                    Pasarela: {{ p.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <button type="button" class="db-btn-secundario" @click="emit('editar-filtros')">
+                Cambiar filtros
+              </button>
 
-              <label class="op-control">
-                <span class="sr-only">Estado de pago</span>
-                <select v-model="estadoPago" :disabled="cargando" aria-label="Filtrar por estado de pago">
-                  <option v-for="op in OPCIONES_ESTADO_PAGO" :key="op.valor" :value="op.valor">
-                    Estado Pago: {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
-
-              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarCsv">
+              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarPdf">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Exportar Reporte</span>
+                <span>Exportar PDF</span>
               </button>
             </div>
           </header>
@@ -515,7 +500,7 @@ onBeforeUnmount(() => {
             <!-- Fila de 5 KPIs -->
             <section class="op-kpis" aria-label="Indicadores financieros clave">
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Recaudación Confirmada (CLP)</span>
+                <span class="op-kpi__etiqueta">Recaudación Confirmada</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.recaudacionConfirmadaClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -583,7 +568,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Reembolsos y Cupones (CLP)</span>
+                <span class="op-kpi__etiqueta">Reembolsos y Cupones</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.reembolsosYCuponesClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -598,7 +583,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Reservas Expiradas (No pagadas)</span>
+                <span class="op-kpi__etiqueta">Reservas Expiradas</span>
                 <strong class="op-kpi__valor">{{ formatearEntero(datos.kpis.reservasExpiradas) }}</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
@@ -621,7 +606,9 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-flujo-recaudacion">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-flujo-recaudacion" class="op-card__titulo">
-                    Flujo de Recaudación y Estado de Transacciones (Diario)
+                    Flujo {{ textoGranularidad(serieAgrupada.granularidad, 'ms') }} de Recaudación y Transacciones · {{
+                      etiquetaRangoGrafico(rangoEfectivo.desde, rangoEfectivo.hasta)
+                    }}
                   </h2>
 
                   <div class="resumen-card__leyenda">
@@ -676,9 +663,9 @@ onBeforeUnmount(() => {
 
                       <rect
                         v-if="puntoActivo"
-                        :x="puntoActivo.cx - 8"
+                        :x="puntoActivo.cx - Math.max(8, puntoActivo.anchoBarra / 2 + 2)"
                         :y="PAD_SUP"
-                        width="16"
+                        :width="Math.max(16, puntoActivo.anchoBarra + 4)"
                         :height="ALTO_SVG - PAD_SUP - PAD_INF"
                         class="op-banda-activa"
                       />
@@ -727,7 +714,7 @@ onBeforeUnmount(() => {
                       }"
                     >
                       <strong>
-                        {{ formatearClpCompacto(puntoActivo.confirmadosClp) }} CLP | Confirmados: {{ formatearEntero(puntoActivo.transaccionesConfirmadas) }}
+                        {{ puntoActivo.fechaEtiqueta }} · {{ formatearClpCompacto(puntoActivo.confirmadosClp) }} CLP | Confirmados: {{ formatearEntero(puntoActivo.transaccionesConfirmadas) }}
                       </strong>
                     </div>
                   </div>
@@ -776,7 +763,7 @@ onBeforeUnmount(() => {
                     <li v-for="item in mediosNormalizados" :key="item.medioPago" class="op-donut-item">
                       <span class="leyenda-punto" :class="`cm-dot--${item.colorIdx}`" />
                       <span>
-                        {{ item.medioPago }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% ({{ formatearClpCompacto(item.montoClp) }})
+                        {{ item.medioPago }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% · {{ formatearClpCompacto(item.montoClp) }}
                       </span>
                     </li>
                   </ul>
@@ -803,7 +790,7 @@ onBeforeUnmount(() => {
                         <th scope="col" class="tabla-rutas__th">Reserva</th>
                         <th scope="col" class="tabla-rutas__th">Fecha/Hora</th>
                         <th scope="col" class="tabla-rutas__th">Medio de Pago</th>
-                        <th scope="col" class="tabla-rutas__th">Monto (CLP)</th>
+                        <th scope="col" class="tabla-rutas__th">Monto</th>
                         <th scope="col" class="tabla-rutas__th">Estado</th>
                         <th scope="col" class="tabla-rutas__th">Resultado</th>
                       </tr>
@@ -840,14 +827,14 @@ onBeforeUnmount(() => {
                   <div class="fn-devoluciones__fila">
                     <span class="fn-devoluciones__etiqueta">Cupones de Reembolso Emitidos</span>
                     <span class="fn-devoluciones__valor">
-                      {{ formatearEntero(datos.gestionDevoluciones.cuponesEmitidosCantidad) }} cupones ({{ formatearClp(datos.gestionDevoluciones.cuponesEmitidosClp) }})
+                      {{ formatearEntero(datos.gestionDevoluciones.cuponesEmitidosCantidad) }} cupones · {{ formatearClp(datos.gestionDevoluciones.cuponesEmitidosClp) }}
                     </span>
                   </div>
 
                   <div class="fn-devoluciones__fila">
                     <span class="fn-devoluciones__etiqueta">Cupones Utilizados</span>
                     <span class="fn-devoluciones__valor">
-                      {{ formatearEntero(datos.gestionDevoluciones.cuponesUtilizadosCantidad) }} canjes ({{ formatearClp(datos.gestionDevoluciones.cuponesUtilizadosClp) }})
+                      {{ formatearEntero(datos.gestionDevoluciones.cuponesUtilizadosCantidad) }} canjes · {{ formatearClp(datos.gestionDevoluciones.cuponesUtilizadosClp) }}
                     </span>
                   </div>
 
@@ -869,7 +856,7 @@ onBeforeUnmount(() => {
                         :key="m.motivo"
                         class="fn-devoluciones__valor"
                       >
-                        {{ m.motivo }} ({{ m.porcentaje.toFixed(0) }}%)
+                        {{ m.motivo }} · {{ m.porcentaje.toFixed(0) }}%
                       </li>
                     </ul>
                   </div>
