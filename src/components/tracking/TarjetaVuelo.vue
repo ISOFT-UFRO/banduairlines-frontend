@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ciudad } from '../../utils/tracking/aeropuertos'
-import { formatearDia, formatearHora, haceCuanto } from '../../utils/tracking/tiempo'
+import { formatearDia, formatearHora } from '../../utils/tracking/tiempo'
 import type { ResumenVuelo } from '../../types/tracking/tracking'
 import EstadoBadge from './EstadoBadge.vue'
 
 const props = defineProps<{ vuelo: ResumenVuelo; activo: boolean }>()
 
 // La tarjeta vive dentro de un <button>: solo admite contenido en línea (span, strong, svg).
+// Solo lo esencial; el detalle completo vive en el modal (InspectorVuelo).
 const vista = computed(() => {
   const v = props.vuelo
   return {
@@ -16,8 +17,6 @@ const vista = computed(() => {
     hora: formatearHora(v.salidaProgramada, v.origenIata),
     dia: formatearDia(v.salidaProgramada, v.origenIata),
     cancelado: v.estadoActual === 'CANCELADO',
-    retraso: v.estadoActual === 'RETRASADO' && v.retrasoMinutos > 0 ? `Retraso de ${v.retrasoMinutos} min` : '',
-    actualizado: haceCuanto(v.ultimaActualizacion),
   }
 })
 </script>
@@ -55,12 +54,6 @@ const vista = computed(() => {
         <strong class="tarjeta__hora">{{ vista.hora }}</strong>
         {{ vista.dia }}, hora local
       </span>
-      <span v-if="vista.retraso" class="tarjeta__retraso">{{ vista.retraso }}</span>
-    </span>
-
-    <span class="tarjeta__pie">
-      <span>Actualizado {{ vista.actualizado }}</span>
-      <span class="tarjeta__accion">{{ activo ? 'Seleccionado en inspector' : 'Ver detalle' }}</span>
     </span>
   </span>
 </template>
@@ -82,8 +75,7 @@ const vista = computed(() => {
   border-left-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
-.tarjeta__cabecera,
-.tarjeta__pie {
+.tarjeta__cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -158,22 +150,10 @@ const vista = computed(() => {
   font-size: var(--font-size-md);
   color: var(--color-secondary);
 }
-.tarjeta__retraso {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-warning);
-}
 .tarjeta--cancelada .tarjeta__extremo strong,
 .tarjeta--cancelada .tarjeta__hora {
   text-decoration: line-through;
   color: var(--color-danger);
-}
-.tarjeta__pie {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-.tarjeta__accion {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
 }
 .tarjeta__solo-lector {
   position: absolute;
