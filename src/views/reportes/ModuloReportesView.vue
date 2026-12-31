@@ -47,6 +47,7 @@ function navegar(destino: Pantalla) {
   <div class="modulo-reportes">
     <PanelReportesView
       v-if="pantalla === 'panel'"
+      :token="tokenSesion"
       @operacional="navegar('operacional')"
       @comercial="navegar('comercial')"
       @financiero="navegar('financiero')"
