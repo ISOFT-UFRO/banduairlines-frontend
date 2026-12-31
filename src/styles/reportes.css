@@ -57,6 +57,10 @@
   margin: 0 auto;
 }
 
+.ver-reporte__contenido {
+  max-width: 1680px;
+}
+
 .panel-reportes__contenido {
   max-width: 1200px;
 }
@@ -888,6 +892,7 @@
 }
 
 .modulo-reportes .op-control select {
+  max-width: 100%;
   height: 36px;
   padding: 0 0.75rem;
   border: 1px solid var(--rep-borde);
@@ -1266,9 +1271,14 @@
   }
 }
 
-@media (max-width: 900px) {
-  .op-grid-medio,
+@media (max-width: 1120px) {
   .op-grid-inferior {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .op-grid-medio {
     grid-template-columns: 1fr;
   }
 
