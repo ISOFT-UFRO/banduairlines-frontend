@@ -6,7 +6,7 @@ import {
 } from '../../services/reportes/panelReportesService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
+import { fechaLocal, imprimirReportePdf } from '../../utils/reportes/fechas'
 import type {
   DiaConsolidadoApi,
   ReporteResumenTresDiasResponse,
@@ -15,10 +15,6 @@ import '../../styles/reportes.css'
 
 const props = defineProps<{ token?: string }>()
 const emit = defineEmits<{
-  operacional: []
-  comercial: []
-  financiero: []
-  fidelizacion: []
   filtros: []
 }>()
 
@@ -67,9 +63,9 @@ function formatearFechaTabla(iso: string): string {
 
 function formatearTituloDia(iso: string, esHoy: boolean): string {
   const fecha = parsearIsoLocal(iso)
-  if (!fecha) return esHoy ? `${iso} (Hoy)` : iso
+  if (!fecha) return esHoy ? `${iso} · Hoy` : iso
   const texto = `${NOMBRES_DIAS[fecha.getDay()]} ${fecha.getDate()} de ${NOMBRES_MESES[fecha.getMonth()]}`
-  return esHoy ? `${texto} (Hoy)` : texto
+  return esHoy ? `${texto} · Hoy` : texto
 }
 
 function formatearEntero(valor: number): string {
@@ -216,31 +212,9 @@ async function consultar() {
   }
 }
 
-function exportarCsv() {
+function exportarPdf() {
   if (!datos.value) return
-  const filas = [
-    ['Fecha', 'Vuelos', 'Ocupacion %', 'Pasajeros', 'Puntualidad OTP %', 'Retraso Promedio (min)', 'Ingresos Tarifas CLP', 'Servicios Extras CLP', 'Total Recaudado CLP'],
-    ...datos.value.dias.map((d) => [
-      formatearFechaTabla(d.fecha),
-      String(d.vuelosTotales),
-      `${d.ocupacionPct}`,
-      String(d.pasajeros),
-      `${d.puntualidadOtpPct}`,
-      String(d.retrasoPromedioMin),
-      String(d.ingresoTarifasClp),
-      String(d.ingresosExtrasClp),
-      String(d.ingresosClp),
-    ]),
-  ]
-  const csv = filas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `resumen-general-${datos.value.desde}-${datos.value.hasta}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte General (${datos.value.desde} al ${datos.value.hasta}) exportado en formato CSV.`
+  imprimirReportePdf()
 }
 
 // --- Tarjetas Día a Día ---
@@ -260,8 +234,8 @@ const diasDetalle = computed(() => {
       numeroDia: idx + 1,
       titulo: formatearTituloDia(dia.fecha, esHoy),
       fechaCorta: esHoy ? 'Hoy' : formatearFechaCorta(dia.fecha),
-      fechaTabla: esHoy ? `${formatearFechaTabla(dia.fecha)} (Hoy)` : formatearFechaTabla(dia.fecha),
-      detalleVuelos: partesVuelo.length ? `(${partesVuelo.join(', ')})` : '',
+      fechaTabla: esHoy ? `${formatearFechaTabla(dia.fecha)} · Hoy` : formatearFechaTabla(dia.fecha),
+      detalleVuelos: partesVuelo.length ? `· ${partesVuelo.join(', ')}` : '',
     }
   })
 })
@@ -432,7 +406,7 @@ onBeforeUnmount(() => {
           <!-- Cabecera -->
           <header class="op-cabecera">
             <div>
-              <h1 class="op-cabecera__titulo">Reporte General — Últimos 3 Días (Día a Día)</h1>
+              <h1 class="op-cabecera__titulo">Reporte General — Últimos 3 Días</h1>
               <p class="db-subtitulo-cabecera">{{ subtituloDias }}</p>
             </div>
 
@@ -445,30 +419,14 @@ onBeforeUnmount(() => {
                 Filtrar reportes
               </button>
 
-              <button type="button" class="db-btn-secundario" :disabled="!datos" @click="exportarCsv">
+              <button type="button" class="db-btn-secundario" :disabled="!datos" @click="exportarPdf">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Exportar Reporte</span>
+                <span>Exportar PDF</span>
               </button>
             </div>
           </header>
-
-          <!-- Accesos rápidos a los reportes detallados -->
-          <nav class="db-accesos" aria-label="Reportes especializados">
-            <button type="button" class="db-btn-secundario" @click="emit('operacional')">
-              Reporte operacional
-            </button>
-            <button type="button" class="db-btn-secundario" @click="emit('comercial')">
-              Reporte comercial
-            </button>
-            <button type="button" class="db-btn-secundario" @click="emit('financiero')">
-              Reporte financiero
-            </button>
-            <button type="button" class="db-btn-secundario" @click="emit('fidelizacion')">
-              Marketing y fidelización
-            </button>
-          </nav>
 
           <div v-if="cargando" class="reporte-estado" role="status" aria-live="polite">
             Consultando resumen de los últimos 3 días...
@@ -478,7 +436,7 @@ onBeforeUnmount(() => {
             <!-- 5 KPIs consolidados -->
             <section class="op-kpis" aria-label="Indicadores consolidados de 3 días">
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ingresos Totales (3 Días) (CLP)</span>
+                <span class="op-kpi__etiqueta">Ingresos Totales</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.ingresosTotalesClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -492,7 +450,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ocupación Promedio (Load Factor)</span>
+                <span class="op-kpi__etiqueta">Ocupación Promedio</span>
                 <strong class="op-kpi__valor">{{ datos.kpis.ocupacionPromedioPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
@@ -509,7 +467,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Puntualidad General (OTP)</span>
+                <span class="op-kpi__etiqueta">Puntualidad General</span>
                 <strong class="op-kpi__valor">{{ datos.kpis.puntualidadOtpPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
@@ -549,7 +507,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Desglose Día a Día -->
-            <h2 class="db-seccion-titulo">Desglose Día a Día (Últimos 3 Días)</h2>
+            <h2 class="db-seccion-titulo">Desglose Día a Día</h2>
 
             <p v-if="diasDetalle.length === 0" class="op-estado-vacio">
               Sin registros para el período seleccionado
@@ -598,7 +556,7 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-comp-ingresos">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-comp-ingresos" class="op-card__titulo">
-                    Comparativa Diaria (Ingresos y Pasajeros)
+                    Comparativa Diaria de Ingresos y Pasajeros
                   </h2>
 
                   <div class="resumen-card__leyenda">
@@ -676,17 +634,17 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-comp-otp">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-comp-otp" class="op-card__titulo">
-                    Comparativa Diaria (Puntualidad OTP y Retrasos)
+                    Comparativa Diaria de Puntualidad y Retrasos
                   </h2>
 
                   <div class="resumen-card__leyenda">
                     <span class="leyenda-item">
                       <span class="leyenda-punto op-dot--otp" />
-                      Puntualidad OTP (%)
+                      Puntualidad OTP
                     </span>
                     <span class="leyenda-item">
                       <span class="leyenda-punto op-dot--retrasado" />
-                      Retraso Promedio (min)
+                      Retraso Promedio
                     </span>
                   </div>
                 </div>
@@ -776,11 +734,11 @@ onBeforeUnmount(() => {
                       <th scope="col" class="tabla-rutas__th">Vuelos</th>
                       <th scope="col" class="tabla-rutas__th">Ocupación %</th>
                       <th scope="col" class="tabla-rutas__th">Pasajeros</th>
-                      <th scope="col" class="tabla-rutas__th">Puntualidad (OTP)</th>
+                      <th scope="col" class="tabla-rutas__th">Puntualidad OTP</th>
                       <th scope="col" class="tabla-rutas__th">Retraso Promedio</th>
-                      <th scope="col" class="tabla-rutas__th">Ingresos Tarifas (CLP)</th>
-                      <th scope="col" class="tabla-rutas__th">Servicios Extras (CLP)</th>
-                      <th scope="col" class="tabla-rutas__th">Total Recaudado (CLP)</th>
+                      <th scope="col" class="tabla-rutas__th">Ingresos Tarifas</th>
+                      <th scope="col" class="tabla-rutas__th">Servicios Extras</th>
+                      <th scope="col" class="tabla-rutas__th">Total Recaudado</th>
                     </tr>
                   </thead>
                   <tbody>
