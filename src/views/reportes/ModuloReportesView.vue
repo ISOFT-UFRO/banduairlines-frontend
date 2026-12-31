@@ -3,13 +3,14 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PanelReportesView from './PanelReportesView.vue'
 import ReportesView from './ReportesView.vue'
 import ReporteOperacionalView from './ReporteOperacionalView.vue'
+import ReporteComercialView from './ReporteComercialView.vue'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
 
 const props = defineProps<{ token?: string }>()
 defineEmits<{ 'request-login': [] }>()
 
-type Pantalla = 'panel' | 'filtros' | 'operacional'
+type Pantalla = 'panel' | 'filtros' | 'operacional' | 'comercial'
 const pantalla = ref<Pantalla>('panel')
 const tokenCompartido = ref<string | undefined>()
 
@@ -45,6 +46,7 @@ function navegar(destino: Pantalla) {
     <PanelReportesView
       v-if="pantalla === 'panel'"
       @operacional="navegar('operacional')"
+      @comercial="navegar('comercial')"
       @filtros="navegar('filtros')"
     />
     <ReportesView
@@ -54,6 +56,11 @@ function navegar(destino: Pantalla) {
     />
     <ReporteOperacionalView
       v-else-if="pantalla === 'operacional'"
+      :token="tokenSesion"
+      @volver="navegar('panel')"
+    />
+    <ReporteComercialView
+      v-else-if="pantalla === 'comercial'"
       :token="tokenSesion"
       @volver="navegar('panel')"
     />
