@@ -29,6 +29,14 @@ export default [
           title: 'Reporte Comercial y de Ventas',
         },
       },
+      {
+        path: 'financiero',
+        name: 'reportes-financiero',
+        component: () => import('../../views/reportes/ReporteFinancieroView.vue'),
+        meta: {
+          title: 'Reporte Financiero y de Pagos',
+        },
+      },
     ],
   },
 ]
