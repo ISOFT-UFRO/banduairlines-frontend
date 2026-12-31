@@ -20,7 +20,11 @@ import {
 } from '../../services/reportes/reporteFidelizacionService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
+import {
+  fechaLocal,
+  formatearFechaVisual,
+  type FiltroAplicadoReporte,
+} from '../../utils/reportes/fechas'
 import type {
   ClaseCabinaOperacional,
   ReporteOperacionalResponse,
@@ -41,17 +45,27 @@ import type {
 } from '../../types/reportes/reporteFidelizacion'
 import '../../styles/reportes.css'
 
-const props = defineProps<{ token?: string; destinoRegreso?: string }>()
+const props = defineProps<{
+  token?: string
+  destinoRegreso?: string
+  tipoInicial?: 'operacional' | 'comercial' | 'financiero' | 'fidelizacion'
+  filtrosGuardados?: Partial<Record<'operacional' | 'comercial' | 'financiero' | 'fidelizacion', FiltroAplicadoReporte>>
+}>()
 const emit = defineEmits<{
   regresar: []
-  abrir: [destino: 'operacional' | 'comercial' | 'financiero' | 'fidelizacion']
+  aplicar: [tipo: 'operacional' | 'comercial' | 'financiero' | 'fidelizacion', filtro: FiltroAplicadoReporte]
+  abrir: [destino: 'operacional' | 'comercial' | 'financiero' | 'fidelizacion', filtro: FiltroAplicadoReporte, generarPdf?: boolean]
 }>()
 
 type TipoReporteFiltro = 'operacional' | 'comercial' | 'financiero' | 'fidelizacion'
-type PresetTemporal = 'hoy' | '7d' | '30d' | 'mes' | 'trimestre' | 'personalizado'
-type FormatoSalida = 'WEB' | 'PDF' | 'CSV'
+type PresetTemporal = 'hoy' | '7d' | '30d' | 'mes' | 'trimestre' | 'historial' | 'personalizado'
+type FormatoSalida = 'WEB' | 'PDF'
 
-const tipoReporte = ref<TipoReporteFiltro>('operacional')
+const hoyIso = fechaLocal(new Date())
+const fechaMinimaPorTipo = ref<Partial<Record<TipoReporteFiltro, string>>>({})
+const fechaMinimaActual = computed(() => fechaMinimaPorTipo.value[tipoReporte.value] ?? '')
+
+const tipoReporte = ref<TipoReporteFiltro>(props.tipoInicial ?? 'operacional')
 const presetTemporal = ref<PresetTemporal>('30d')
 const formatoSalida = ref<FormatoSalida>('WEB')
 
@@ -63,19 +77,55 @@ function rangoDesdePreset(preset: PresetTemporal): { inicio: string; fin: string
   else if (preset === '30d') inicioDate.setDate(finDate.getDate() - 29)
   else if (preset === 'mes') inicioDate.setDate(1)
   else if (preset === 'trimestre') inicioDate.setDate(finDate.getDate() - 89)
-  return { inicio: fechaLocal(inicioDate), fin: fechaLocal(finDate) }
+  let inicio = preset === 'historial' && fechaMinimaActual.value
+    ? fechaMinimaActual.value
+    : fechaLocal(inicioDate)
+  const fin = hoyIso
+  if (fechaMinimaActual.value && inicio < fechaMinimaActual.value) {
+    inicio = fechaMinimaActual.value
+  }
+  if (inicio > fin) inicio = fin
+  return { inicio, fin }
 }
 
+const guardadoInicial = props.filtrosGuardados?.[tipoReporte.value]
 const inicial = rangoDesdePreset('30d')
-const fechaInicio = ref(inicial.inicio)
-const fechaFin = ref(inicial.fin)
-const rutaId = ref<number | ''>('')
-const claseCabina = ref<ClaseCabinaOperacional>('')
-const packTarifarioId = ref<number | ''>('')
-const pasarela = ref('')
-const estadoPago = ref<EstadoPagoFiltro>('')
-const nivelSocio = ref<NivelSocioFiltro>('')
-const promocionId = ref<number | ''>('')
+const fechaInicio = ref(guardadoInicial?.desde && guardadoInicial.desde <= hoyIso ? guardadoInicial.desde : inicial.inicio)
+const fechaFin = ref(guardadoInicial?.hasta && guardadoInicial.hasta <= hoyIso ? guardadoInicial.hasta : inicial.fin)
+const rutaId = ref<number | ''>(guardadoInicial?.rutaId ?? '')
+const claseCabina = ref<ClaseCabinaOperacional>(guardadoInicial?.claseCabina ?? '')
+const packTarifarioId = ref<number | ''>(guardadoInicial?.packTarifarioId ?? '')
+const pasarela = ref(guardadoInicial?.pasarela ?? '')
+const estadoPago = ref<EstadoPagoFiltro>(guardadoInicial?.estadoPago ?? '')
+const nivelSocio = ref<NivelSocioFiltro>(guardadoInicial?.nivelSocio ?? '')
+const promocionId = ref<number | ''>(guardadoInicial?.promocionId ?? '')
+
+function construirFiltroActual(): FiltroAplicadoReporte {
+  const ruta = typeof rutaId.value === 'number'
+    ? rutas.value.find((r) => r.id === rutaId.value)
+    : undefined
+  const pack = typeof packTarifarioId.value === 'number'
+    ? packs.value.find((p) => p.id === packTarifarioId.value)
+    : undefined
+  const promo = typeof promocionId.value === 'number'
+    ? promociones.value.find((pr) => pr.id === promocionId.value)
+    : undefined
+
+  return {
+    desde: fechaInicio.value,
+    hasta: fechaFin.value,
+    rutaId: rutaId.value,
+    rutaEtiqueta: ruta ? `${ruta.origenCodigoIata} → ${ruta.destinoCodigoIata}` : undefined,
+    claseCabina: claseCabina.value,
+    packTarifarioId: packTarifarioId.value,
+    packEtiqueta: pack?.nombre,
+    pasarela: pasarela.value,
+    estadoPago: estadoPago.value,
+    nivelSocio: nivelSocio.value,
+    promocionId: promocionId.value,
+    promocionEtiqueta: promo?.codigo,
+  }
+}
 
 const rutas = ref<RutaCatalogoApi[]>([])
 const packs = ref<PackTarifarioCatalogoApi[]>([])
@@ -113,6 +163,13 @@ function aplicarPreset(preset: PresetTemporal) {
   const { inicio, fin } = rangoDesdePreset(preset)
   fechaInicio.value = inicio
   fechaFin.value = fin
+  void consultar()
+}
+
+function ejecutarGenerarReporte() {
+  const filtro = construirFiltroActual()
+  emit('aplicar', tipoReporte.value, filtro)
+  emit('abrir', tipoReporte.value, filtro, formatoSalida.value === 'PDF')
 }
 
 function restablecerFiltros() {
@@ -125,6 +182,7 @@ function restablecerFiltros() {
   nivelSocio.value = ''
   promocionId.value = ''
   formatoSalida.value = 'WEB'
+  emit('aplicar', tipoReporte.value, construirFiltroActual())
   void consultar()
 }
 
@@ -190,7 +248,7 @@ const resumenNumerico = computed(() => {
   if (tipoReporte.value === 'comercial' && datosComercial.value) {
     const k = datosComercial.value.kpis
     return [
-      { etiqueta: 'Ingresos (CLP)', valor: formatearClp(k.ingresosTotalesClp) },
+      { etiqueta: 'Ingresos', valor: formatearClp(k.ingresosTotalesClp) },
       { etiqueta: 'Boletos', valor: formatearEntero(k.boletosVendidos) },
       { etiqueta: 'Ticket Promedio', valor: formatearClp(k.ticketPromedioClp) },
       { etiqueta: 'Ocupación', valor: `${k.ocupacionComercialPct.toFixed(1)}%` },
@@ -199,7 +257,7 @@ const resumenNumerico = computed(() => {
   if (tipoReporte.value === 'financiero' && datosFinanciero.value) {
     const k = datosFinanciero.value.kpis
     return [
-      { etiqueta: 'Recaudado (CLP)', valor: formatearClp(k.recaudacionConfirmadaClp) },
+      { etiqueta: 'Recaudado', valor: formatearClp(k.recaudacionConfirmadaClp) },
       { etiqueta: 'Pagos', valor: formatearEntero(k.pagosProcesados) },
       { etiqueta: 'Tasa de Éxito', valor: `${k.tasaExitoPagoPct.toFixed(1)}%` },
       { etiqueta: 'Expiradas', valor: formatearEntero(k.reservasExpiradas) },
@@ -285,22 +343,53 @@ async function cargarCatalogos() {
   promociones.value = resPromos.status === 'fulfilled' ? resPromos.value : []
 }
 
-function exportarPreviewCsv() {
-  const { columnas, filas } = previewTabla.value
-  if (!columnas.length) return
-  const lineas = [columnas, ...filas]
-  const csv = lineas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `reporte-${tipoReporte.value}-${fechaInicio.value}-${fechaFin.value}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte (${fechaInicio.value} al ${fechaFin.value}) exportado en CSV.`
+function registrarFechaMinima(tipo: TipoReporteFiltro, valor?: string | null) {
+  if (valor && /^\d{4}-\d{2}-\d{2}$/.test(valor.trim())) {
+    fechaMinimaPorTipo.value = {
+      ...fechaMinimaPorTipo.value,
+      [tipo]: valor.trim(),
+    }
+  }
+}
+
+function normalizarRangoFechas(): boolean {
+  let cambio = false
+  let ini = fechaInicio.value
+  let fin = fechaFin.value
+  const min = fechaMinimaActual.value
+
+  if (fin > hoyIso) {
+    fin = hoyIso
+    cambio = true
+  }
+  if (ini > hoyIso) {
+    ini = hoyIso
+    cambio = true
+  }
+  if (min) {
+    if (ini < min) {
+      ini = min
+      cambio = true
+    }
+    if (fin < min) {
+      fin = min
+      cambio = true
+    }
+  }
+  if (ini > fin) {
+    ini = fin
+    cambio = true
+  }
+
+  if (cambio) {
+    fechaInicio.value = ini
+    fechaFin.value = fin
+  }
+  return cambio
 }
 
 async function consultar() {
+  if (normalizarRangoFechas()) return
   const id = ++solicitud
   error.value = ''
   cargando.value = true
@@ -311,6 +400,7 @@ async function consultar() {
   datosFidelizacion.value = null
 
   try {
+    emit('aplicar', tipoReporte.value, construirFiltroActual())
     if (tipoReporte.value === 'operacional') {
       const resp = await obtenerReporteOperacional(
         {
@@ -322,7 +412,11 @@ async function consultar() {
         },
         tokenEfectivo.value,
       )
-      if (id === solicitud) datosOperacional.value = resp
+      if (id === solicitud) {
+        datosOperacional.value = resp
+        registrarFechaMinima('operacional', resp.fechaMinimaDisponible)
+        normalizarRangoFechas()
+      }
     } else if (tipoReporte.value === 'comercial') {
       const resp = await obtenerReporteComercial(
         {
@@ -334,7 +428,11 @@ async function consultar() {
         },
         tokenEfectivo.value,
       )
-      if (id === solicitud) datosComercial.value = resp
+      if (id === solicitud) {
+        datosComercial.value = resp
+        registrarFechaMinima('comercial', resp.fechaMinimaDisponible)
+        normalizarRangoFechas()
+      }
     } else if (tipoReporte.value === 'financiero') {
       const resp = await obtenerReporteFinanciero(
         {
@@ -346,7 +444,11 @@ async function consultar() {
         },
         tokenEfectivo.value,
       )
-      if (id === solicitud) datosFinanciero.value = resp
+      if (id === solicitud) {
+        datosFinanciero.value = resp
+        registrarFechaMinima('financiero', resp.fechaMinimaDisponible)
+        normalizarRangoFechas()
+      }
     } else if (tipoReporte.value === 'fidelizacion') {
       const resp = await obtenerReporteFidelizacion(
         {
@@ -358,12 +460,11 @@ async function consultar() {
         },
         tokenEfectivo.value,
       )
-      if (id === solicitud) datosFidelizacion.value = resp
-    }
-
-    if (id === solicitud) {
-      if (formatoSalida.value === 'CSV') exportarPreviewCsv()
-      else if (formatoSalida.value === 'PDF') window.print()
+      if (id === solicitud) {
+        datosFidelizacion.value = resp
+        registrarFechaMinima('fidelizacion', resp.fechaMinimaDisponible)
+        normalizarRangoFechas()
+      }
     }
   } catch (e) {
     if (id === solicitud) error.value = e instanceof Error ? e.message : 'Error de consulta'
@@ -377,7 +478,27 @@ function regresar() {
   if (props.destinoRegreso) window.location.assign(props.destinoRegreso)
 }
 
-watch(tipoReporte, () => {
+watch(
+  [fechaInicio, fechaFin, rutaId, claseCabina, packTarifarioId, pasarela, estadoPago, nivelSocio, promocionId],
+  () => {
+    emit('aplicar', tipoReporte.value, construirFiltroActual())
+    void consultar()
+  },
+)
+
+watch(tipoReporte, (nuevo) => {
+  const guardado = props.filtrosGuardados?.[nuevo]
+  if (guardado) {
+    if (guardado.desde) fechaInicio.value = guardado.desde
+    if (guardado.hasta) fechaFin.value = guardado.hasta
+    if (guardado.rutaId !== undefined) rutaId.value = guardado.rutaId
+    if (guardado.claseCabina !== undefined) claseCabina.value = guardado.claseCabina
+    if (guardado.packTarifarioId !== undefined) packTarifarioId.value = guardado.packTarifarioId
+    if (guardado.pasarela !== undefined) pasarela.value = guardado.pasarela
+    if (guardado.estadoPago !== undefined) estadoPago.value = guardado.estadoPago
+    if (guardado.nivelSocio !== undefined) nivelSocio.value = guardado.nivelSocio
+    if (guardado.promocionId !== undefined) promocionId.value = guardado.promocionId
+  }
   void consultar()
 })
 
@@ -435,7 +556,7 @@ onBeforeUnmount(() => {
 
           <div class="fa-grid">
             <!-- Columna izquierda: Filtros de configuración -->
-            <form class="op-card fa-columna" @submit.prevent="consultar()">
+            <form class="op-card fa-columna" @submit.prevent="ejecutarGenerarReporte">
               <h2 class="op-card__titulo">Filtros de Configuración</h2>
 
               <p class="fa-grupo-titulo">Tipo de reporte</p>
@@ -453,11 +574,25 @@ onBeforeUnmount(() => {
               <div class="fa-campos-2">
                 <label class="fa-campo">
                   Desde
-                  <input v-model="fechaInicio" type="date" required @change="presetTemporal = 'personalizado'" />
+                  <input
+                    v-model="fechaInicio"
+                    type="date"
+                    :min="fechaMinimaActual || undefined"
+                    :max="fechaFin || hoyIso"
+                    required
+                    @change="presetTemporal = 'personalizado'"
+                  />
                 </label>
                 <label class="fa-campo">
                   Hasta
-                  <input v-model="fechaFin" type="date" required @change="presetTemporal = 'personalizado'" />
+                  <input
+                    v-model="fechaFin"
+                    type="date"
+                    :min="fechaInicio || fechaMinimaActual || undefined"
+                    :max="hoyIso"
+                    required
+                    @change="presetTemporal = 'personalizado'"
+                  />
                 </label>
               </div>
               <div class="fa-presets" role="group" aria-label="Rangos rápidos">
@@ -468,6 +603,7 @@ onBeforeUnmount(() => {
                     { k: '30d' as const, l: 'Últimos 30 días' },
                     { k: 'mes' as const, l: 'Este Mes' },
                     { k: 'trimestre' as const, l: 'Trimestre' },
+                    ...(fechaMinimaActual ? [{ k: 'historial' as const, l: 'Historial completo' }] : []),
                   ]"
                   :key="p.k"
                   type="button"
@@ -478,6 +614,13 @@ onBeforeUnmount(() => {
                   {{ p.l }}
                 </button>
               </div>
+              <p class="fa-ayuda-rango">
+                {{
+                  fechaMinimaActual
+                    ? `Historial disponible: ${formatearFechaVisual(fechaMinimaActual)} — Hoy`
+                    : `Selección disponible hasta hoy (${formatearFechaVisual(hoyIso)})`
+                }}
+              </p>
 
               <template v-if="tipoReporte === 'operacional' || tipoReporte === 'comercial'">
                 <p class="fa-grupo-titulo">Rutas, cabina y tarifas</p>
@@ -486,7 +629,7 @@ onBeforeUnmount(() => {
                   <select v-model="rutaId" :disabled="cargando">
                     <option value="">Todas las rutas activas</option>
                     <option v-for="r in rutas" :key="r.id" :value="r.id">
-                      {{ r.origenCodigoIata }} → {{ r.destinoCodigoIata }} ({{ r.origenCiudad }} → {{ r.destinoCiudad }})
+                      {{ r.origenCodigoIata }} → {{ r.destinoCodigoIata }} · {{ r.origenCiudad }} a {{ r.destinoCiudad }}
                     </option>
                   </select>
                 </label>
@@ -569,15 +712,7 @@ onBeforeUnmount(() => {
                   :class="{ 'fa-formato--activo': formatoSalida === 'PDF' }"
                   @click="formatoSalida = 'PDF'"
                 >
-                  Imprimir / PDF
-                </button>
-                <button
-                  type="button"
-                  class="fa-formato"
-                  :class="{ 'fa-formato--activo': formatoSalida === 'CSV' }"
-                  @click="formatoSalida = 'CSV'"
-                >
-                  CSV
+                  Generar en PDF
                 </button>
               </div>
 
@@ -619,7 +754,13 @@ onBeforeUnmount(() => {
 
               <div>
                 <p class="fa-grupo-titulo">Resumen del reporte</p>
-                <p v-if="cargando" class="op-estado-vacio">Consultando registros en backend...</p>
+                <div v-if="error" class="alerta-reportes alerta-reportes--error" role="alert">
+                  <span>{{ error }}</span>
+                  <button type="button" class="alerta-reportes__reintentar" @click="consultar()">
+                    Reintentar
+                  </button>
+                </div>
+                <p v-else-if="cargando" class="op-estado-vacio">Consultando registros en backend...</p>
                 <p v-else-if="resumenNumerico.length === 0" class="op-estado-vacio">
                   Sin registros para el período seleccionado
                 </p>
@@ -662,7 +803,7 @@ onBeforeUnmount(() => {
               </div>
 
               <div class="db-accesos">
-                <button type="button" class="db-btn-secundario" @click="emit('abrir', tipoReporte)">
+                <button type="button" class="db-btn-secundario" @click="emit('abrir', tipoReporte, construirFiltroActual())">
                   Abrir vista completa del reporte
                 </button>
               </div>
