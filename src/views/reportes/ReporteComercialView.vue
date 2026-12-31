@@ -1,39 +1,44 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
-import {
-  calcularRangoPeriodo,
-  obtenerRutasActivas,
-} from '../../services/reportes/reporteOperacionalService'
-import {
-  obtenerPacksActivos,
-  obtenerReporteComercial,
-} from '../../services/reportes/reporteComercialService'
+import { calcularRangoPeriodo } from '../../services/reportes/reporteOperacionalService'
+import { obtenerReporteComercial } from '../../services/reportes/reporteComercialService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
-import type { PeriodoOperacional, RutaCatalogoApi } from '../../types/reportes/reporteOperacional'
-import type {
-  PackTarifarioCatalogoApi,
-  ReporteComercialResponse,
-} from '../../types/reportes/reporteComercial'
+import {
+  agruparSerieTemporal,
+  detectarPeriodoInicial,
+  etiquetaPeriodoAplicado,
+  etiquetaRangoGrafico,
+  imprimirReportePdf,
+  textoGranularidad,
+  type FiltroAplicadoReporte,
+} from '../../utils/reportes/fechas'
+import type { PeriodoOperacional } from '../../types/reportes/reporteOperacional'
+import type { ReporteComercialResponse } from '../../types/reportes/reporteComercial'
 import '../../styles/reportes.css'
 
-const props = defineProps<{ token?: string }>()
+const props = defineProps<{ token?: string; filtrosIniciales?: FiltroAplicadoReporte; autoPdf?: boolean }>()
 const emit = defineEmits<{
   volver: []
+  'editar-filtros': []
+  'pdf-generado': []
   'request-login': []
 }>()
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
 
-const periodo = ref<PeriodoOperacional>('30d')
-const rutaId = ref<number | ''>('')
-const packTarifarioId = ref<number | ''>('')
+const inicioPeriodo = detectarPeriodoInicial(
+  props.filtrosIniciales?.desde,
+  props.filtrosIniciales?.hasta,
+  calcularRangoPeriodo,
+)
+const periodo = ref<PeriodoOperacional | 'custom'>(inicioPeriodo.periodo)
+const rangoPersonalizado = ref(inicioPeriodo.rangoPersonalizado)
+const rutaId = ref<number | ''>(props.filtrosIniciales?.rutaId ?? '')
+const packTarifarioId = ref<number | ''>(props.filtrosIniciales?.packTarifarioId ?? '')
 
-const rutas = ref<RutaCatalogoApi[]>([])
-const packs = ref<PackTarifarioCatalogoApi[]>([])
 const datos = ref<ReporteComercialResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
@@ -52,11 +57,26 @@ const tokenEfectivo = computed(() => {
   return tokenCompartido.value
 })
 
-const opcionesPeriodo = computed(() => [
-  { valor: '30d' as const, etiqueta: `Últimos 30 días (${formatearRangoCorto('30d')})` },
-  { valor: '14d' as const, etiqueta: `Últimos 14 días (${formatearRangoCorto('14d')})` },
-  { valor: '7d' as const, etiqueta: `Últimos 7 días (${formatearRangoCorto('7d')})` },
-])
+const rangoEfectivo = computed(() =>
+  periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value),
+)
+
+const etiquetasFiltros = computed(() => {
+  const chips = [etiquetaPeriodoAplicado(rangoEfectivo.value.desde, rangoEfectivo.value.hasta)]
+  if (typeof rutaId.value === 'number') {
+    chips.push(`Ruta: ${props.filtrosIniciales?.rutaEtiqueta ?? `#${rutaId.value}`}`)
+  } else {
+    chips.push('Ruta: Todas')
+  }
+  if (typeof packTarifarioId.value === 'number') {
+    chips.push(`Pack: ${props.filtrosIniciales?.packEtiqueta ?? `#${packTarifarioId.value}`}`)
+  } else {
+    chips.push('Pack: Todos')
+  }
+  return chips
+})
 
 const ANCHO_SVG = 640
 const ALTO_SVG = 190
@@ -65,25 +85,11 @@ const PAD_DER = 42
 const PAD_SUP = 18
 const PAD_INF = 18
 
-const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
 const ETIQUETA_EXTRA: Record<string, string> = {
   ASIENTO_PREFERENTE: 'Selección de Asiento',
   EQUIPAJE_CABINA: 'Equipaje de Cabina',
   EQUIPAJE_BODEGA: 'Equipaje en Bodega',
   EMBARQUE_PRIORITARIO: 'Embarque Prioritario',
-}
-
-function formatearFechaCorta(iso: string): string {
-  const partes = iso.split('-')
-  if (partes.length !== 3) return iso
-  const mesIdx = Number(partes[1]) - 1
-  return `${partes[2]} ${MESES_CORTOS[mesIdx] ?? partes[1]}`
-}
-
-function formatearRangoCorto(p: PeriodoOperacional): string {
-  const r = calcularRangoPeriodo(p)
-  return `${formatearFechaCorta(r.desde)} - ${formatearFechaCorta(r.hasta)}`
 }
 
 function formatearEntero(valor: number): string {
@@ -195,26 +201,19 @@ async function sincronizarTokenCompartido() {
   tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
 }
 
-async function cargarCatalogos() {
-  const [resRutas, resPacks] = await Promise.allSettled([
-    obtenerRutasActivas(tokenEfectivo.value),
-    obtenerPacksActivos(tokenEfectivo.value),
-  ])
-  rutas.value = resRutas.status === 'fulfilled' ? resRutas.value : []
-  packs.value = resPacks.status === 'fulfilled' ? resPacks.value : []
-}
-
 async function consultar() {
   const id = ++solicitud
   error.value = ''
   cargando.value = true
   indiceHover.value = null
 
-  const { desde, hasta } = calcularRangoPeriodo(periodo.value)
+  const { desde, hasta } = periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value)
   try {
     const respuesta = await obtenerReporteComercial(
       {
-        periodo: periodo.value,
+        periodo: periodo.value === 'custom' ? '30d' : periodo.value,
         desde,
         hasta,
         ...(typeof rutaId.value === 'number' ? { rutaId: rutaId.value } : {}),
@@ -222,7 +221,12 @@ async function consultar() {
       },
       tokenEfectivo.value,
     )
-    if (id === solicitud) datos.value = respuesta
+    if (id === solicitud) {
+      datos.value = respuesta
+      if (props.autoPdf) {
+        imprimirReportePdf(() => emit('pdf-generado'))
+      }
+    }
   } catch (e) {
     if (id === solicitud) {
       datos.value = null
@@ -240,52 +244,47 @@ function manejarVolver() {
   }
 }
 
-function exportarCsv() {
+function exportarPdf() {
   if (!datos.value) return
-  const filas = [
-    ['Ruta', 'Origen/Destino', 'Boletos Vendidos', 'Ocupacion %', 'Ingreso Tarifas CLP', 'Ingreso Extras CLP', 'Total Recaudado CLP'],
-    ...datos.value.rutasRentables.map((r) => [
-      r.rutaIata,
-      r.origenDestino,
-      String(r.boletosVendidos),
-      `${r.ocupacionPct}`,
-      String(r.ingresoTarifasClp),
-      String(r.ingresoExtrasClp),
-      String(r.totalRecaudadoClp),
-    ]),
-  ]
-  const csv = filas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `reporte-comercial-${datos.value.desde}-${datos.value.hasta}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte Comercial (${datos.value.desde} al ${datos.value.hasta}) exportado en formato CSV.`
+  imprimirReportePdf()
 }
 
-// --- Geometría del gráfico de evolución diaria (Ingresos CLP + Boletos Vendidos) ---
+// --- Geometría del gráfico de evolución (Ingresos CLP + Boletos Vendidos) ---
+const serieAgrupada = computed(() =>
+  agruparSerieTemporal(
+    datos.value?.evolucionDiaria ?? [],
+    rangoEfectivo.value.desde,
+    rangoEfectivo.value.hasta,
+    (clave, etiqueta) => ({
+      fecha: clave,
+      fechaEtiqueta: etiqueta,
+      ingresosClp: 0,
+      boletosVendidos: 0,
+    }),
+    (dest, item) => {
+      dest.ingresosClp += item.ingresosClp
+      dest.boletosVendidos += item.boletosVendidos
+    },
+  ),
+)
+
 const maxIngresosGrafico = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
-  const max = Math.max(0, ...serie.map((d) => d.ingresosClp))
+  const max = Math.max(0, ...serieAgrupada.value.items.map((d) => d.ingresosClp))
   return max > 0 ? max * 1.12 : 1
 })
 
 const maxBoletosGrafico = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
-  const max = Math.max(0, ...serie.map((d) => d.boletosVendidos))
+  const max = Math.max(0, ...serieAgrupada.value.items.map((d) => d.boletosVendidos))
   return max > 0 ? max * 1.12 : 1
 })
 
 const puntosGrafico = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
+  const serie = serieAgrupada.value.items
   const n = serie.length
   if (!n) return []
 
   const anchoUtil = ANCHO_SVG - PAD_IZQ - PAD_DER
   const altoUtil = ALTO_SVG - PAD_SUP - PAD_INF
-  const hoyIso = fechaLocal(new Date())
 
   return serie.map((item, i) => {
     const cx = n === 1
@@ -295,7 +294,6 @@ const puntosGrafico = computed(() => {
     const yBoletos = PAD_SUP + (1 - Math.max(0, item.boletosVendidos) / maxBoletosGrafico.value) * altoUtil
     return {
       ...item,
-      fechaEtiqueta: item.fecha === hoyIso ? 'Hoy' : formatearFechaCorta(item.fecha),
       cx,
       yIngresos,
       yBoletos,
@@ -439,32 +437,26 @@ const deltaOcupacion = computed(() =>
 )
 
 const puntosSparkIngresos = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.ingresosClp)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.ingresosClp)),
 )
 const puntosSparkBoletos = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.boletosVendidos)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.boletosVendidos)),
 )
 const puntosSparkTicket = computed(() =>
   construirSparkline(
-    (datos.value?.evolucionDiaria ?? []).map((d) =>
+    serieAgrupada.value.items.map((d) =>
       d.boletosVendidos > 0 ? d.ingresosClp / d.boletosVendidos : 0,
     ),
   ),
 )
 
-watch([periodo, rutaId, packTarifarioId], () => {
-  void consultar()
-})
-
 watch(tokenEfectivo, () => {
-  void cargarCatalogos()
   void consultar()
 })
 
 onMounted(async () => {
   await sincronizarTokenCompartido()
   window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
-  void cargarCatalogos()
   void consultar()
 })
 
@@ -512,40 +504,19 @@ onBeforeUnmount(() => {
             <h1 class="op-cabecera__titulo">Reporte Comercial y de Ventas</h1>
 
             <div class="op-controles">
-              <label class="op-control">
-                <span class="sr-only">Período</span>
-                <select v-model="periodo" :disabled="cargando" aria-label="Período del reporte">
-                  <option v-for="op in opcionesPeriodo" :key="op.valor" :value="op.valor">
-                    {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <span v-for="chip in etiquetasFiltros" :key="chip" class="db-rango-chip">
+                {{ chip }}
+              </span>
 
-              <label class="op-control">
-                <span class="sr-only">Ruta</span>
-                <select v-model="rutaId" :disabled="cargando" aria-label="Filtrar por ruta">
-                  <option value="">Ruta: Todas las rutas</option>
-                  <option v-for="r in rutas" :key="r.id" :value="r.id">
-                    Ruta: {{ r.origenCodigoIata }} → {{ r.destinoCodigoIata }} ({{ r.origenCiudad }} → {{ r.destinoCiudad }})
-                  </option>
-                </select>
-              </label>
+              <button type="button" class="db-btn-secundario" @click="emit('editar-filtros')">
+                Cambiar filtros
+              </button>
 
-              <label class="op-control">
-                <span class="sr-only">Pack tarifario</span>
-                <select v-model="packTarifarioId" :disabled="cargando" aria-label="Filtrar por pack tarifario">
-                  <option value="">Pack Tarifario: Todos</option>
-                  <option v-for="p in packs" :key="p.id" :value="p.id">
-                    Pack Tarifario: {{ p.nombre }}
-                  </option>
-                </select>
-              </label>
-
-              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarCsv">
+              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarPdf">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Exportar Reporte</span>
+                <span>Exportar PDF</span>
               </button>
             </div>
           </header>
@@ -558,7 +529,7 @@ onBeforeUnmount(() => {
             <!-- Fila de 5 KPIs -->
             <section class="op-kpis" aria-label="Indicadores comerciales clave">
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ingresos Totales (CLP)</span>
+                <span class="op-kpi__etiqueta">Ingresos Totales</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.ingresosTotalesClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -594,7 +565,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ticket Promedio (CLP)</span>
+                <span class="op-kpi__etiqueta">Ticket Promedio</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.ticketPromedioClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -612,7 +583,7 @@ onBeforeUnmount(() => {
               </article>
 
               <article class="op-kpi">
-                <span class="op-kpi__etiqueta">Ingresos Extras (CLP)</span>
+                <span class="op-kpi__etiqueta">Ingresos Extras</span>
                 <strong class="op-kpi__valor cm-kpi__valor">{{ formatearClp(datos.kpis.ingresosExtrasClp) }}</strong>
                 <div class="op-kpi__pie cm-kpi__pie">
                   <div class="op-kpi__delta">
@@ -661,9 +632,9 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-evolucion-comercial">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-evolucion-comercial" class="op-card__titulo">
-                    Evolución de Ventas e Ingresos Diarios ({{
-                      periodo === '30d' ? 'Últimos 30 días' : periodo === '14d' ? 'Últimos 14 días' : 'Últimos 7 días'
-                    }})
+                    Evolución de Ventas e Ingresos {{ textoGranularidad(serieAgrupada.granularidad, 'mp') }} · {{
+                      etiquetaRangoGrafico(rangoEfectivo.desde, rangoEfectivo.hasta)
+                    }}
                   </h2>
 
                   <div class="resumen-card__leyenda">
@@ -752,7 +723,7 @@ onBeforeUnmount(() => {
                       }"
                     >
                       <strong>
-                        {{ formatearClpCompacto(puntoActivo.ingresosClp) }} CLP | {{ formatearEntero(puntoActivo.boletosVendidos) }} Boletos
+                        {{ puntoActivo.fechaEtiqueta }} · {{ formatearClpCompacto(puntoActivo.ingresosClp) }} CLP | {{ formatearEntero(puntoActivo.boletosVendidos) }} Boletos
                       </strong>
                     </div>
                   </div>
@@ -801,7 +772,7 @@ onBeforeUnmount(() => {
                     <li v-for="item in ventasDonutNormalizadas" :key="item.etiqueta" class="op-donut-item">
                       <span class="leyenda-punto" :class="`cm-dot--${item.colorIdx}`" />
                       <span>
-                        {{ item.etiqueta }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% ({{ formatearEntero(item.cantidadBoletos) }})
+                        {{ item.etiqueta }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% · {{ formatearEntero(item.cantidadBoletos) }} boletos
                       </span>
                     </li>
                   </ul>
@@ -828,9 +799,9 @@ onBeforeUnmount(() => {
                         <th scope="col" class="tabla-rutas__th">Origen/Destino</th>
                         <th scope="col" class="tabla-rutas__th">Boletos Vendidos</th>
                         <th scope="col" class="tabla-rutas__th">Ocupación</th>
-                        <th scope="col" class="tabla-rutas__th">Ingreso Tarifas (CLP)</th>
-                        <th scope="col" class="tabla-rutas__th">Ingreso Extras (CLP)</th>
-                        <th scope="col" class="tabla-rutas__th">Total Recaudado (CLP)</th>
+                        <th scope="col" class="tabla-rutas__th">Ingreso Tarifas</th>
+                        <th scope="col" class="tabla-rutas__th">Ingreso Extras</th>
+                        <th scope="col" class="tabla-rutas__th">Total Recaudado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -850,7 +821,7 @@ onBeforeUnmount(() => {
 
               <section class="op-card" aria-labelledby="titulo-ingresos-extras">
                 <h2 id="titulo-ingresos-extras" class="op-card__titulo op-card__titulo--espacio">
-                  Ingresos por Servicios Adicionales (Extras / Ancillaries)
+                  Ingresos por Servicios Adicionales
                 </h2>
 
                 <h3 class="op-subtitulo">Desglose de Ventas por Tipo de Extra</h3>
