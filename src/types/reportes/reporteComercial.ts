@@ -48,6 +48,7 @@ export interface IngresoExtraApi {
 export interface ReporteComercialResponse {
   desde: string
   hasta: string
+  fechaMinimaDisponible?: string | null
   rutaId: number | null
   packTarifarioId: number | null
   kpis: {
