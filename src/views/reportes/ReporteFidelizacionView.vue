@@ -2,36 +2,46 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import { calcularRangoPeriodo } from '../../services/reportes/reporteOperacionalService'
-import {
-  obtenerPromocionesActivas,
-  obtenerReporteFidelizacion,
-  OPCIONES_NIVEL_SOCIO,
-} from '../../services/reportes/reporteFidelizacionService'
+import { obtenerReporteFidelizacion } from '../../services/reportes/reporteFidelizacionService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
-import { fechaLocal } from '../../utils/reportes/fechas'
+import {
+  agruparSerieTemporal,
+  detectarPeriodoInicial,
+  etiquetaPeriodoAplicado,
+  etiquetaRangoGrafico,
+  imprimirReportePdf,
+  textoGranularidad,
+  type FiltroAplicadoReporte,
+} from '../../utils/reportes/fechas'
 import type { PeriodoOperacional } from '../../types/reportes/reporteOperacional'
 import type {
   NivelSocioFiltro,
-  PromocionCatalogoApi,
   ReporteFidelizacionResponse,
 } from '../../types/reportes/reporteFidelizacion'
 import '../../styles/reportes.css'
 
-const props = defineProps<{ token?: string }>()
+const props = defineProps<{ token?: string; filtrosIniciales?: FiltroAplicadoReporte; autoPdf?: boolean }>()
 const emit = defineEmits<{
   volver: []
+  'editar-filtros': []
+  'pdf-generado': []
   'request-login': []
 }>()
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
 
-const periodo = ref<PeriodoOperacional>('30d')
-const nivelSocio = ref<NivelSocioFiltro>('')
-const promocionId = ref<number | ''>('')
+const inicioPeriodo = detectarPeriodoInicial(
+  props.filtrosIniciales?.desde,
+  props.filtrosIniciales?.hasta,
+  calcularRangoPeriodo,
+)
+const periodo = ref<PeriodoOperacional | 'custom'>(inicioPeriodo.periodo)
+const rangoPersonalizado = ref(inicioPeriodo.rangoPersonalizado)
+const nivelSocio = ref<NivelSocioFiltro>(props.filtrosIniciales?.nivelSocio ?? '')
+const promocionId = ref<number | ''>(props.filtrosIniciales?.promocionId ?? '')
 
-const promociones = ref<PromocionCatalogoApi[]>([])
 const datos = ref<ReporteFidelizacionResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
@@ -50,21 +60,24 @@ const tokenEfectivo = computed(() => {
   return tokenCompartido.value
 })
 
-const opcionesPeriodo = computed(() => [
-  { valor: '30d' as const, etiqueta: `Últimos 30 días (${formatearRangoCorto('30d')})` },
-  { valor: '14d' as const, etiqueta: `Últimos 14 días (${formatearRangoCorto('14d')})` },
-  { valor: '7d' as const, etiqueta: `Últimos 7 días (${formatearRangoCorto('7d')})` },
-])
+const rangoEfectivo = computed(() =>
+  periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value),
+)
+
+const etiquetasFiltros = computed(() => {
+  const chips = [etiquetaPeriodoAplicado(rangoEfectivo.value.desde, rangoEfectivo.value.hasta)]
+  chips.push(`Nivel: ${nivelSocio.value ? etiquetaNivel(nivelSocio.value) : 'Todos'}`)
+  if (typeof promocionId.value === 'number') {
+    chips.push(`Promoción: ${props.filtrosIniciales?.promocionEtiqueta ?? `#${promocionId.value}`}`)
+  } else {
+    chips.push('Promoción: Todas')
+  }
+  return chips
+})
 
 const ANCHO_SVG = 640
-const ALTO_SVG = 190
-const PAD_IZQ = 48
-const PAD_DER = 20
-const PAD_SUP = 18
-const PAD_INF = 18
-
-const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
 const ETIQUETA_NIVEL: Record<string, string> = {
   BASICO: 'Básico',
   PLATA: 'Plata',
@@ -72,23 +85,17 @@ const ETIQUETA_NIVEL: Record<string, string> = {
   PLATINO: 'Platino',
 }
 
+const ALTO_SVG = 190
+const PAD_IZQ = 48
+const PAD_DER = 20
+const PAD_SUP = 18
+const PAD_INF = 18
+
 const ETIQUETA_MOVIMIENTO: Record<string, string> = {
   ACUMULACION: 'Acumulación por Vuelo',
   CANJE: 'Canje de Millas',
   AJUSTE: 'Ajustes de Programa',
   EXPIRACION: 'Expiración de Millas',
-}
-
-function formatearFechaCorta(iso: string): string {
-  const partes = iso.split('-')
-  if (partes.length !== 3) return iso
-  const mesIdx = Number(partes[1]) - 1
-  return `${partes[2]} ${MESES_CORTOS[mesIdx] ?? partes[1]}`
-}
-
-function formatearRangoCorto(p: PeriodoOperacional): string {
-  const r = calcularRangoPeriodo(p)
-  return `${formatearFechaCorta(r.desde)} - ${formatearFechaCorta(r.hasta)}`
 }
 
 function formatearEntero(valor: number): string {
@@ -185,25 +192,19 @@ async function sincronizarTokenCompartido() {
   tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
 }
 
-async function cargarPromociones() {
-  try {
-    promociones.value = await obtenerPromocionesActivas(tokenEfectivo.value)
-  } catch {
-    promociones.value = []
-  }
-}
-
 async function consultar() {
   const id = ++solicitud
   error.value = ''
   cargando.value = true
   indiceHover.value = null
 
-  const { desde, hasta } = calcularRangoPeriodo(periodo.value)
+  const { desde, hasta } = periodo.value === 'custom' && rangoPersonalizado.value
+    ? rangoPersonalizado.value
+    : calcularRangoPeriodo(periodo.value === 'custom' ? '30d' : periodo.value)
   try {
     const respuesta = await obtenerReporteFidelizacion(
       {
-        periodo: periodo.value,
+        periodo: periodo.value === 'custom' ? '30d' : periodo.value,
         desde,
         hasta,
         ...(nivelSocio.value ? { nivelSocio: nivelSocio.value } : {}),
@@ -211,7 +212,12 @@ async function consultar() {
       },
       tokenEfectivo.value,
     )
-    if (id === solicitud) datos.value = respuesta
+    if (id === solicitud) {
+      datos.value = respuesta
+      if (props.autoPdf) {
+        imprimirReportePdf(() => emit('pdf-generado'))
+      }
+    }
   } catch (e) {
     if (id === solicitud) {
       datos.value = null
@@ -229,49 +235,49 @@ function manejarVolver() {
   }
 }
 
-function exportarCsv() {
+function exportarPdf() {
   if (!datos.value) return
-  const filas = [
-    ['Codigo Promo', 'Tipo Descuento', 'Valor', 'Usos Actuales', 'Usos Maximos', 'Total Descontado CLP', 'Ingreso Generado CLP'],
-    ...datos.value.efectividadPromociones.map((p) => [
-      p.codigo,
-      p.tipoDescuento,
-      formatearValorDescuento(p.tipoDescuento, p.valor),
-      String(p.usosActuales),
-      p.usosMaximos === null ? 'Sin limite' : String(p.usosMaximos),
-      String(p.totalDescontadoClp),
-      String(p.ingresoGeneradoClp),
-    ]),
-  ]
-  const csv = filas.map((f) => f.map((c) => `"${c}"`).join(',')).join('\n')
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = `reporte-fidelizacion-${datos.value.desde}-${datos.value.hasta}.csv`
-  enlace.click()
-  URL.revokeObjectURL(url)
-  aviso.value = `Reporte de Marketing y Fidelización (${datos.value.desde} al ${datos.value.hasta}) exportado en formato CSV.`
+  imprimirReportePdf()
 }
 
 // --- Balance de Millas (Acumulación vs Canjes) ---
+const serieAgrupada = computed(() =>
+  agruparSerieTemporal(
+    datos.value?.evolucionDiaria ?? [],
+    rangoEfectivo.value.desde,
+    rangoEfectivo.value.hasta,
+    (clave, etiqueta) => ({
+      fecha: clave,
+      fechaEtiqueta: etiqueta,
+      millasAcumuladas: 0,
+      millasCanjeadas: 0,
+      nuevosSocios: 0,
+      usosCupones: 0,
+    }),
+    (dest, item) => {
+      dest.millasAcumuladas += item.millasAcumuladas
+      dest.millasCanjeadas += item.millasCanjeadas
+      dest.nuevosSocios += item.nuevosSocios ?? 0
+      dest.usosCupones += item.usosCupones ?? 0
+    },
+  ),
+)
+
 const maxMillasGrafico = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
   const max = Math.max(
     0,
-    ...serie.flatMap((d) => [d.millasAcumuladas, d.millasCanjeadas]),
+    ...serieAgrupada.value.items.flatMap((d) => [d.millasAcumuladas, d.millasCanjeadas]),
   )
   return max > 0 ? max * 1.12 : 1
 })
 
 const puntosGrafico = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
+  const serie = serieAgrupada.value.items
   const n = serie.length
   if (!n) return []
 
   const anchoUtil = ANCHO_SVG - PAD_IZQ - PAD_DER
   const altoUtil = ALTO_SVG - PAD_SUP - PAD_INF
-  const hoyIso = fechaLocal(new Date())
 
   return serie.map((item, i) => {
     const cx = n === 1
@@ -281,7 +287,6 @@ const puntosGrafico = computed(() => {
     const yCanj = PAD_SUP + (1 - Math.max(0, item.millasCanjeadas) / maxMillasGrafico.value) * altoUtil
     return {
       ...item,
-      fechaEtiqueta: item.fecha === hoyIso ? 'Hoy' : formatearFechaCorta(item.fecha),
       cx,
       yAcum,
       yCanj,
@@ -390,7 +395,7 @@ const maxMillasMovimiento = computed(() => {
 })
 
 const miniBarrasMillas = computed(() => {
-  const serie = (datos.value?.evolucionDiaria ?? []).slice(-7)
+  const serie = serieAgrupada.value.items.slice(-7)
   if (!serie.length) return []
   const max = Math.max(1, ...serie.map((d) => d.millasAcumuladas))
   return serie.map((d) => ({
@@ -426,34 +431,28 @@ const deltaCupones = computed(() =>
 )
 
 const puntosSparkSocios = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
-  if (!serie.some((d) => typeof d.nuevosSocios === 'number')) return ''
-  return construirSparkline(serie.map((d) => d.nuevosSocios ?? 0))
+  const orig = datos.value?.evolucionDiaria ?? []
+  if (!orig.some((d) => typeof d.nuevosSocios === 'number')) return ''
+  return construirSparkline(serieAgrupada.value.items.map((d) => d.nuevosSocios))
 })
 
 const puntosSparkCanjes = computed(() =>
-  construirSparkline((datos.value?.evolucionDiaria ?? []).map((d) => d.millasCanjeadas)),
+  construirSparkline(serieAgrupada.value.items.map((d) => d.millasCanjeadas)),
 )
 
 const puntosSparkCupones = computed(() => {
-  const serie = datos.value?.evolucionDiaria ?? []
-  if (!serie.some((d) => typeof d.usosCupones === 'number')) return ''
-  return construirSparkline(serie.map((d) => d.usosCupones ?? 0))
-})
-
-watch([periodo, nivelSocio, promocionId], () => {
-  void consultar()
+  const orig = datos.value?.evolucionDiaria ?? []
+  if (!orig.some((d) => typeof d.usosCupones === 'number')) return ''
+  return construirSparkline(serieAgrupada.value.items.map((d) => d.usosCupones))
 })
 
 watch(tokenEfectivo, () => {
-  void cargarPromociones()
   void consultar()
 })
 
 onMounted(async () => {
   await sincronizarTokenCompartido()
   window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
-  void cargarPromociones()
   void consultar()
 })
 
@@ -501,39 +500,19 @@ onBeforeUnmount(() => {
             <h1 class="op-cabecera__titulo">Reporte de Marketing y Fidelización</h1>
 
             <div class="op-controles">
-              <label class="op-control">
-                <span class="sr-only">Período</span>
-                <select v-model="periodo" :disabled="cargando" aria-label="Período del reporte">
-                  <option v-for="op in opcionesPeriodo" :key="op.valor" :value="op.valor">
-                    {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <span v-for="chip in etiquetasFiltros" :key="chip" class="db-rango-chip">
+                {{ chip }}
+              </span>
 
-              <label class="op-control">
-                <span class="sr-only">Nivel de socio</span>
-                <select v-model="nivelSocio" :disabled="cargando" aria-label="Filtrar por nivel de socio">
-                  <option v-for="op in OPCIONES_NIVEL_SOCIO" :key="op.valor" :value="op.valor">
-                    Nivel Socio: {{ op.etiqueta }}
-                  </option>
-                </select>
-              </label>
+              <button type="button" class="db-btn-secundario" @click="emit('editar-filtros')">
+                Cambiar filtros
+              </button>
 
-              <label class="op-control">
-                <span class="sr-only">Promoción</span>
-                <select v-model="promocionId" :disabled="cargando" aria-label="Filtrar por promoción">
-                  <option value="">Promoción: Todas</option>
-                  <option v-for="p in promociones" :key="p.id" :value="p.id">
-                    Promoción: {{ p.codigo }}
-                  </option>
-                </select>
-              </label>
-
-              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarCsv">
+              <button type="button" class="btn-primario op-btn-exportar" :disabled="!datos" @click="exportarPdf">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Exportar Reporte</span>
+                <span>Exportar PDF</span>
               </button>
             </div>
           </header>
@@ -643,9 +622,9 @@ onBeforeUnmount(() => {
               <section class="op-card" aria-labelledby="titulo-balance-millas">
                 <div class="op-card__cabecera">
                   <h2 id="titulo-balance-millas" class="op-card__titulo">
-                    Balance de Millas: Acumulación vs Canjes ({{
-                      periodo === '30d' ? 'Últimos 30 días' : periodo === '14d' ? 'Últimos 14 días' : 'Últimos 7 días'
-                    }})
+                    Balance {{ textoGranularidad(serieAgrupada.granularidad, 'ms') }} de Millas: Acumulación y Canjes · {{
+                      etiquetaRangoGrafico(rangoEfectivo.desde, rangoEfectivo.hasta)
+                    }}
                   </h2>
 
                   <div class="resumen-card__leyenda">
@@ -727,7 +706,7 @@ onBeforeUnmount(() => {
                       }"
                     >
                       <strong>
-                        +{{ formatearEntero(puntoActivo.millasAcumuladas) }} Millas Acumuladas | -{{ formatearEntero(puntoActivo.millasCanjeadas) }} Canjeadas
+                        {{ puntoActivo.fechaEtiqueta }} · +{{ formatearEntero(puntoActivo.millasAcumuladas) }} Millas Acumuladas | -{{ formatearEntero(puntoActivo.millasCanjeadas) }} Canjeadas
                       </strong>
                     </div>
                   </div>
@@ -776,7 +755,7 @@ onBeforeUnmount(() => {
                     <li v-for="item in nivelesNormalizados" :key="item.nivel" class="op-donut-item">
                       <span class="leyenda-punto" :class="`cm-dot--${item.colorIdx}`" />
                       <span>
-                        {{ item.etiqueta }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% ({{ formatearEntero(item.cantidadSocios) }} socios)
+                        {{ item.etiqueta }}: {{ item.porcentaje.toFixed(1).replace(/\.0$/, '') }}% · {{ formatearEntero(item.cantidadSocios) }} socios
                       </span>
                     </li>
                   </ul>
@@ -804,8 +783,8 @@ onBeforeUnmount(() => {
                         <th scope="col" class="tabla-rutas__th">Valor</th>
                         <th scope="col" class="tabla-rutas__th">Usos Actuales</th>
                         <th scope="col" class="tabla-rutas__th">Usos Máximos</th>
-                        <th scope="col" class="tabla-rutas__th">Total Descontado (CLP)</th>
-                        <th scope="col" class="tabla-rutas__th">Ingreso Generado (CLP)</th>
+                        <th scope="col" class="tabla-rutas__th">Total Descontado</th>
+                        <th scope="col" class="tabla-rutas__th">Ingreso Generado</th>
                       </tr>
                     </thead>
                     <tbody>
