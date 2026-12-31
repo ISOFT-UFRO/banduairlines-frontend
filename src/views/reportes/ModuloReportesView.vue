@@ -58,6 +58,7 @@ function navegar(destino: Pantalla) {
       v-else-if="pantalla === 'filtros'"
       :token="tokenSesion"
       @regresar="navegar('panel')"
+      @abrir="navegar"
     />
     <ReporteOperacionalView
       v-else-if="pantalla === 'operacional'"
