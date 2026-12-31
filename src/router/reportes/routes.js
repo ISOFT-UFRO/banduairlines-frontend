@@ -21,6 +21,14 @@ export default [
           title: 'Reporte Operacional',
         },
       },
+      {
+        path: 'comercial',
+        name: 'reportes-comercial',
+        component: () => import('../../views/reportes/ReporteComercialView.vue'),
+        meta: {
+          title: 'Reporte Comercial y de Ventas',
+        },
+      },
     ],
   },
 ]
