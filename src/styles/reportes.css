@@ -1058,7 +1058,7 @@
 
 .op-grid-inferior {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 0.95rem;
 }
 
@@ -1188,7 +1188,17 @@
 
 .op-tabla-rutas th,
 .op-tabla-rutas td {
-  padding: 0.7rem 0.75rem;
+  padding: 0.65rem 0.45rem;
+  font-size: var(--font-size-xs);
+}
+
+.op-tabla-rutas th {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.op-tabla-rutas .op-celda-fuerte,
+.op-tabla-rutas .tabla-rutas__td--num {
   white-space: nowrap;
 }
 
