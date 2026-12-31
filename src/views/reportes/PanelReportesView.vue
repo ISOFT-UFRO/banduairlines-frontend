@@ -13,7 +13,7 @@ interface MetricaDia {
   variacionOcupacion: string
 }
 
-const emit = defineEmits<{ operacional: []; comercial: []; filtros: [] }>()
+const emit = defineEmits<{ operacional: []; comercial: []; financiero: []; filtros: [] }>()
 
 const aviso = ref<string | null>(null)
 
@@ -354,6 +354,10 @@ function abrirComercial() {
   emit('comercial')
 }
 
+function abrirFinanciero() {
+  emit('financiero')
+}
+
 function abrirFiltros() {
   emit('filtros')
 }
@@ -412,6 +416,13 @@ function abrirFiltros() {
             @click="abrirComercial"
           >
             Reporte comercial
+          </button>
+          <button
+            type="button"
+            class="btn-primario"
+            @click="abrirFinanciero"
+          >
+            Reporte financiero
           </button>
           <button
             type="button"
