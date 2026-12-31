@@ -46,6 +46,7 @@ export interface MotivoReembolsoApi {
 export interface ReporteFinancieroResponse {
   desde: string
   hasta: string
+  fechaMinimaDisponible?: string | null
   pasarela: string | null
   estadoPago: string | null
   pasarelasDisponibles?: string[]
