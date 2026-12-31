@@ -49,6 +49,7 @@ export interface MovimientoMillasTipoApi {
 export interface ReporteFidelizacionResponse {
   desde: string
   hasta: string
+  fechaMinimaDisponible?: string | null
   nivelSocio: string | null
   promocionId: number | null
   kpis: {
