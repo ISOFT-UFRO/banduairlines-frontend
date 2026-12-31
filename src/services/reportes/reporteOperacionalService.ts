@@ -6,7 +6,9 @@ import type {
   RutaCatalogoApi,
 } from '../../types/reportes/reporteOperacional'
 import { fechaLocal } from '../../utils/reportes/fechas'
-import { ReportesApiError } from './reportes.service'
+import { manejarErrorHttp, ReportesApiError } from './reportes.service'
+
+export { manejarErrorHttp }
 
 export const API_BASE_URL = (
   import.meta.env.DEV
@@ -43,38 +45,6 @@ export function construirHeaders(token?: string): Record<string, string> {
     headers.Authorization = `Bearer ${token.trim()}`
   }
   return headers
-}
-
-async function extraerMensajeError(response: Response): Promise<string | null> {
-  try {
-    const tipo = response.headers.get('content-type') ?? ''
-    if (!/json/i.test(tipo)) return null
-    const data = (await response.json()) as { message?: unknown; error?: unknown } | null
-    if (data && typeof data.message === 'string' && data.message.trim()) return data.message.trim()
-    if (data && typeof data.error === 'string' && data.error.trim()) return data.error.trim()
-  } catch {
-    // Sin cuerpo JSON legible
-  }
-  return null
-}
-
-export async function manejarErrorHttp(response: Response, contexto: string): Promise<never> {
-  const detalle = await extraerMensajeError(response)
-  switch (response.status) {
-    case 400:
-      throw new ReportesApiError(detalle ?? 'Los filtros operacionales ingresados no son válidos.', 400)
-    case 401:
-      throw new ReportesApiError('La sesión no es válida o ha expirado.', 401)
-    case 403:
-      throw new ReportesApiError('No tienes permisos para consultar el reporte operacional.', 403)
-    case 404:
-      throw new ReportesApiError(`El endpoint de ${contexto} no está disponible.`, 404)
-    default:
-      throw new ReportesApiError(
-        detalle ? `HTTP ${response.status}: ${detalle}` : `El servidor respondió HTTP ${response.status}.`,
-        response.status,
-      )
-  }
 }
 
 export async function obtenerRutasActivas(token?: string): Promise<RutaCatalogoApi[]> {
