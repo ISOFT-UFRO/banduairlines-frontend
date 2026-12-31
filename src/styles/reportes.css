@@ -1054,6 +1054,7 @@
 
 .op-spark__azul { stroke: var(--rep-azul-oscuro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .op-spark__verde { stroke: var(--rep-exito); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.op-spark__rojo { stroke: var(--rep-error); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .op-grid-medio {
   display: grid;
@@ -1335,6 +1336,86 @@
 
 .cm-kpi__pie .op-spark {
   width: 46px;
+}
+
+.fn-ring {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.fn-ring__fondo {
+  stroke: var(--color-bg-muted);
+}
+
+.fn-ring__valor {
+  stroke: var(--rep-exito);
+  stroke-linecap: round;
+}
+
+.fn-bar-confirmado,
+.fn-dot--confirmado {
+  fill: var(--rep-azul);
+  background: var(--rep-azul);
+}
+
+.fn-bar-pendiente,
+.fn-dot--pendiente {
+  fill: var(--color-border-strong, var(--color-border));
+  background: var(--color-border-strong, var(--color-border));
+}
+
+.fn-bar-rechazado,
+.fn-dot--rechazado {
+  fill: var(--rep-error);
+  background: var(--rep-error);
+}
+
+.fn-linea-total {
+  fill: none;
+  stroke: var(--rep-gris);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fn-devoluciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: var(--font-size-xs);
+}
+
+.fn-devoluciones__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rep-borde);
+}
+
+.fn-devoluciones__fila:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.fn-devoluciones__etiqueta {
+  color: var(--rep-gris);
+}
+
+.fn-devoluciones__valor {
+  text-align: right;
+  font-weight: var(--font-weight-semibold);
+  color: var(--rep-texto);
+}
+
+.fn-devoluciones__motivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 /* ============================================================
