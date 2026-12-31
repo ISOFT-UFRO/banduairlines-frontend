@@ -9,6 +9,7 @@ import {
 } from '../../services/reportes/reporteOperacionalService'
 import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
 import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
+import { fechaLocal } from '../../utils/reportes/fechas'
 import type {
   ClaseCabinaOperacional,
   PeriodoOperacional,
@@ -96,32 +97,39 @@ type EstadoDelta = 'exito' | 'negativo' | 'neutro'
 function formatearDelta(
   actual: number,
   valor: number | null,
-  unidad: 'pts' | '%',
-): { texto: string; comparacion: string; estado: EstadoDelta } {
+  modo: 'porcentaje' | 'entero',
+): { texto: string; anterior: string; estado: EstadoDelta } {
   if (valor === null) {
-    return { texto: 'Sin período previo', comparacion: '', estado: 'neutro' }
+    return { texto: 'Sin período previo', anterior: '', estado: 'neutro' }
   }
-  const estado: EstadoDelta = valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo'
-  const signo = valor > 0 ? '+' : ''
-  const sufijoUnidad = unidad === 'pts' ? ' pts' : '%'
 
-  let comparacion = ''
-  if (unidad === 'pts') {
+  if (modo === 'porcentaje') {
     const anterior = Math.max(0, Math.min(100, actual - valor))
-    comparacion = `vs ${anterior.toFixed(1)}%`
-  } else {
-    const factor = 1 + valor / 100
-    if (factor > 0.0001) {
-      const anterior = Math.max(0, Math.round(actual / factor))
-      comparacion = `vs ${formatearEntero(anterior)}`
-    } else {
-      comparacion = 'vs anterior'
+    const estado: EstadoDelta = valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo'
+    const signo = valor > 0 ? '+' : ''
+    return {
+      anterior: `${anterior.toFixed(1)}%`,
+      texto: `${signo}${valor.toFixed(1)}%`,
+      estado,
     }
   }
 
+  const factor = 1 + valor / 100
+  if (factor <= 0.0001) {
+    return {
+      anterior: '',
+      texto: `${valor > 0 ? '+' : ''}${valor.toFixed(1)}%`,
+      estado: valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo',
+    }
+  }
+
+  const anterior = Math.max(0, Math.round(actual / factor))
+  const diferencia = actual - anterior
+  const estado: EstadoDelta = diferencia === 0 ? 'neutro' : diferencia > 0 ? 'exito' : 'negativo'
+  const signo = diferencia > 0 ? '+' : ''
   return {
-    texto: `${signo}${valor.toFixed(1)}${sufijoUnidad}`,
-    comparacion,
+    anterior: formatearEntero(anterior),
+    texto: `${signo}${formatearEntero(diferencia)}`,
     estado,
   }
 }
@@ -224,6 +232,7 @@ const barrasYLineas = computed(() => {
   const altoUtil = ALTO_SVG - PAD_SUP - PAD_INF
   const paso = anchoUtil / n
   const anchoBarra = Math.max(6, Math.min(14, paso * 0.6))
+  const hoyIso = fechaLocal(new Date())
 
   return serie.map((item, i) => {
     const cx = PAD_IZQ + paso * i + paso / 2
@@ -232,7 +241,7 @@ const barrasYLineas = computed(() => {
     const yBarra = PAD_SUP + altoUtil - altoBarra
     return {
       ...item,
-      fechaEtiqueta: formatearFechaCorta(item.fecha),
+      fechaEtiqueta: item.fecha === hoyIso ? 'Hoy' : formatearFechaCorta(item.fecha),
       cx,
       xBarra: cx - anchoBarra / 2,
       anchoBarra,
@@ -260,12 +269,18 @@ const puntoActivo = computed(() => (indiceActivo.value >= 0 ? barrasYLineas.valu
 
 const etiquetasEjeX = computed(() => {
   const pts = barrasYLineas.value
-  if (!pts.length) return []
-  const paso = Math.max(1, Math.floor((pts.length - 1) / 6))
-  const indices = new Set<number>()
-  for (let i = 0; i < pts.length; i += paso) indices.add(i)
-  indices.add(pts.length - 1)
-  return Array.from(indices).map((idx) => ({
+  const n = pts.length
+  if (!n) return []
+  const total = Math.min(7, n)
+  const indices: number[] = []
+  if (total === 1) {
+    indices.push(0)
+  } else {
+    for (let k = 0; k < total; k++) {
+      indices.push(Math.round((k * (n - 1)) / (total - 1)))
+    }
+  }
+  return indices.map((idx) => ({
     texto: pts[idx].fechaEtiqueta,
     izquierda: (pts[idx].cx / ANCHO_SVG) * 100,
   }))
@@ -325,23 +340,23 @@ const maxMinutosRetraso = computed(() => {
 
 const deltaOtp = computed(() =>
   datos.value
-    ? formatearDelta(datos.value.kpis.puntualidadOtpPct, datos.value.kpis.deltaPuntualidadOtpPct, 'pts')
-    : { texto: 'Sin período previo', comparacion: '', estado: 'neutro' as EstadoDelta },
+    ? formatearDelta(datos.value.kpis.puntualidadOtpPct, datos.value.kpis.deltaPuntualidadOtpPct, 'porcentaje')
+    : { texto: 'Sin período previo', anterior: '', estado: 'neutro' as EstadoDelta },
 )
 const deltaOcupacion = computed(() =>
   datos.value
-    ? formatearDelta(datos.value.kpis.ocupacionPct, datos.value.kpis.deltaOcupacionPct, 'pts')
-    : { texto: 'Sin período previo', comparacion: '', estado: 'neutro' as EstadoDelta },
+    ? formatearDelta(datos.value.kpis.ocupacionPct, datos.value.kpis.deltaOcupacionPct, 'porcentaje')
+    : { texto: 'Sin período previo', anterior: '', estado: 'neutro' as EstadoDelta },
 )
 const deltaVuelos = computed(() =>
   datos.value
-    ? formatearDelta(datos.value.kpis.vuelosOperados, datos.value.kpis.deltaVuelosPct, '%')
-    : { texto: 'Sin período previo', comparacion: '', estado: 'neutro' as EstadoDelta },
+    ? formatearDelta(datos.value.kpis.vuelosOperados, datos.value.kpis.deltaVuelosPct, 'entero')
+    : { texto: 'Sin período previo', anterior: '', estado: 'neutro' as EstadoDelta },
 )
 const deltaPasajeros = computed(() =>
   datos.value
-    ? formatearDelta(datos.value.kpis.pasajerosTransportados, datos.value.kpis.deltaPasajerosPct, '%')
-    : { texto: 'Sin período previo', comparacion: '', estado: 'neutro' as EstadoDelta },
+    ? formatearDelta(datos.value.kpis.pasajerosTransportados, datos.value.kpis.deltaPasajerosPct, 'entero')
+    : { texto: 'Sin período previo', anterior: '', estado: 'neutro' as EstadoDelta },
 )
 
 const puntosSparkVuelos = computed(() =>
@@ -461,11 +476,11 @@ onBeforeUnmount(() => {
                 <strong class="op-kpi__valor">{{ datos.kpis.puntualidadOtpPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
+                    <span v-if="deltaOtp.anterior" class="op-kpi__sub">
+                      {{ deltaOtp.anterior }}
+                    </span>
                     <span class="op-badge" :class="`op-badge--${deltaOtp.estado}`">
                       {{ deltaOtp.texto }}
-                    </span>
-                    <span v-if="deltaOtp.comparacion" class="op-kpi__sub">
-                      {{ deltaOtp.comparacion }}
                     </span>
                   </div>
                   <div class="op-semaforo" aria-hidden="true">
@@ -482,11 +497,11 @@ onBeforeUnmount(() => {
                 <strong class="op-kpi__valor">{{ datos.kpis.ocupacionPct.toFixed(1) }}%</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
+                    <span v-if="deltaOcupacion.anterior" class="op-kpi__sub">
+                      {{ deltaOcupacion.anterior }}
+                    </span>
                     <span class="op-badge" :class="`op-badge--${deltaOcupacion.estado}`">
                       {{ deltaOcupacion.texto }}
-                    </span>
-                    <span v-if="deltaOcupacion.comparacion" class="op-kpi__sub">
-                      {{ deltaOcupacion.comparacion }}
                     </span>
                   </div>
                   <div class="op-minibarra" aria-hidden="true">
@@ -500,11 +515,11 @@ onBeforeUnmount(() => {
                 <strong class="op-kpi__valor">{{ formatearEntero(datos.kpis.vuelosOperados) }}</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
+                    <span v-if="deltaVuelos.anterior" class="op-kpi__sub">
+                      {{ deltaVuelos.anterior }}
+                    </span>
                     <span class="op-badge" :class="`op-badge--${deltaVuelos.estado}`">
                       {{ deltaVuelos.texto }}
-                    </span>
-                    <span v-if="deltaVuelos.comparacion" class="op-kpi__sub">
-                      {{ deltaVuelos.comparacion }}
                     </span>
                   </div>
                   <svg class="op-spark" viewBox="0 0 60 22" fill="none" aria-hidden="true">
@@ -518,11 +533,11 @@ onBeforeUnmount(() => {
                 <strong class="op-kpi__valor">{{ formatearEntero(datos.kpis.pasajerosTransportados) }}</strong>
                 <div class="op-kpi__pie">
                   <div class="op-kpi__delta">
+                    <span v-if="deltaPasajeros.anterior" class="op-kpi__sub">
+                      {{ deltaPasajeros.anterior }}
+                    </span>
                     <span class="op-badge" :class="`op-badge--${deltaPasajeros.estado}`">
                       {{ deltaPasajeros.texto }}
-                    </span>
-                    <span v-if="deltaPasajeros.comparacion" class="op-kpi__sub">
-                      {{ deltaPasajeros.comparacion }}
                     </span>
                   </div>
                   <svg class="op-spark" viewBox="0 0 60 22" fill="none" aria-hidden="true">
