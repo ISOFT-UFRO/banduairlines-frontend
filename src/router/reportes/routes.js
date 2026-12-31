@@ -37,6 +37,14 @@ export default [
           title: 'Reporte Financiero y de Pagos',
         },
       },
+      {
+        path: 'fidelizacion',
+        name: 'reportes-fidelizacion',
+        component: () => import('../../views/reportes/ReporteFidelizacionView.vue'),
+        meta: {
+          title: 'Reporte de Marketing y Fidelización',
+        },
+      },
     ],
   },
 ]
