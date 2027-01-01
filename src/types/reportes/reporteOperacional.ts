@@ -2,7 +2,6 @@ export type PeriodoOperacional = '30d' | '14d' | '7d'
 export type ClaseCabinaOperacional = '' | 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS'
 
 export interface FiltroReporteOperacional {
-  periodo: PeriodoOperacional
   desde: string
   hasta: string
   rutaId?: number
