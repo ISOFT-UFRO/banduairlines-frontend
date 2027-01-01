@@ -6,6 +6,7 @@ import CabeceraTracking from '../../components/tracking/CabeceraTracking.vue'
 import InspectorVuelo from '../../components/tracking/InspectorVuelo.vue'
 import ListaVuelos from '../../components/tracking/ListaVuelos.vue'
 import MensajeError from '../../components/tracking/MensajeError.vue'
+import ModalBase from '../../components/tracking/ModalBase.vue'
 import FooterGlobal from '../../core/FooterGlobal.vue'
 import { usarSesion } from '../../composables/tracking/sesion'
 import type { ApiError, ResumenVuelo, SeguimientoVuelo } from '../../types/tracking/tracking'
@@ -48,6 +49,17 @@ function alSeleccionar(vueloId: number | null) {
   seleccionado.value = vueloId
 }
 
+function cerrarModal() {
+  alSeleccionar(null)
+}
+
+// Título del modal: el código del vuelo abierto (desde la búsqueda o desde la lista).
+const tituloModal = computed(() => {
+  if (encontrado.value) return encontrado.value.codigoVuelo
+  const v = vuelos.value.find((x) => x.vueloId === seleccionado.value)
+  return v?.codigoVuelo ?? 'Detalle del vuelo'
+})
+
 watch(
   () => props.vueloId,
   (vueloId) => alSeleccionar(vueloId ?? null),
@@ -79,20 +91,18 @@ void Promise.all([
           </p>
         </header>
 
-        <div class="seguimiento__cuerpo" :class="{ 'seguimiento__cuerpo--con-lista': rol }">
+        <div class="seguimiento__cuerpo">
           <aside v-if="rol" class="seguimiento__lista">
             <h2>{{ rol === 'PASAJERO' ? 'Mis vuelos' : 'Vuelos de hoy' }}</h2>
             <MensajeError :error="errorLista" />
             <ListaVuelos v-if="!errorLista" :vuelos="vuelos" :seleccionado="seleccionado" @seleccionar="alSeleccionar" />
           </aside>
-
-          <section class="seguimiento__detalle" aria-label="Detalle del vuelo">
-            <InspectorVuelo v-if="seleccionado !== null" :vuelo-id="seleccionado" :seguimiento="encontrado" />
-            <p v-else class="seguimiento__vacio">
-              Escribe el código de tu vuelo para ver su estado{{ rol ? ' o elige uno de la lista' : '' }}.
-            </p>
-          </section>
+          <p v-else class="seguimiento__vacio">Escribe el código de tu vuelo para ver su estado.</p>
         </div>
+
+        <ModalBase :abierto="seleccionado !== null" :titulo="tituloModal" @cerrar="cerrarModal">
+          <InspectorVuelo :vuelo-id="seleccionado" :seguimiento="encontrado" />
+        </ModalBase>
       </div>
     </main>
     <FooterGlobal />
@@ -127,11 +137,6 @@ void Promise.all([
 .seguimiento__cuerpo {
   display: grid;
   gap: 1.5rem;
-}
-@media (min-width: 900px) {
-  .seguimiento__cuerpo--con-lista {
-    grid-template-columns: minmax(280px, 1fr) 2fr;
-  }
 }
 .seguimiento__lista h2 {
   margin-top: 0;
