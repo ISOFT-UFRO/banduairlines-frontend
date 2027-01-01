@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import { calcularRangoPeriodo } from '../../services/reportes/reporteOperacionalService'
 import { obtenerReporteFinanciero } from '../../services/reportes/reporteFinancieroService'
-import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
-import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
+import {
+  calcularEtiquetasEjeX,
+  calcularSegmentosDonut,
+  construirSparkline,
+  formatearClp,
+  formatearClpCompacto,
+  formatearDelta,
+  formatearEntero,
+  usarTokenAdministrador,
+  type EstadoDelta,
+} from '../../utils/reportes/comun'
 import {
   agruparSerieTemporal,
   detectarPeriodoInicial,
@@ -26,7 +35,6 @@ const emit = defineEmits<{
   volver: []
   'editar-filtros': []
   'pdf-generado': []
-  'request-login': []
 }>()
 
 const route = inject(routeLocationKey, null)
@@ -45,20 +53,12 @@ const estadoPago = ref<EstadoPagoFiltro>(props.filtrosIniciales?.estadoPago ?? '
 const datos = ref<ReporteFinancieroResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
-const aviso = ref<string | null>(null)
 const indiceHover = ref<number | null>(null)
 const lienzoGrafico = ref<HTMLElement | null>(null)
-const tokenCompartido = ref<string | undefined>()
 
 let solicitud = 0
 
-const tokenEfectivo = computed(() => {
-  if (props.token) return props.token
-  if (usuarioActual.value) {
-    return usuarioActual.value.rol === 'ADMINISTRADOR' ? obtenerSesion()?.credencialAcceso : undefined
-  }
-  return tokenCompartido.value
-})
+const tokenEfectivo = usarTokenAdministrador(() => props.token)
 
 const rangoEfectivo = computed(() =>
   periodo.value === 'custom' && rangoPersonalizado.value
@@ -80,96 +80,11 @@ const PAD_DER = 20
 const PAD_SUP = 18
 const PAD_INF = 18
 
-function formatearEntero(valor: number): string {
-  return new Intl.NumberFormat('es-CL').format(Math.round(valor))
-}
-
-function formatearClp(valor: number): string {
-  return `$${formatearEntero(valor)}`
-}
-
-function formatearClpCompacto(valor: number): string {
-  if (valor >= 1_000_000_000) return `$${(valor / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
-  if (valor >= 1_000_000) return `$${(valor / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
-  if (valor >= 1_000) return `$${Math.round(valor / 1_000)}K`
-  return `$${Math.round(valor)}`
-}
-
-type EstadoDelta = 'exito' | 'negativo' | 'neutro'
-
-function formatearDelta(
-  actual: number,
-  valor: number | null | undefined,
-  modo: 'porcentaje' | 'entero' | 'clp',
-): { texto: string; anterior: string; estado: EstadoDelta } {
-  if (valor === null || valor === undefined) {
-    return { texto: 'Sin período previo', anterior: '', estado: 'neutro' }
-  }
-
-  if (modo === 'porcentaje') {
-    const anterior = Math.max(0, Math.min(100, actual - valor))
-    const estado: EstadoDelta = valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo'
-    const signo = valor > 0 ? '+' : ''
-    return {
-      anterior: `${anterior.toFixed(1)}%`,
-      texto: `${signo}${valor.toFixed(1)}%`,
-      estado,
-    }
-  }
-
-  const factor = 1 + valor / 100
-  if (factor <= 0.0001) {
-    return {
-      anterior: '',
-      texto: `${valor > 0 ? '+' : ''}${valor.toFixed(1)}%`,
-      estado: valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo',
-    }
-  }
-
-  const anterior = Math.max(0, Math.round(actual / factor))
-  const diferencia = Math.round(actual) - anterior
-  const estado: EstadoDelta = diferencia === 0 ? 'neutro' : diferencia > 0 ? 'exito' : 'negativo'
-  const signo = diferencia > 0 ? '+' : diferencia < 0 ? '-' : ''
-
-  if (modo === 'clp') {
-    return {
-      anterior: `$${formatearEntero(anterior)}`,
-      texto: `${signo}$${formatearEntero(Math.abs(diferencia))}`,
-      estado,
-    }
-  }
-
-  return {
-    anterior: formatearEntero(anterior),
-    texto: `${diferencia > 0 ? '+' : ''}${formatearEntero(diferencia)}`,
-    estado,
-  }
-}
-
-function construirSparkline(valores: number[]): string {
-  if (valores.length === 0) return ''
-  if (valores.length === 1) return '2,11 58,11'
-  const min = Math.min(...valores)
-  const max = Math.max(...valores)
-  const rango = max - min
-  return valores
-    .map((valor, i) => {
-      const x = 2 + (i / (valores.length - 1)) * 56
-      const y = rango === 0 ? 11 : 19 - ((valor - min) / rango) * 16
-      return `${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join(' ')
-}
-
 function claseEstadoPago(estado: string): string {
   const normalizado = estado.toUpperCase()
   if (normalizado === 'PAGADO' || normalizado === 'APROBADO') return 'op-badge--exito'
   if (normalizado === 'RECHAZADO' || normalizado === 'FALLIDO') return 'op-badge--negativo'
   return 'op-badge--neutro'
-}
-
-async function sincronizarTokenCompartido() {
-  tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
 }
 
 async function consultar() {
@@ -184,7 +99,6 @@ async function consultar() {
   try {
     const respuesta = await obtenerReporteFinanciero(
       {
-        periodo: periodo.value === 'custom' ? '30d' : periodo.value,
         desde,
         hasta,
         ...(pasarela.value ? { pasarela: pasarela.value } : {}),
@@ -307,24 +221,7 @@ const indiceDefecto = computed(() => {
 const indiceActivo = computed(() => indiceHover.value ?? indiceDefecto.value)
 const puntoActivo = computed(() => (indiceActivo.value >= 0 ? barrasDiarias.value[indiceActivo.value] : undefined))
 
-const etiquetasEjeX = computed(() => {
-  const pts = barrasDiarias.value
-  const n = pts.length
-  if (!n) return []
-  const total = Math.min(7, n)
-  const indices: number[] = []
-  if (total === 1) {
-    indices.push(0)
-  } else {
-    for (let k = 0; k < total; k++) {
-      indices.push(Math.round((k * (n - 1)) / (total - 1)))
-    }
-  }
-  return indices.map((idx) => ({
-    texto: pts[idx].fechaEtiqueta,
-    izquierda: (pts[idx].cx / ANCHO_SVG) * 100,
-  }))
-})
+const etiquetasEjeX = computed(() => calcularEtiquetasEjeX(barrasDiarias.value, ANCHO_SVG))
 
 function alMoverGrafico(evento: MouseEvent) {
   const el = lienzoGrafico.value
@@ -343,7 +240,6 @@ function alSalirGrafico() {
 
 // --- Donut Participación por Medio de Pago ---
 const RADIO_DONUT = 54
-const CIRCUNFERENCIA = 2 * Math.PI * RADIO_DONUT
 const CANTIDAD_COLORES_DONUT = 6
 
 const mediosNormalizados = computed(() =>
@@ -353,22 +249,7 @@ const mediosNormalizados = computed(() =>
   })),
 )
 
-const segmentosDonut = computed(() => {
-  const activos = mediosNormalizados.value.filter((e) => e.porcentaje > 0)
-  const total = activos.reduce((acc, e) => acc + e.porcentaje, 0) || 100
-  let acumulado = 0
-  return activos.map((item) => {
-    const fraccion = item.porcentaje / total
-    const longitud = Math.max(0, fraccion * CIRCUNFERENCIA - 2)
-    const offset = -acumulado * CIRCUNFERENCIA
-    acumulado += fraccion
-    return {
-      ...item,
-      dasharray: `${longitud.toFixed(2)} ${CIRCUNFERENCIA.toFixed(2)}`,
-      dashoffset: offset.toFixed(2),
-    }
-  })
-})
+const segmentosDonut = computed(() => calcularSegmentosDonut(mediosNormalizados.value, RADIO_DONUT))
 
 // --- Anillo KPI Tasa de Éxito ---
 const RADIO_RING = 11
@@ -425,14 +306,8 @@ watch(tokenEfectivo, () => {
   void consultar()
 })
 
-onMounted(async () => {
-  await sincronizarTokenCompartido()
-  window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
+onMounted(() => {
   void consultar()
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
 })
 </script>
 
@@ -451,18 +326,6 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div v-if="aviso" class="alerta-info" role="status" aria-live="polite">
-          <span>{{ aviso }}</span>
-          <button
-            type="button"
-            class="alerta-info__cerrar"
-            aria-label="Cerrar notificación"
-            @click="aviso = null"
-          >
-            ×
-          </button>
-        </div>
-
         <div v-if="error" class="alerta-reportes alerta-reportes--error" role="alert">
           <span>{{ error }}</span>
           <button type="button" class="alerta-reportes__reintentar" @click="consultar">
@@ -470,7 +333,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <section class="reporte-tarjeta op-reporte" aria-label="Reporte Financiero y de Pagos">
+        <div class="op-reporte" aria-label="Reporte Financiero y de Pagos">
           <header class="op-cabecera">
             <h1 class="op-cabecera__titulo">Reporte Financiero y de Pagos</h1>
 
@@ -868,7 +731,7 @@ onBeforeUnmount(() => {
           <div v-else class="reporte-estado">
             Sin datos financieros para mostrar.
           </div>
-        </section>
+        </div>
       </div>
     </div>
   </div>
