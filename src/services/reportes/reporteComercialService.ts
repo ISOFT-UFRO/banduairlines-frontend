@@ -3,26 +3,13 @@ import type {
   PackTarifarioCatalogoApi,
   ReporteComercialResponse,
 } from '../../types/reportes/reporteComercial'
-import {
-  API_BASE_URL,
-  construirHeaders,
-  manejarErrorHttp,
-} from './reporteOperacionalService'
-import { ReportesApiError } from './reportes.service'
+import { API_BASE_URL, fetchJsonReporte } from './reportes.service'
 
 const URL_COMERCIAL = `${API_BASE_URL}/api/v1/admin/reportes/comercial`
 const URL_PACKS = `${API_BASE_URL}/api/v1/admin/packs?activo=true`
 
 export async function obtenerPacksActivos(token?: string): Promise<PackTarifarioCatalogoApi[]> {
-  const response = await fetch(URL_PACKS, {
-    method: 'GET',
-    headers: construirHeaders(token),
-    credentials: 'omit',
-  })
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'packs tarifarios activos')
-  }
-  const data: unknown = await response.json()
+  const data = await fetchJsonReporte<unknown>(URL_PACKS, 'packs tarifarios activos', token)
   return Array.isArray(data) ? (data as PackTarifarioCatalogoApi[]) : []
 }
 
@@ -41,23 +28,9 @@ export async function obtenerReporteComercial(
     query.set('packTarifarioId', String(filtro.packTarifarioId))
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${URL_COMERCIAL}?${query.toString()}`, {
-      method: 'GET',
-      headers: construirHeaders(token),
-      credentials: 'omit',
-    })
-  } catch {
-    throw new ReportesApiError(
-      'No se pudo conectar con el backend. Comprueba la red y la configuración CORS.',
-      0,
-    )
-  }
-
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'reporte comercial')
-  }
-
-  return (await response.json()) as ReporteComercialResponse
+  return fetchJsonReporte<ReporteComercialResponse>(
+    `${URL_COMERCIAL}?${query.toString()}`,
+    'reporte comercial',
+    token,
+  )
 }
