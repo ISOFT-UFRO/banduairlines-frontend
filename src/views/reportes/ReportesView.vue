@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   obtenerReporteOperacional,
   obtenerRutasActivas,
@@ -18,8 +18,11 @@ import {
   obtenerReporteFidelizacion,
   OPCIONES_NIVEL_SOCIO,
 } from '../../services/reportes/reporteFidelizacionService'
-import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
-import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
+import {
+  formatearClp,
+  formatearEntero,
+  usarTokenAdministrador,
+} from '../../utils/reportes/comun'
 import {
   fechaLocal,
   formatearFechaVisual,
@@ -47,7 +50,6 @@ import '../../styles/reportes.css'
 
 const props = defineProps<{
   token?: string
-  destinoRegreso?: string
   tipoInicial?: 'operacional' | 'comercial' | 'financiero' | 'fidelizacion'
   filtrosGuardados?: Partial<Record<'operacional' | 'comercial' | 'financiero' | 'fidelizacion', FiltroAplicadoReporte>>
 }>()
@@ -138,25 +140,9 @@ const datosFidelizacion = ref<ReporteFidelizacionResponse | null>(null)
 
 const cargando = ref(false)
 const error = ref('')
-const aviso = ref<string | null>(null)
-const tokenCompartido = ref<string | undefined>()
 let solicitud = 0
 
-const tokenEfectivo = computed(() => {
-  if (props.token) return props.token
-  if (usuarioActual.value) {
-    return usuarioActual.value.rol === 'ADMINISTRADOR' ? obtenerSesion()?.credencialAcceso : undefined
-  }
-  return tokenCompartido.value
-})
-
-function formatearEntero(valor: number): string {
-  return new Intl.NumberFormat('es-CL').format(Math.round(valor))
-}
-
-function formatearClp(valor: number): string {
-  return `$${formatearEntero(valor)}`
-}
+const tokenEfectivo = usarTokenAdministrador(() => props.token)
 
 function aplicarPreset(preset: PresetTemporal) {
   presetTemporal.value = preset
@@ -328,10 +314,6 @@ const previewTabla = computed<TablaPreview>(() => {
   return { columnas: [], filas: [] }
 })
 
-async function sincronizarTokenCompartido() {
-  tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
-}
-
 async function cargarCatalogos() {
   const [resRutas, resPacks, resPromos] = await Promise.allSettled([
     obtenerRutasActivas(tokenEfectivo.value),
@@ -404,7 +386,6 @@ async function consultar() {
     if (tipoReporte.value === 'operacional') {
       const resp = await obtenerReporteOperacional(
         {
-          periodo: '30d',
           desde: fechaInicio.value,
           hasta: fechaFin.value,
           ...(typeof rutaId.value === 'number' ? { rutaId: rutaId.value } : {}),
@@ -420,7 +401,6 @@ async function consultar() {
     } else if (tipoReporte.value === 'comercial') {
       const resp = await obtenerReporteComercial(
         {
-          periodo: '30d',
           desde: fechaInicio.value,
           hasta: fechaFin.value,
           ...(typeof rutaId.value === 'number' ? { rutaId: rutaId.value } : {}),
@@ -436,7 +416,6 @@ async function consultar() {
     } else if (tipoReporte.value === 'financiero') {
       const resp = await obtenerReporteFinanciero(
         {
-          periodo: '30d',
           desde: fechaInicio.value,
           hasta: fechaFin.value,
           ...(pasarela.value ? { pasarela: pasarela.value } : {}),
@@ -452,7 +431,6 @@ async function consultar() {
     } else if (tipoReporte.value === 'fidelizacion') {
       const resp = await obtenerReporteFidelizacion(
         {
-          periodo: '30d',
           desde: fechaInicio.value,
           hasta: fechaFin.value,
           ...(nivelSocio.value ? { nivelSocio: nivelSocio.value } : {}),
@@ -475,7 +453,6 @@ async function consultar() {
 
 function regresar() {
   emit('regresar')
-  if (props.destinoRegreso) window.location.assign(props.destinoRegreso)
 }
 
 watch(
@@ -507,15 +484,9 @@ watch(tokenEfectivo, () => {
   void consultar()
 })
 
-onMounted(async () => {
-  await sincronizarTokenCompartido()
-  window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
+onMounted(() => {
   void cargarCatalogos()
   void consultar()
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
 })
 </script>
 
@@ -530,13 +501,6 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div v-if="aviso" class="alerta-info" role="status" aria-live="polite">
-          <span>{{ aviso }}</span>
-          <button type="button" class="alerta-info__cerrar" aria-label="Cerrar notificación" @click="aviso = null">
-            ×
-          </button>
-        </div>
-
         <div v-if="error" class="alerta-reportes alerta-reportes--error" role="alert">
           <span>{{ error }}</span>
           <button type="button" class="alerta-reportes__reintentar" @click="consultar()">
@@ -544,7 +508,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <section class="reporte-tarjeta op-reporte" aria-label="Filtros Avanzados de Reportes">
+        <div class="op-reporte" aria-label="Filtros Avanzados de Reportes">
           <header class="op-cabecera">
             <div>
               <h1 class="op-cabecera__titulo">Filtros Avanzados de Reportes</h1>
@@ -754,13 +718,7 @@ onBeforeUnmount(() => {
 
               <div>
                 <p class="fa-grupo-titulo">Resumen del reporte</p>
-                <div v-if="error" class="alerta-reportes alerta-reportes--error" role="alert">
-                  <span>{{ error }}</span>
-                  <button type="button" class="alerta-reportes__reintentar" @click="consultar()">
-                    Reintentar
-                  </button>
-                </div>
-                <p v-else-if="cargando" class="op-estado-vacio">Consultando registros en backend...</p>
+                <p v-if="cargando" class="op-estado-vacio">Consultando registros en backend...</p>
                 <p v-else-if="resumenNumerico.length === 0" class="op-estado-vacio">
                   Sin registros para el período seleccionado
                 </p>
@@ -809,7 +767,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   </div>
