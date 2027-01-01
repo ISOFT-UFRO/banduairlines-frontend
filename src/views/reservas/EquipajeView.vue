@@ -16,7 +16,6 @@ const { irAPaso } = usarNavegacion()
 
 const cargando = ref(true)
 const errorCarga = ref('')
-const errorAccion = ref('')
 const guardando = ref(false)
 
 async function cargar() {
@@ -55,13 +54,12 @@ function unidad(servicio: ServicioDisponible): string {
 
 async function continuar() {
   guardando.value = true
-  errorAccion.value = ''
   try {
     await reserva.guardarServicios()
     irAPaso('resumen')
   } catch (causa) {
+    // El mensaje queda en reserva.errorServicios y se muestra sobre los botones.
     if (!(causa instanceof ErrorApi)) throw causa
-    errorAccion.value = causa.message
   } finally {
     guardando.value = false
   }
@@ -152,7 +150,7 @@ async function continuar() {
             </section>
           </template>
 
-          <p v-if="errorAccion" class="aviso aviso-error" role="alert">{{ errorAccion }}</p>
+          <p v-if="reserva.errorServicios" class="aviso aviso-error" role="alert">{{ reserva.errorServicios }}</p>
 
           <div class="acciones-flujo">
             <a :href="hrefPaso('asientos')" class="boton-borde">Volver</a>

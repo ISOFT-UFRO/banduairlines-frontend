@@ -73,8 +73,19 @@ onBeforeUnmount(() => clearInterval(sondeo))
 
 const confirmada = computed(() => datos.value?.estado === 'CONFIRMADA')
 const cancelada = computed(() => datos.value?.estado === 'CANCELADA')
-const primero = computed(() => datos.value?.itinerario[0])
-const ultimo = computed(() => datos.value?.itinerario[datos.value.itinerario.length - 1])
+/** Ida y vuelta por separado: cada trayecto va de su primer origen a su último destino, con escalas incluidas. */
+const trayectos = computed(() => {
+  const itinerario = datos.value?.itinerario ?? []
+  const sentidoIda = itinerario[0]?.sentido
+  return [
+    itinerario.filter((t) => t.sentido === sentidoIda),
+    itinerario.filter((t) => t.sentido !== sentidoIda),
+  ].flatMap((tramos) => {
+    const primero = tramos[0]
+    const ultimo = tramos.at(-1)
+    return primero && ultimo ? [{ primero, ultimo, vuelos: tramos.map((t) => t.codigoVuelo).join(' + ') }] : []
+  })
+})
 
 function nombreDe(pasajeroId: number): string {
   const p = datos.value?.pasajeros.find((o) => o.pasajeroId === pasajeroId)
@@ -165,7 +176,7 @@ async function guardarEnMisViajes() {
         <button type="button" class="enlace-subrayado" @click="cargar()">Reintentar</button>
       </div>
 
-      <template v-else-if="datos && primero && ultimo">
+      <template v-else-if="datos && trayectos.length > 0">
         <header class="titulo">
           <span class="check" :class="{ pendiente: !confirmada }" aria-hidden="true">
             {{ confirmada ? '✓' : cancelada ? '✕' : '…' }}
@@ -175,9 +186,7 @@ async function guardarEnMisViajes() {
             <h1 v-else-if="cancelada">Esta reserva no está vigente</h1>
             <h1 v-else>Estamos confirmando tu pago</h1>
 
-            <p v-if="confirmada">
-              Enviamos el detalle y el comprobante a {{ datos.contacto?.correo }}
-            </p>
+            <p v-if="confirmada">Guarda tu código de reserva y descarga el comprobante.</p>
             <p v-else-if="cancelada">
               Se canceló o venció antes de pagarse.
               <RouterLink :to="rutas.inicio" class="enlace-subrayado">Buscar vuelos</RouterLink>
@@ -189,7 +198,8 @@ async function guardarEnMisViajes() {
           </div>
         </header>
 
-        <section class="codigo" aria-labelledby="titulo-codigo">
+        <!-- Hasta que el pago se confirme, la reserva es temporal y el código no sirve para viajar. -->
+        <section v-if="confirmada" class="codigo" aria-labelledby="titulo-codigo">
           <div>
             <p id="titulo-codigo" class="sobretitulo">CÓDIGO DE RESERVA</p>
             <p class="valor">{{ datos.codigoReserva }}</p>
@@ -202,15 +212,16 @@ async function guardarEnMisViajes() {
 
         <section class="panel-reserva" aria-label="Detalle del viaje">
           <header class="trayecto">
-            <div>
-              <h2>
-                {{ primero.origen }} {{ formatearHora(primero.salidaProgramada) }} →
-                {{ ultimo.destino }} {{ formatearHora(ultimo.llegadaProgramada) }}
-              </h2>
-              <p class="subtitulo">
-                {{ formatearFechaLarga(primero.salidaProgramada) }} ·
-                {{ datos.itinerario.map((t) => t.codigoVuelo).join(' + ') }} · Tarifa {{ datos.pack }}
-              </p>
+            <div class="trayectos-reserva">
+              <div v-for="{ primero, ultimo, vuelos } in trayectos" :key="primero.tramoId">
+                <h2>
+                  {{ primero.origen }} {{ formatearHora(primero.salidaProgramada) }} →
+                  {{ ultimo.destino }} {{ formatearHora(ultimo.llegadaProgramada) }}
+                </h2>
+                <p class="subtitulo">
+                  {{ formatearFechaLarga(primero.salidaProgramada) }} · {{ vuelos }} · Tarifa {{ datos.pack }}
+                </p>
+              </div>
             </div>
             <span v-if="confirmada" class="etiqueta etiqueta-verde">Pago aprobado</span>
             <span v-else-if="!cancelada" class="etiqueta etiqueta-amarilla">Pago pendiente</span>
@@ -372,6 +383,11 @@ async function guardarEnMisViajes() {
   padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--color-borde);
   margin-bottom: 0.75rem;
+}
+
+.trayectos-reserva {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .trayecto h2 {

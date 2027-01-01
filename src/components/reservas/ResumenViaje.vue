@@ -48,9 +48,10 @@ const codigosAsientos = computed(() =>
         </dt>
         <dd>{{ linea.montoCLP === 0 ? 'Sin costo' : formatearPeso(linea.montoCLP) }}</dd>
       </div>
-      <div v-if="!tiene('ASIENTOS')" class="pendiente">
-        <dt>Asientos</dt>
-        <dd>Por elegir</dd>
+      <!-- El asiento estándar no se cobra, así que el backend no envía línea ASIENTOS aunque ya esté elegido. -->
+      <div v-if="!tiene('ASIENTOS')" :class="{ pendiente: !codigosAsientos }">
+        <dt>Asientos<template v-if="codigosAsientos"> ({{ codigosAsientos }})</template></dt>
+        <dd>{{ codigosAsientos ? 'Sin costo' : 'Por elegir' }}</dd>
       </div>
       <div v-if="!tiene('EQUIPAJE') && !tiene('SERVICIOS')" class="pendiente">
         <dt>Equipaje</dt>

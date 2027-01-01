@@ -112,6 +112,8 @@ function crearEstado() {
   const pasoMaximo = ref(inicial.pasoMaximo)
   const cuentaAsociada = ref(inicial.cuentaAsociada)
   const guardandoServicios = ref(false)
+  /** Aviso para el pasajero cuando un cambio de equipaje no llegó al servidor. */
+  const errorServicios = ref('')
 
   watch(
     [reservaId, compraToken, seleccion, reserva, pasajeros, contacto, catalogo, expiraEn, pasoMaximo, cuentaAsociada],
@@ -214,7 +216,11 @@ function crearEstado() {
 
   async function refrescar(): Promise<void> {
     if (reservaId.value === null) return
+    // Un cambio de equipaje sin enviar se perdería al traer el estado del servidor. Si no se puede guardar,
+    // queda el aviso en errorServicios y se muestra lo que realmente tiene la reserva.
+    await enviarServiciosPendientes().catch(() => {})
     sincronizar(await reservaApi.obtener(reservaId.value, compraToken.value))
+    hayCambiosSinGuardar = false
   }
 
   // ---- Inicio de la compra --------------------------------------------------------------
@@ -273,6 +279,8 @@ function crearEstado() {
   function reiniciar(): void {
     clearTimeout(temporizadorGuardado)
     temporizadorGuardado = undefined
+    hayCambiosSinGuardar = false
+    errorServicios.value = ''
     const vacio = borradorVacio()
     reservaId.value = vacio.reservaId
     compraToken.value = vacio.compraToken
@@ -412,10 +420,21 @@ function crearEstado() {
   function encolarGuardado(): Promise<void> {
     hayCambiosSinGuardar = false
     guardandoServicios.value = true
-    const trabajo = cola.then(guardarServiciosAhora)
+    const trabajo = cola.then(guardarServiciosAhora).then(
+      () => {
+        errorServicios.value = ''
+      },
+      (causa: unknown) => {
+        // No llegó al servidor: sigue pendiente, para reintentarlo antes de avanzar.
+        hayCambiosSinGuardar = true
+        const detalle = causa instanceof ErrorApi ? ` ${causa.message}` : ''
+        errorServicios.value = `No pudimos guardar tu último cambio de equipaje.${detalle}`
+        throw causa
+      },
+    )
     cola = trabajo.catch(() => {})
     return trabajo.finally(() => {
-      if (!hayCambiosSinGuardar) guardandoServicios.value = false
+      if (temporizadorGuardado === undefined) guardandoServicios.value = false
     })
   }
 
@@ -429,6 +448,7 @@ function crearEstado() {
     else p.servicios[servicio.servicioId] = nueva
 
     hayCambiosSinGuardar = true
+    errorServicios.value = ''
     guardandoServicios.value = true
     clearTimeout(temporizadorGuardado)
     temporizadorGuardado = setTimeout(() => {
@@ -437,16 +457,17 @@ function crearEstado() {
     }, ESPERA_GUARDADO_MS)
   }
 
-  /** Antes de avanzar: guarda lo pendiente y espera a que termine. Lanza ErrorApi si falla. */
+  /** Guarda lo pendiente (o lo que falló antes) y espera a que termine. Lanza ErrorApi si falla. */
+  async function enviarServiciosPendientes(): Promise<void> {
+    clearTimeout(temporizadorGuardado)
+    temporizadorGuardado = undefined
+    await cola
+    if (hayCambiosSinGuardar) await encolarGuardado()
+  }
+
+  /** Antes de avanzar: solo marca el paso como listo si todo quedó guardado. */
   async function guardarServicios(): Promise<void> {
-    if (temporizadorGuardado !== undefined) {
-      clearTimeout(temporizadorGuardado)
-      temporizadorGuardado = undefined
-      await encolarGuardado()
-    } else {
-      await cola
-      if (hayCambiosSinGuardar) await encolarGuardado()
-    }
+    await enviarServiciosPendientes()
     marcarPaso(3)
   }
 
@@ -475,7 +496,11 @@ function crearEstado() {
 
   async function iniciarPago(totalEsperado: number): Promise<PagoIniciado> {
     if (reservaId.value === null) throw new Error('Reserva no iniciada')
-    return reservaApi.iniciarPago(reservaId.value, compraToken.value, totalEsperado)
+    const pago = await reservaApi.iniciarPago(reservaId.value, compraToken.value, totalEsperado)
+    // El backend renueva el plazo al iniciar el cobro: sin esto, al volver de la pasarela el borrador
+    // parecería vencido y no se podría reintentar el pago.
+    expiraEn.value = parsearFecha(pago.expiraEn) ?? expiraEn.value
+    return pago
   }
 
   return reactive({
@@ -489,6 +514,7 @@ function crearEstado() {
     expiraEn,
     pasoMaximo,
     guardandoServicios,
+    errorServicios,
     hayReserva,
     tramos,
     total,

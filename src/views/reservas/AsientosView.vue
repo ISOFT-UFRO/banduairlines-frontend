@@ -38,7 +38,8 @@ async function iniciar() {
   try {
     // Trae el estado real (asientos ya elegidos, tiempo restante) antes de pintar el mapa.
     await reserva.refrescar()
-    tramoActivo.value = reserva.tramos[0]?.tramoId ?? 0
+    // Al reintentar se mantiene el tramo que se estaba viendo.
+    if (!tramoSeleccionado.value) tramoActivo.value = reserva.tramos[0]?.tramoId ?? 0
     await cargarMapa(tramoActivo.value)
     const sinAsiento = reserva.pasajeros.findIndex(
       (p) => p.tipo !== 'BEBE' && !p.asientos[tramoActivo.value],
@@ -57,12 +58,16 @@ onMounted(iniciar)
 async function cambiarTramo(tramoId: number) {
   tramoActivo.value = tramoId
   avisoLiberados.value = ''
+  errorCarga.value = ''
   if (!mapas.value[tramoId]) {
     cargando.value = true
     try {
       await cargarMapa(tramoId)
     } catch (causa) {
-      errorCarga.value = causa instanceof ErrorApi ? causa.message : 'No pudimos cargar el mapa.'
+      // Si mientras tanto volvió a otro tramo, su mapa sigue sirviendo.
+      if (tramoActivo.value === tramoId) {
+        errorCarga.value = causa instanceof ErrorApi ? causa.message : 'No pudimos cargar el mapa.'
+      }
     } finally {
       cargando.value = false
     }
@@ -87,13 +92,8 @@ const asientoDelAdulto = computed(
 
 const bloqueado = computed(() => pasajeroActivo.value?.tipo === 'NINO' && !asientoDelAdulto.value)
 
-const geometria = computed(() => ({
-  columnas: mapa.value?.columnas ?? [],
-  pasillosDespuesDe: mapa.value?.pasillosDespuesDe ?? [],
-}))
-
 function contiguos(a: string, b: string): boolean {
-  return sonContiguos(a, b, geometria.value)
+  return mapa.value !== null && sonContiguos(a, b, mapa.value)
 }
 
 /** Para un niño: los asientos libres pegados al grupo de su adulto (el adulto y sus otros niños). */
@@ -130,11 +130,16 @@ const precios = computed(() => {
   const asientos = mapa.value?.filas.flatMap((f) => f.asientos).filter((a) => a.estado !== 'NO_DISPONIBLE') ?? []
   const estandar = asientos.find((a) => a.categoria === 'ESTANDAR')
   const preferente = asientos.find((a) => a.categoria === 'PREFERENTE')
-  const filas = mapa.value?.filas.filter((f) => f.asientos.some((a) => a.categoria === 'PREFERENTE')).map((f) => f.numero) ?? []
+  // Solo las filas de la cabina comprada: las preferentes de otra cabina no se pueden elegir.
+  const filas = (mapa.value?.filas ?? [])
+    .filter((f) => f.cabina === mapa.value?.cabina && f.asientos.some((a) => a.categoria === 'PREFERENTE'))
+    .map((f) => f.numero)
+  const desde = Math.min(...filas)
+  const hasta = Math.max(...filas)
   return {
     estandar: estandar && !estandar.incluidoEnPack ? formatearPeso(estandar.precioCLP) : 'sin costo',
     preferente: preferente ? (preferente.incluidoEnPack ? 'sin costo' : formatearPeso(preferente.precioCLP)) : '',
-    filasPreferentes: filas.length > 0 ? `${Math.min(...filas)}–${Math.max(...filas)}` : '',
+    filasPreferentes: filas.length === 0 ? '' : desde === hasta ? `fila ${desde}` : `filas ${desde}–${hasta}`,
   }
 })
 
@@ -285,7 +290,7 @@ function continuar() {
                 <ul>
                   <li><span class="muestra libre" /> Disponible · {{ precios.estandar }}</li>
                   <li v-if="precios.filasPreferentes">
-                    <span class="muestra espacio" /> Más espacio, filas {{ precios.filasPreferentes }} ·
+                    <span class="muestra espacio" /> Más espacio, {{ precios.filasPreferentes }} ·
                     {{ precios.preferente }}
                   </li>
                   <li><span class="muestra elegido" /> Seleccionado</li>
@@ -307,7 +312,7 @@ function continuar() {
 
               <div class="omitir">
                 <strong>¿Prefieres no elegir ahora?</strong>
-                <p>Se te asignará un asiento sin costo al hacer check-in.</p>
+                <p>Puedes volver a este paso y elegirlo antes de pagar.</p>
                 <button type="button" class="enlace-subrayado" :disabled="guardando" @click="continuar">
                   Continuar sin elegir asiento
                 </button>

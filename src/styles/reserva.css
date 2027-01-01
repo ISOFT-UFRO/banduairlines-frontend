@@ -14,7 +14,6 @@
   --color-borde: var(--color-border);
   --color-exito: var(--color-success);
 
-  zoom: 1.24;
   color: var(--color-texto);
   text-align: left;
   line-height: var(--line-height-normal);
