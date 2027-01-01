@@ -1,46 +1,24 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import PanelReportesView from './PanelReportesView.vue'
 import ReportesView from './ReportesView.vue'
 import ReporteOperacionalView from './ReporteOperacionalView.vue'
 import ReporteComercialView from './ReporteComercialView.vue'
 import ReporteFinancieroView from './ReporteFinancieroView.vue'
 import ReporteFidelizacionView from './ReporteFidelizacionView.vue'
-import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
-import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
+import { usarTokenAdministrador } from '../../utils/reportes/comun'
 import type { FiltroAplicadoReporte } from '../../utils/reportes/fechas'
 
 const props = defineProps<{ token?: string }>()
-defineEmits<{ 'request-login': [] }>()
 
 type TipoReporteEspecializado = 'operacional' | 'comercial' | 'financiero' | 'fidelizacion'
 type Pantalla = 'panel' | 'filtros' | TipoReporteEspecializado
 const pantalla = ref<Pantalla>('panel')
 const tipoEnFiltros = ref<TipoReporteEspecializado>('operacional')
 const autoPdf = ref(false)
-const tokenCompartido = ref<string | undefined>()
 const filtrosPorReporte = ref<Partial<Record<TipoReporteEspecializado, FiltroAplicadoReporte>>>({})
 
-async function sincronizarTokenCompartido() {
-  tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
-}
-
-onMounted(() => {
-  void sincronizarTokenCompartido()
-  window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
-})
-
-const tokenSesion = computed(() => {
-  if (props.token) return props.token
-  if (usuarioActual.value) {
-    return usuarioActual.value.rol === 'ADMINISTRADOR' ? obtenerSesion()?.credencialAcceso : undefined
-  }
-  return tokenCompartido.value
-})
+const tokenSesion = usarTokenAdministrador(() => props.token)
 
 function navegar(destino: Pantalla, conservarPdf = false) {
   if (!conservarPdf) autoPdf.value = false
