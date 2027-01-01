@@ -4,12 +4,7 @@ import type {
   PromocionCatalogoApi,
   ReporteFidelizacionResponse,
 } from '../../types/reportes/reporteFidelizacion'
-import {
-  API_BASE_URL,
-  construirHeaders,
-  manejarErrorHttp,
-} from './reporteOperacionalService'
-import { ReportesApiError } from './reportes.service'
+import { API_BASE_URL, fetchJsonReporte } from './reportes.service'
 
 const URL_FIDELIZACION = `${API_BASE_URL}/api/v1/admin/reportes/fidelizacion`
 const URL_PROMOCIONES = `${API_BASE_URL}/api/v1/admin/promociones?activa=true`
@@ -22,15 +17,7 @@ export const OPCIONES_NIVEL_SOCIO: { valor: NivelSocioFiltro; etiqueta: string }
 ]
 
 export async function obtenerPromocionesActivas(token?: string): Promise<PromocionCatalogoApi[]> {
-  const response = await fetch(URL_PROMOCIONES, {
-    method: 'GET',
-    headers: construirHeaders(token),
-    credentials: 'omit',
-  })
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'promociones activas')
-  }
-  const data: unknown = await response.json()
+  const data = await fetchJsonReporte<unknown>(URL_PROMOCIONES, 'promociones activas', token)
   return Array.isArray(data) ? (data as PromocionCatalogoApi[]) : []
 }
 
@@ -49,23 +36,9 @@ export async function obtenerReporteFidelizacion(
     query.set('promocionId', String(filtro.promocionId))
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${URL_FIDELIZACION}?${query.toString()}`, {
-      method: 'GET',
-      headers: construirHeaders(token),
-      credentials: 'omit',
-    })
-  } catch {
-    throw new ReportesApiError(
-      'No se pudo conectar con el backend. Comprueba la red y la configuración CORS.',
-      0,
-    )
-  }
-
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'reporte de marketing y fidelización')
-  }
-
-  return (await response.json()) as ReporteFidelizacionResponse
+  return fetchJsonReporte<ReporteFidelizacionResponse>(
+    `${URL_FIDELIZACION}?${query.toString()}`,
+    'reporte de marketing y fidelización',
+    token,
+  )
 }
