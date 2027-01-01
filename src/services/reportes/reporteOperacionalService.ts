@@ -6,15 +6,7 @@ import type {
   RutaCatalogoApi,
 } from '../../types/reportes/reporteOperacional'
 import { fechaLocal } from '../../utils/reportes/fechas'
-import { manejarErrorHttp, ReportesApiError } from './reportes.service'
-
-export { manejarErrorHttp }
-
-export const API_BASE_URL = (
-  import.meta.env.DEV
-    ? ''
-    : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').trim()
-).replace(/\/+$/, '')
+import { API_BASE_URL, fetchJsonReporte } from './reportes.service'
 
 const URL_OPERACIONAL = `${API_BASE_URL}/api/v1/admin/reportes/operacional`
 const URL_RUTAS = `${API_BASE_URL}/api/v1/admin/rutas/todas?activa=true`
@@ -37,26 +29,8 @@ export function calcularRangoPeriodo(periodo: PeriodoOperacional, referencia = n
   }
 }
 
-export function construirHeaders(token?: string): Record<string, string> {
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-  }
-  if (token?.trim()) {
-    headers.Authorization = `Bearer ${token.trim()}`
-  }
-  return headers
-}
-
 export async function obtenerRutasActivas(token?: string): Promise<RutaCatalogoApi[]> {
-  const response = await fetch(URL_RUTAS, {
-    method: 'GET',
-    headers: construirHeaders(token),
-    credentials: 'omit',
-  })
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'rutas activas')
-  }
-  const data: unknown = await response.json()
+  const data = await fetchJsonReporte<unknown>(URL_RUTAS, 'rutas activas', token)
   return Array.isArray(data) ? (data as RutaCatalogoApi[]) : []
 }
 
@@ -75,23 +49,9 @@ export async function obtenerReporteOperacional(
     query.set('claseCabina', filtro.claseCabina)
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${URL_OPERACIONAL}?${query.toString()}`, {
-      method: 'GET',
-      headers: construirHeaders(token),
-      credentials: 'omit',
-    })
-  } catch {
-    throw new ReportesApiError(
-      'No se pudo conectar con el backend. Comprueba la red y la configuración CORS.',
-      0,
-    )
-  }
-
-  if (!response.ok) {
-    await manejarErrorHttp(response, 'reporte operacional')
-  }
-
-  return (await response.json()) as ReporteOperacionalResponse
+  return fetchJsonReporte<ReporteOperacionalResponse>(
+    `${URL_OPERACIONAL}?${query.toString()}`,
+    'reporte operacional',
+    token,
+  )
 }
