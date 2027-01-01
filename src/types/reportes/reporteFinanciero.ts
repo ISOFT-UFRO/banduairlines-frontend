@@ -1,9 +1,6 @@
-import type { PeriodoOperacional } from './reporteOperacional'
-
 export type EstadoPagoFiltro = '' | 'PAGADO' | 'PENDIENTE' | 'RECHAZADO'
 
 export interface FiltroReporteFinanciero {
-  periodo: PeriodoOperacional
   desde: string
   hasta: string
   pasarela?: string
