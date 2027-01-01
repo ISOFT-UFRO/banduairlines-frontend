@@ -1,9 +1,6 @@
-import type { PeriodoOperacional } from './reporteOperacional'
-
 export type NivelSocioFiltro = '' | 'BASICO' | 'PLATA' | 'ORO'
 
 export interface FiltroReporteFidelizacion {
-  periodo: PeriodoOperacional
   desde: string
   hasta: string
   nivelSocio?: NivelSocioFiltro
