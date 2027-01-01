@@ -1,7 +1,4 @@
-import type { PeriodoOperacional } from './reporteOperacional'
-
 export interface FiltroReporteComercial {
-  periodo: PeriodoOperacional
   desde: string
   hasta: string
   rutaId?: number
