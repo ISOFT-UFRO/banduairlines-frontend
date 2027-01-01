@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   calcularUltimos3Dias,
   obtenerResumenTresDias,
 } from '../../services/reportes/panelReportesService'
-import { obtenerSesion, usuarioActual } from '../../services/cuentas/inicioSesionService'
-import { EVENTO_SESION_CAMBIADA, obtenerCredencial } from '../../utils/busqueda/autenticacionAdmin'
+import {
+  construirSparkline,
+  formatearClp,
+  formatearClpCompacto,
+  formatearDelta,
+  formatearEntero,
+  usarTokenAdministrador,
+  type EstadoDelta,
+} from '../../utils/reportes/comun'
 import { fechaLocal, imprimirReportePdf } from '../../utils/reportes/fechas'
 import type {
   DiaConsolidadoApi,
@@ -21,19 +28,11 @@ const emit = defineEmits<{
 const datos = ref<ReporteResumenTresDiasResponse | null>(null)
 const cargando = ref(false)
 const error = ref('')
-const aviso = ref<string | null>(null)
 const horaActualizacion = ref('')
-const tokenCompartido = ref<string | undefined>()
 
 let solicitud = 0
 
-const tokenEfectivo = computed(() => {
-  if (props.token) return props.token
-  if (usuarioActual.value) {
-    return usuarioActual.value.rol === 'ADMINISTRADOR' ? obtenerSesion()?.credencialAcceso : undefined
-  }
-  return tokenCompartido.value
-})
+const tokenEfectivo = usarTokenAdministrador(() => props.token)
 
 const NOMBRES_DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const NOMBRES_MESES = [
@@ -68,87 +67,6 @@ function formatearTituloDia(iso: string, esHoy: boolean): string {
   return esHoy ? `${texto} · Hoy` : texto
 }
 
-function formatearEntero(valor: number): string {
-  return new Intl.NumberFormat('es-CL').format(Math.round(valor))
-}
-
-function formatearClp(valor: number): string {
-  return `$${formatearEntero(valor)}`
-}
-
-function formatearClpCompacto(valor: number): string {
-  if (valor >= 1_000_000_000) return `$${(valor / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
-  if (valor >= 1_000_000) return `$${(valor / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
-  if (valor >= 1_000) return `$${Math.round(valor / 1_000)}K`
-  return `$${Math.round(valor)}`
-}
-
-type EstadoDelta = 'exito' | 'negativo' | 'neutro'
-
-function formatearDelta(
-  actual: number,
-  valor: number | null | undefined,
-  modo: 'porcentaje' | 'entero' | 'clp',
-): { texto: string; anterior: string; estado: EstadoDelta } {
-  if (valor === null || valor === undefined) {
-    return { texto: 'Sin período previo', anterior: '', estado: 'neutro' }
-  }
-
-  if (modo === 'porcentaje') {
-    const anterior = Math.max(0, Math.min(100, actual - valor))
-    const estado: EstadoDelta = valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo'
-    const signo = valor > 0 ? '+' : ''
-    return {
-      anterior: `${anterior.toFixed(1)}%`,
-      texto: `${signo}${valor.toFixed(1)}%`,
-      estado,
-    }
-  }
-
-  const factor = 1 + valor / 100
-  if (factor <= 0.0001) {
-    return {
-      anterior: '',
-      texto: `${valor > 0 ? '+' : ''}${valor.toFixed(1)}%`,
-      estado: valor === 0 ? 'neutro' : valor > 0 ? 'exito' : 'negativo',
-    }
-  }
-
-  const anterior = Math.max(0, Math.round(actual / factor))
-  const diferencia = Math.round(actual) - anterior
-  const estado: EstadoDelta = diferencia === 0 ? 'neutro' : diferencia > 0 ? 'exito' : 'negativo'
-  const signo = diferencia > 0 ? '+' : diferencia < 0 ? '-' : ''
-
-  if (modo === 'clp') {
-    return {
-      anterior: `$${formatearEntero(anterior)}`,
-      texto: `${signo}$${formatearEntero(Math.abs(diferencia))}`,
-      estado,
-    }
-  }
-
-  return {
-    anterior: formatearEntero(anterior),
-    texto: `${diferencia > 0 ? '+' : ''}${formatearEntero(diferencia)}`,
-    estado,
-  }
-}
-
-function construirSparkline(valores: number[]): string {
-  if (valores.length === 0) return ''
-  if (valores.length === 1) return '2,11 58,11'
-  const min = Math.min(...valores)
-  const max = Math.max(...valores)
-  const rango = max - min
-  return valores
-    .map((valor, i) => {
-      const x = 2 + (i / (valores.length - 1)) * 56
-      const y = rango === 0 ? 11 : 19 - ((valor - min) / rango) * 16
-      return `${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join(' ')
-}
-
 function badgeOtp(otp: number): string {
   if (otp >= 90) return 'op-badge--exito'
   if (otp >= 75) return 'op-badge--neutro'
@@ -160,10 +78,6 @@ function actualizarMarcaTiempo() {
   const horas = String(ahora.getHours()).padStart(2, '0')
   const minutos = String(ahora.getMinutes()).padStart(2, '0')
   horaActualizacion.value = `Actualizado hoy, ${horas}:${minutos}`
-}
-
-async function sincronizarTokenCompartido() {
-  tokenCompartido.value = await obtenerCredencial().catch(() => undefined)
 }
 
 const rangoSolicitado = computed(() => calcularUltimos3Dias())
@@ -367,15 +281,9 @@ watch(tokenEfectivo, () => {
   void consultar()
 })
 
-onMounted(async () => {
+onMounted(() => {
   actualizarMarcaTiempo()
-  await sincronizarTokenCompartido()
-  window.addEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
   void consultar()
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener(EVENTO_SESION_CAMBIADA, sincronizarTokenCompartido)
 })
 </script>
 
@@ -383,18 +291,6 @@ onBeforeUnmount(() => {
   <div class="pagina-ver-reporte modulo-reportes">
     <div class="ver-reporte">
       <div class="ver-reporte__contenido">
-        <div v-if="aviso" class="alerta-info" role="status" aria-live="polite">
-          <span>{{ aviso }}</span>
-          <button
-            type="button"
-            class="alerta-info__cerrar"
-            aria-label="Cerrar notificación"
-            @click="aviso = null"
-          >
-            ×
-          </button>
-        </div>
-
         <div v-if="error" class="alerta-reportes alerta-reportes--error" role="alert">
           <span>{{ error }}</span>
           <button type="button" class="alerta-reportes__reintentar" @click="consultar">
@@ -402,7 +298,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <section class="reporte-tarjeta op-reporte" aria-label="Reporte General de los últimos 3 días">
+        <div class="op-reporte" aria-label="Reporte General de los últimos 3 días">
           <!-- Cabecera -->
           <header class="op-cabecera">
             <div>
@@ -762,7 +658,7 @@ onBeforeUnmount(() => {
           <div v-else class="reporte-estado">
             Sin datos consolidados para mostrar.
           </div>
-        </section>
+        </div>
       </div>
     </div>
   </div>
